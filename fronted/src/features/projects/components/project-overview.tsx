@@ -229,12 +229,19 @@ export default function ProjectOverview({
                 "仅代表文本分镜阶段，不代表成片完成",
               ],
             ].map(([title, value, note]) => (
-              <Card className="min-w-0 shadow-none" key={title}>
-                <CardHeader>
-                  <CardTitle className="text-sm">{title}</CardTitle>
+              <Card
+                className="min-w-0 gap-3 py-5 shadow-none hover:border-input"
+                key={title}
+              >
+                <CardHeader className="px-5 pb-0">
+                  <CardTitle className="text-xs font-medium text-muted-foreground">
+                    {title}
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="flex flex-col gap-2">
-                  <p className="text-3xl font-semibold tabular-nums">{value}</p>
+                <CardContent className="flex flex-col gap-1.5 px-5">
+                  <p className="text-3xl font-semibold tracking-tight tabular-nums">
+                    {value}
+                  </p>
                   <p className="text-xs leading-relaxed text-muted-foreground">
                     {note}
                   </p>
@@ -278,7 +285,7 @@ export default function ProjectOverview({
               drawing="review"
               description="统计未归档剧集的所有待审版本；归档项目保留历史待处理数。仅拥有者可在对应工作区执行审核。"
             >
-              <dl className="grid grid-cols-[1fr_auto] gap-3 text-sm">
+              <dl className="divide-y divide-border/70 rounded-xl border bg-muted/25 px-4 text-sm">
                 {[
                   ["工作流等待审核", data.pending_reviews.workflows],
                   ["人工剧本待审核", data.pending_reviews.manual_scripts],
@@ -288,20 +295,27 @@ export default function ProjectOverview({
                     data.pending_reviews.outline_confirmations,
                   ],
                 ].map(([label, count]) => (
-                  <div className="contents" key={label}>
-                    <dt>{label}</dt>
-                    <dd className="tabular-nums">{count}</dd>
+                  <div
+                    className="flex items-center justify-between gap-3 py-2.5"
+                    key={label}
+                  >
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="rounded-md bg-background px-2 py-0.5 font-medium tabular-nums">
+                      {count}
+                    </dd>
                   </div>
                 ))}
               </dl>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 以上为文本待处理数，包含历史待审版本。完整待审队列还包括美术参考、画面例外、导出与交付请求；处理须在原工作区核对精确版本。
               </p>
-              <Button variant="outline" asChild>
-                <Link href={projectPath(projectId, "reviews")}>
-                  查看完整待审队列
-                </Link>
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" asChild>
+                  <Link href={projectPath(projectId, "reviews")}>
+                    查看完整待审队列
+                  </Link>
+                </Button>
+              </div>
             </PagePanel>
             <PagePanel
               title="成本与成片"
@@ -309,31 +323,37 @@ export default function ProjectOverview({
               description="查看调用费用与成片交付记录。"
             >
               <dl className="flex flex-col gap-3 text-sm">
-                <div>
-                  <dt className="mb-2 font-medium">调用成本</dt>
+                <div className="rounded-xl border bg-muted/25 p-4">
+                  <dt className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground">
+                    调用成本
+                  </dt>
                   <dd>
                     <CostSummary value={data.cost} />
                   </dd>
                 </div>
-                <div>
-                  <dt className="font-medium">成片版本与正式交付</dt>
-                  <dd className="mt-1 text-muted-foreground">
+                <div className="rounded-xl border bg-muted/25 p-4">
+                  <dt className="text-xs font-semibold tracking-wide text-muted-foreground">
+                    成片版本与正式交付
+                  </dt>
+                  <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                     从成片版本查看各集真实渲染产物、正式交付状态和机器报告。分镜与通用资产不计作成片。
                   </dd>
                 </div>
               </dl>
-              <Button
-                variant="outline"
-                aria-expanded={showCosts}
-                onClick={() => setShowCosts((value) => !value)}
-              >
-                {showCosts ? "收起成本明细" : "查看成本明细"}
-              </Button>
-              <Button variant="outline" asChild>
-                <Link href={projectPath(projectId, "deliveries")}>
-                  查看项目成片
-                </Link>
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  aria-expanded={showCosts}
+                  onClick={() => setShowCosts((value) => !value)}
+                >
+                  {showCosts ? "收起成本明细" : "查看成本明细"}
+                </Button>
+                <Button variant="outline" asChild>
+                  <Link href={projectPath(projectId, "deliveries")}>
+                    查看项目成片
+                  </Link>
+                </Button>
+              </div>
             </PagePanel>
           </div>
           {showCosts && <ProjectCosts key={projectId} projectId={projectId} />}

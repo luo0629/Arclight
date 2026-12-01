@@ -6,6 +6,7 @@ import { api, message } from "@/lib/api/client";
 import { projectPath } from "@/lib/routes";
 import type { Project } from "@/types/api";
 import { useWorkbench } from "@/features/workbench/workbench-context";
+import { StoryDrawing } from "@/components/brand-art";
 import { EmptyState, Notice } from "@/components/ui-kit";
 import { Button } from "@/components/ui/button";
 
@@ -46,7 +47,10 @@ export default function WorkbenchHome() {
         <aside className="sidebar flex min-w-0 flex-col gap-4 border-b bg-card/70 p-5 lg:border-r lg:border-b-0">
           {projectPicker}
         </aside>
-        <EmptyState className="empty welcome-empty min-h-96">
+        <EmptyState className="empty welcome-empty min-h-96 gap-4 px-6">
+          <div className="empty-illustration" aria-hidden="true">
+            <StoryDrawing />
+          </div>
           <p className="eyebrow text-[11px] font-semibold tracking-widest text-primary">
             故事从这里开始
           </p>

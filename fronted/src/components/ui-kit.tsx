@@ -92,19 +92,23 @@ export function PagePanel({
   drawing?: ComponentProps<typeof StoryDrawing>["variant"];
 }) {
   return (
-    <Card className={cn("page-panel gap-6 shadow-none", className)}>
-      <CardHeader className="flex flex-row items-center justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-2">
+    <Card className={cn("page-panel gap-0 py-0 shadow-none", className)}>
+      <CardHeader className="flex flex-row items-center justify-between gap-4 bg-muted/30 px-6 py-5">
+        <div className="flex min-w-0 flex-col gap-1.5">
           {eyebrow && (
-            <p className="text-xs font-semibold tracking-widest text-primary">
+            <p className="text-[11px] font-semibold tracking-[0.14em] text-primary uppercase">
               {eyebrow}
             </p>
           )}
-          <CardTitle role="heading" aria-level={2} className="text-xl">
+          <CardTitle
+            role="heading"
+            aria-level={2}
+            className="text-lg font-semibold tracking-tight"
+          >
             {title}
           </CardTitle>
           {description && (
-            <CardDescription className="leading-relaxed">
+            <CardDescription className="max-w-3xl text-sm leading-relaxed">
               {description}
             </CardDescription>
           )}
@@ -114,7 +118,7 @@ export function PagePanel({
           className="panel-drawing hidden sm:block"
         />
       </CardHeader>
-      <CardContent className="flex min-w-0 flex-col gap-5">
+      <CardContent className="flex min-w-0 flex-col gap-5 p-6">
         {children}
       </CardContent>
     </Card>

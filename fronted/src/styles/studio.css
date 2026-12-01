@@ -23,10 +23,35 @@
   min-height: 52px;
   padding: 8px 20px;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  background: var(--background);
+}
+.project-shell > nav::-webkit-scrollbar {
+  display: none;
 }
 .project-shell > nav > button {
+  position: relative;
   flex-shrink: 0;
+  border-radius: 10px;
+  color: var(--muted-foreground);
+}
+.project-shell > nav > button:hover {
+  color: var(--foreground);
+}
+.project-shell > nav > button[aria-pressed="true"] {
+  background: var(--secondary);
+  color: var(--foreground);
+  font-weight: 600;
+}
+.project-shell > nav > button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--primary);
 }
 .project-body {
   position: relative;
@@ -72,17 +97,17 @@
 }
 .project-main.is-management {
   overflow-y: auto;
-  padding: 24px clamp(20px, 5vw, 72px) 48px;
+  padding: 28px clamp(20px, 5vw, 64px) 56px;
   background: var(--muted);
 }
 .project-main.is-management .workspace-top {
   background: transparent;
-  padding: 0 0 24px;
+  padding: 0 0 20px;
   border: 0;
 }
 .project-main.is-management > * {
   width: 100%;
-  max-width: 1060px;
+  max-width: 1160px;
   margin-inline: auto;
   flex-shrink: 0;
 }
@@ -130,21 +155,30 @@
 }
 .episode-studio > .workspace-toolbar [data-slot="toggle-group"] {
   flex-wrap: nowrap;
-  background: transparent;
-  padding: 0;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 3px;
   gap: 2px;
 }
 .episode-studio > .workspace-toolbar [data-slot="toggle-group-item"] {
-  border-radius: 9px;
+  border-radius: 8px;
   box-shadow: none;
   white-space: nowrap;
   font-size: 12px;
   padding-inline: 12px;
+  color: var(--muted-foreground);
+}
+.episode-studio > .workspace-toolbar [data-slot="toggle-group-item"]:hover {
+  color: var(--foreground);
 }
 .episode-studio
   > .workspace-toolbar
   [data-slot="toggle-group-item"][data-state="on"] {
-  background: var(--secondary);
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: 0 1px 3px oklch(0.285 0.013 115 / 0.08);
 }
 .episode-studio > .workspace-toolbar button {
   font-size: 12px;

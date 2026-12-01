@@ -91,7 +91,7 @@ export default function Members({
       )}
       {owner && writable && (
         <form
-          className="invite-form grid items-end gap-4 md:grid-cols-[1fr_160px_auto]"
+          className="invite-form grid items-end gap-4 rounded-2xl border bg-muted/35 p-4 md:grid-cols-[1fr_180px_auto]"
           onSubmit={add}
         >
           <FieldGroup className="contents">
@@ -135,7 +135,7 @@ export default function Members({
           <p>添加伙伴后，他们会出现在这里。项目拥有者不重复列入成员。</p>
         </EmptyState>
       ) : (
-        <ul className="member-list flex flex-col gap-3 [&>li]:flex [&>li]:flex-wrap [&>li]:items-center [&>li]:gap-3 [&>li]:rounded-lg [&>li]:border [&>li]:p-4 [&>li>div]:min-w-0 [&>li>div]:flex-1 [&_p]:break-all [&_p]:text-xs [&_p]:text-muted-foreground">
+        <ul className="member-list flex flex-col gap-2.5 [&>li]:flex [&>li]:flex-wrap [&>li]:items-center [&>li]:gap-3 [&>li]:rounded-xl [&>li]:border [&>li]:bg-background/80 [&>li]:p-4 [&>li]:transition-colors [&>li]:hover:bg-muted/35 [&>li>div]:min-w-0 [&>li>div]:flex-1 [&_p]:break-all [&_p]:text-xs [&_p]:text-muted-foreground">
           {members.map((member) => (
             <li key={member.user_id}>
               <Avatar aria-hidden="true">

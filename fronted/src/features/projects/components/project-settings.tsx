@@ -72,7 +72,7 @@ export default function Settings({
         </Notice>
       )}
       <form
-        className="settings-form grid items-end gap-4 md:grid-cols-[1fr_auto]"
+        className="settings-form grid items-end gap-4 rounded-2xl border bg-muted/30 p-5 md:grid-cols-[1fr_auto]"
         onSubmit={save}
       >
         <FieldGroup className="contents">
@@ -97,11 +97,6 @@ export default function Settings({
           </Button>
         </FieldGroup>
       </form>
-      <ProjectDeletion
-        project={project}
-        disabled={busy}
-        onDeleted={onDeleted}
-      />
       <ProjectStorySettings
         key={project.id}
         project={project}
@@ -115,29 +110,42 @@ export default function Settings({
         onBusyChange={setBusy}
         onSaved={onProjectSaved}
       />
-      <section className="settings-section studio-settings-section flex min-w-0 flex-col gap-4">
-        <h3>{project.archived ? "恢复这个故事项目" : "归档项目"}</h3>
-        <p>归档期间，所有成员只能查看内容。</p>
-        <Button
-          variant="outline"
-          size="lg"
-          disabled={busy}
-          onClick={() => {
-            if (
-              window.confirm(
-                project.archived
-                  ? "恢复项目并允许继续编辑？"
-                  : "归档此项目并将全部内容设为只读？",
+      <section className="settings-section studio-settings-section flex min-w-0 flex-col gap-3 rounded-2xl border p-5">
+        <div className="flex flex-col gap-1">
+          <h3 className="text-base font-semibold">
+            {project.archived ? "恢复这个故事项目" : "归档项目"}
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            归档期间，所有成员只能查看内容。
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            size="lg"
+            disabled={busy}
+            onClick={() => {
+              if (
+                window.confirm(
+                  project.archived
+                    ? "恢复项目并允许继续编辑？"
+                    : "归档此项目并将全部内容设为只读？",
+                )
               )
-            )
-              void change(`/projects/${project.id}`, {
-                archived: !project.archived,
-              });
-          }}
-        >
-          {project.archived ? "恢复项目" : "归档项目"}
-        </Button>
+                void change(`/projects/${project.id}`, {
+                  archived: !project.archived,
+                });
+            }}
+          >
+            {project.archived ? "恢复项目" : "归档项目"}
+          </Button>
+        </div>
       </section>
+      <ProjectDeletion
+        project={project}
+        disabled={busy}
+        onDeleted={onDeleted}
+      />
       <section className="settings-section studio-settings-section flex min-w-0 flex-col gap-4">
         <h3>剧集管理</h3>
         <ul className="episode-settings flex flex-col gap-3 [&>li]:flex [&>li]:flex-wrap [&>li]:items-center [&>li]:justify-between [&>li]:gap-3 [&>li]:rounded-lg [&>li]:border [&>li]:bg-card [&>li]:p-4 [&_small]:block">
