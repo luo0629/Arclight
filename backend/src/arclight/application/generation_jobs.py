@@ -134,7 +134,12 @@ def create_job(
         from arclight.application.generation_targets import require_available_shot
 
         require_available_shot(
-            db, project_id, review_binding, payload.episode_id, task_type=payload.task_type
+            db,
+            project_id,
+            review_binding,
+            payload.episode_id,
+            task_type=payload.task_type,
+            allow_dynamic_first_frame=short_drama_run_id is not None,
         )
     from arclight.application.media_services import bind_selection, select_for_spec
 

@@ -64,6 +64,7 @@ class GenerationSpec(MediaInput):
         "mock",
         "openai",
         "openai_image",
+        "dashscope_image",
         "cogview",
         "seedream",
         "siliconflow_image",

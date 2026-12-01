@@ -53,6 +53,14 @@ source_ids／reference_ids从该案已声明的列表中选择。来源、参考
 人工回答不能替代授权图片或批准，不要绕过缺失。调用／步骤／时间限额由公共Runtime执行。
 """
 
+SHORT_DRAMA_DIRECTION_PROMPT = """
+本次只为已经定稿的短剧补齐可用于分镜的设计。首轮在同一批读取 visual、model 和冻结的
+剧本（arclight_read_content 使用 seed.episode_id 与 seed.script_version_id）。已有证据可复用，
+无需重新读取。复用项目已有设计。只有无法判断拟新增的设计是否已存在时，才按相关资产名称
+合并做一批目录查询，无需查找候选图片。所需证据齐备后，立即用 compare_art_options 提交一份
+简洁完整的草案，只补本集分镜需要的未受保护设计。保留精确来源和证据，按比较回执修正问题。
+"""
+
 
 class ArtDirectionTask(AgentToolContract):
     visual_goal: Text

@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
-from art_direction_support import install_direction_model, reference_set
+from art_direction_support import draft_from_feedback, reference_set
 from sqlalchemy import select
 from test_agent_model import call_response
 from test_agent_runtime import final, tool_feedback
@@ -376,7 +376,7 @@ def test_scheduler_checks_art_and_storyboard_then_cancels_original_child(
     client, configured_episode, settings, model_service, monkeypatch
 ):
     episode = configured_episode
-    reference_set(client, episode)
+    reference_set(client, episode, name="已完成设计的其他角色")
     content = legacy_script()
     content["scenes"][0]["dialogue"] = []
     script = save_script(client, episode, content=content)
@@ -549,26 +549,41 @@ def test_scheduler_checks_art_and_storyboard_then_cancels_original_child(
     assert blocked["error_code"] == "ACCOUNT_BALANCE_INSUFFICIENT"
     assert blocked["can_retry_balance"]
     recharge(blocked["revision"])
-    requests_after_comparison = []
+    art_calls = []
 
-    def art_model_service(respond):
-        def dispatch(request):
-            if any(
-                item["tool_name"] == "compare_art_options" and item["status"] == "SUCCEEDED"
-                for item in tool_feedback(json.loads(request.content))
-            ):
-                requests_after_comparison.append(request)
-                invalid = final()
-                invalid["choices"][0]["message"]["content"] = '{"decision":"COMPLETE",'
-                return httpx.Response(200, json=invalid)
-            return respond(request)
+    def art_model(request):
+        payload = json.loads(request.content)
+        art_calls.append(payload)
+        feedback = tool_feedback(payload)
+        if not feedback:
+            prompt = next(
+                item["content"] for item in payload["messages"] if item["role"] == "system"
+            )
+            assert "首轮在同一批读取 visual、model 和冻结的剧本" in prompt.replace("\n", "")
+            assert "复用项目已有设计" in prompt
+            assert "无需查找候选图片" in prompt
+            reply = call_response(
+                ("visual", "investigate_art", {"query": {"path": "visual"}}),
+                ("model", "investigate_art", {"query": {"path": "model"}}),
+                (
+                    "script",
+                    "arclight_read_content",
+                    {"episode_id": episode["id"], "version_id": script["id"]},
+                ),
+            )
+        elif len(art_calls) == 2:
+            assert [item["status"] for item in feedback] == ["SUCCEEDED"] * 3
+            draft = draft_from_feedback(payload)
+            assert draft["proposal"]["references"] == []
+            reply = call_response(("compare", "compare_art_options", {"draft": draft}))
+        else:
+            reply = final()
+            reply["choices"][0]["message"]["content"] = '{"decision":"COMPLETE",'
+        return httpx.Response(200, json=reply)
 
-        model_service(dispatch)
-
-    art_calls, art_errors, _ = install_direction_model(art_model_service)
+    model_service(art_model)
     execute_run(factory, settings, child_id, art_revision)
-    assert not requests_after_comparison
-    assert len(art_calls) == 3 and not art_errors
+    assert len(art_calls) == 2
     with factory() as db:
         child = db.get(WorkflowRun, child_id)
         assert child.status == "WAITING_REVIEW", child.error_code

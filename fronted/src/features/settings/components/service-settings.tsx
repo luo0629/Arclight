@@ -61,6 +61,7 @@ const protocolNames: Record<string, string> = {
   gemini: "Google Gemini",
   qwen_chat: "通义 DashScope",
   openai_image: "OpenAI 图片",
+  dashscope_image: "阿里云百炼 DashScope 图片",
   cogview: "智谱 CogView",
   seedream: "火山 Seedream",
   siliconflow_image: "硅基流动图片",

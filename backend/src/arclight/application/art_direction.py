@@ -35,6 +35,7 @@ from arclight.domain.art_direction import (
     COMPARISON_TOOL,
     DIRECTION_PROMPT,
     DIRECTION_VERSION,
+    SHORT_DRAMA_DIRECTION_PROMPT,
     ArtDirectionResult,
     ArtDirectionSeed,
     ArtDirectionTask,
@@ -236,6 +237,13 @@ def propose_art(
             ):
                 raise DomainError("ART_OPINION_STALE", "意见不能更换原精确批准剧本", 409)
             direction_version = OPINION_VERSION
+        complete_after_tools = _short_drama_completion(db, run)
+        short_drama_without_required_references = (
+            complete_after_tools is not None
+            and not concept
+            and not task.target_asset_ids
+            and task.minimum_reference_images == 0
+        )
         request = AgentModelRequest(
             run_id=run.id,
             agent_name="art_director",
@@ -246,7 +254,8 @@ def propose_art(
             result_schema_version=DIRECTION_VERSION,
             system_instruction=DIRECTION_PROMPT
             + (CONCEPT_PROMPT if concept else "")
-            + (OPINION_PROMPT if opinion is not None else ""),
+            + (OPINION_PROMPT if opinion is not None else "")
+            + (SHORT_DRAMA_DIRECTION_PROMPT if short_drama_without_required_references else ""),
             messages=[
                 AgentUserMessage(data=seed.model_dump(mode="json")),
                 *([AgentUserMessage(data={"concept_plan": concept})] if concept else []),
@@ -257,7 +266,6 @@ def propose_art(
                 ),
             ],
         )
-        complete_after_tools = _short_drama_completion(db, run)
         if previous:
             saved = AgentModelRequest.model_validate(previous.seed_json)
             if saved.messages != request.messages:

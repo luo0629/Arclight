@@ -111,6 +111,7 @@ def test_zero_reference_task_completes_after_empty_catalog_search(
             )
             assert "minimum_reference_images=0" in prompt
             assert "proposal.references=[]" in prompt
+            assert "本次只为已经定稿的短剧" not in prompt
             reply = call_response(
                 ("visual", "investigate_art", {"query": {"path": "visual"}}),
                 ("model", "investigate_art", {"query": {"path": "model"}}),

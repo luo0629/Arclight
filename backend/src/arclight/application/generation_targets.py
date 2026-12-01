@@ -39,6 +39,7 @@ def require_available_shot(
     *,
     exclude_job_id: UUID | None = None,
     task_type: str | None = None,
+    allow_dynamic_first_frame: bool = False,
 ) -> None:
     """Use the existing project write gate before checking an exact shot target."""
     from arclight.application.continuity_workflow import require_shot_binding
@@ -51,7 +52,11 @@ def require_available_shot(
         raise DomainError("ASSET_NOT_USABLE", "分镜来源已失效或不可用于生产", 409)
     shot = db.get(Shot, target.shot_id, populate_existing=True)
     assert shot is not None
-    if task_type == "IMAGE" and shot.content_json.get("schema_version") == "3.0":
+    if (
+        task_type == "IMAGE"
+        and not allow_dynamic_first_frame
+        and shot.content_json.get("schema_version") == "3.0"
+    ):
         try:
             content = read_shot_content(shot.content_json)
         except ValidationError as exc:

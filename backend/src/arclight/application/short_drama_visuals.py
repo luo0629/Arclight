@@ -40,6 +40,7 @@ from arclight.application.short_drama_diagnostics import (
     text_failure,
 )
 from arclight.application.shot_production import generation_request
+from arclight.application.text_reviews import has_performance_intent_approval
 from arclight.application.timelines import approved_board, selected_clip_facts, verify_visual_object
 from arclight.application.video_review import video_review_facts
 from arclight.application.video_review_work import read_temporal_work
@@ -51,6 +52,7 @@ from arclight.domain.continuity_workflow import CandidateReviewCreate
 from arclight.domain.dependencies import DependencyInput
 from arclight.domain.generation import ACTIVE_STATUSES, UNCERTAIN_STATUSES
 from arclight.domain.generation_requests import GenerationCreate, GenerationSpec, ShotReviewBinding
+from arclight.domain.media_capabilities import MediaCapabilities
 from arclight.domain.render_manifests import OutputGeometry, RenderOutputProfile
 from arclight.domain.short_drama import ShortDramaTask
 from arclight.domain.timelines import ShotSelection, VideoTrim
@@ -281,8 +283,10 @@ def frozen_media_service(
     return service
 
 
-def image_output(geometry: OutputGeometry) -> dict:
+def image_output(geometry: OutputGeometry, capabilities: MediaCapabilities | None = None) -> dict:
     width, height = (720, 1280) if geometry.height > geometry.width else (1280, 720)
+    if capabilities is not None:
+        width, height = capabilities.fit_size(width, height)
     return {"width": width, "height": height, "format": "png"}
 
 
@@ -303,7 +307,11 @@ def require_image_service(
 ) -> MediaSelection:
     service = service_for(db, settings, project_id, actor, "IMAGE")
     try:
-        validate_spec(generation_spec(service, "镜头制作能力检查", image_output(geometry)))
+        config = service.configuration
+        capabilities = resolve_capabilities(config["provider"], config["model"])
+        validate_spec(
+            generation_spec(service, "镜头制作能力检查", image_output(geometry, capabilities))
+        )
     except DomainError as error:
         raise service_failure(error, "IMAGE", actor, service) from error
     return service
@@ -332,7 +340,11 @@ def visual_request(
     service: MediaSelection,
     first_frame: UUID | None,
 ) -> GenerationCreate:
-    image = generation_request(db, project_id, board, shot)
+    performance = getattr(content, "performance", None)
+    allow_first_frame = first_frame is not None or (
+        performance is not None and performance.motion_requirement == "dynamic_required"
+    )
+    image = generation_request(db, project_id, board, shot, allow_first_frame=allow_first_frame)
     if image.target_asset_id is not None:
         raise DomainError(
             "SHORT_DRAMA_SHOT_PRESELECTED", "自动制作要求使用尚未选用素材的精确分镜", 409
@@ -363,8 +375,9 @@ def visual_request(
             prompt += f"\n美术设计：{asset.name}" + (
                 f"。{value[:300]}" if isinstance(value, str) else ""
             )
-        spec = generation_spec(service, prompt[:18000], image_output(geometry))
-        capabilities = resolve_capabilities(spec.provider, spec.model)
+        config = service.configuration
+        capabilities = resolve_capabilities(config["provider"], config["model"])
+        spec = generation_spec(service, prompt[:18000], image_output(geometry, capabilities))
         validate_spec(spec, min(len(references), capabilities.max_reference_images))
         return image.model_copy(
             update={
@@ -404,17 +417,23 @@ def authorized_visual_board(
     return episode, actor, board, shots, output_profile(grant["output_profile"], "FORMAL")
 
 
-def shot_production_plan(shots: list[Shot]) -> list[tuple[Shot, ShotContent, bool]]:
+def shot_production_plan(
+    db: Session, board: Storyboard, shots: list[Shot]
+) -> list[tuple[Shot, ShotContent, bool]]:
+    intent_only = has_performance_intent_approval(db, board.id)
     plan = []
     for shot in shots:
         content = read_shot_content(shot.content_json)
         performance = getattr(content, "performance", None)
         if performance is not None and performance.motion_requirement == "dynamic_required":
-            raise DomainError(
-                "SHORT_DRAMA_PERFORMANCE_REVIEW_REQUIRED",
-                f"镜头 {shot.shot_no} 要求动态或口型核验，需要人工确认制作方式",
-                409,
-            )
+            if intent_only:
+                raise DomainError(
+                    "SHORT_DRAMA_PERFORMANCE_REVIEW_REQUIRED",
+                    f"镜头 {shot.shot_no} 要求动态或口型核验，需要人工确认制作方式",
+                    409,
+                )
+            plan.append((shot, content, True))
+            continue
         # Retained boards without performance directions use the first-frame video route.
         plan.append((shot, content, performance is None))
     return plan
@@ -469,8 +488,8 @@ def frozen_review_service(
         return service
     if plan is None:
         # A review can be admitted after its media job has already frozen its own route.
-        _, _, _, shots, _ = authorized_visual_board(db, run, storyboard_id)
-        plan = shot_production_plan(shots)
+        _, _, board, shots, _ = authorized_visual_board(db, run, storyboard_id)
+        plan = shot_production_plan(db, board, shots)
     service = require_review_service(
         db,
         settings,
@@ -487,7 +506,7 @@ def preflight_visuals(
 ) -> None:
     """Check the exact approved shot sources and configured routes before paid media work."""
     episode, actor, board, shots, geometry = authorized_visual_board(db, run, storyboard_id)
-    plan = shot_production_plan(shots)
+    plan = shot_production_plan(db, board, shots)
     image = frozen_media_service(db, settings, run, episode.project_id, board.id, "IMAGE")
     motion_shots = []
     for shot, content, needs_motion in plan:
@@ -959,7 +978,7 @@ def advance_short_drama_visuals(
 ) -> list[ShotSelection] | None:
     episode, _, board, shots, geometry = authorized_visual_board(db, run, storyboard_id)
     selected = []
-    for shot, content, needs_motion in shot_production_plan(shots):
+    for shot, content, needs_motion in shot_production_plan(db, board, shots):
         selection = advance_shot(
             db,
             settings,

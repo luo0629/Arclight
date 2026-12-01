@@ -1,5 +1,6 @@
 """Versioned media capabilities are executable adapter contracts."""
 
+from math import ceil, gcd, isqrt, lcm, sqrt
 from typing import Literal, TypedDict
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -88,6 +89,87 @@ class MediaCapabilities(BaseModel):
             raise DomainError(
                 "PROVIDER_ASPECT_UNSUPPORTED", "Output aspect ratio is unsupported", 422
             )
+
+    def fit_size(self, target_width: int, target_height: int) -> tuple[int, int]:
+        """Choose the closest valid (width, height) that satisfies this adapter's size contract."""
+        portrait = target_height > target_width
+        target_ratio = target_width / target_height
+        target_pixels = target_width * target_height
+
+        def pick(options: list[tuple[int, int]]) -> tuple[int, int]:
+            matching = [(w, h) for w, h in options if (h > w) == portrait and w != h]
+            pool = matching or options
+            return min(
+                pool,
+                key=lambda item: (
+                    abs((item[0] / item[1]) - target_ratio),
+                    abs((item[0] * item[1]) - target_pixels),
+                ),
+            )
+
+        if self.sizes:
+            return pick([(size.width, size.height) for size in self.sizes])
+
+        if self.aspect_ratios:
+            multiple = self.dimension_multiple
+            candidates: list[tuple[int, int]] = []
+            for ratio in self.aspect_ratios:
+                divisor = gcd(ratio.width, ratio.height)
+                rx, ry = ratio.width // divisor, ratio.height // divisor
+                step = lcm(multiple // gcd(multiple, rx), multiple // gcd(multiple, ry))
+                uw, uh = step * rx, step * ry
+                k_min = max(ceil(self.min_width / uw), ceil(self.min_height / uh), 1)
+                k_max = min(
+                    self.max_width // uw,
+                    self.max_height // uh,
+                    isqrt(self.max_pixels // (uw * uh)),
+                )
+                if k_min <= k_max:
+                    k = max(k_min, min(k_max, round(sqrt(target_pixels / (uw * uh)))))
+                    candidates.append((k * uw, k * uh))
+            if not candidates:
+                raise DomainError(
+                    "PROVIDER_SIZE_UNSUPPORTED", "Provider has no supported output size", 422
+                )
+            chosen = pick(candidates)
+            self.validate_size(*chosen)
+            return chosen
+
+        try:
+            self.validate_size(target_width, target_height)
+            return target_width, target_height
+        except DomainError:
+            pass
+
+        multiple = self.dimension_multiple
+        min_w = ceil(self.min_width / multiple) * multiple
+        max_w = (self.max_width // multiple) * multiple
+        min_h = ceil(self.min_height / multiple) * multiple
+        max_h = (self.max_height // multiple) * multiple
+        if min_w > max_w or min_h > max_h or min_w * min_h > self.max_pixels:
+            raise DomainError(
+                "PROVIDER_SIZE_UNSUPPORTED", "Provider has no supported output size", 422
+            )
+
+        w, h = float(target_width), float(target_height)
+        scale_down = min(1.0, max_w / w, max_h / h, sqrt(self.max_pixels / (w * h)))
+        w, h = w * scale_down, h * scale_down
+        scale_up = max(1.0, min_w / w, min_h / h)
+        w, h = w * scale_up, h * scale_up
+
+        wi = max(min_w, min(max_w, round(w / multiple) * multiple))
+        hi = max(min_h, min(max_h, round(h / multiple) * multiple))
+        if wi * hi > self.max_pixels:
+            shrink = sqrt(self.max_pixels / (wi * hi))
+            wi = max(min_w, (int(wi * shrink) // multiple) * multiple)
+            hi = max(min_h, (int(hi * shrink) // multiple) * multiple)
+            while wi * hi > self.max_pixels:
+                if wi > min_w and (wi / target_width >= hi / target_height or hi <= min_h):
+                    wi -= multiple
+                else:
+                    hi -= multiple
+        self.validate_size(wi, hi)
+        return wi, hi
 
 
 def validate_capabilities(

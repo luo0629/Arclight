@@ -402,3 +402,103 @@ def test_draft_first_frame_remains_scoped_and_video_uses_shared_temporal_review(
     assert projected["status"] == "READY"
     assert projected["media_node_id"] == f"asset-version:{version_id}"
     assert projected["cover_node_id"] == f"asset-version:{frame_id}"
+
+
+def test_image_output_adapts_to_declared_fixed_sizes():
+    from arclight.application.short_drama_visuals import image_output
+    from arclight.domain.media_capabilities import Dimensions, MediaCapabilities
+    from arclight.domain.render_manifests import OutputGeometry
+    from arclight.providers.media_capabilities import OPENAI_IMAGE_CAPABILITIES
+
+    portrait = OutputGeometry(width=1080, height=1920, fps=24)
+    landscape = OutputGeometry(width=1920, height=1080, fps=24)
+    assert image_output(portrait) == {"width": 720, "height": 1280, "format": "png"}
+    assert image_output(landscape) == {"width": 1280, "height": 720, "format": "png"}
+    assert image_output(portrait, OPENAI_IMAGE_CAPABILITIES) == {
+        "width": 1024,
+        "height": 1536,
+        "format": "png",
+    }
+    assert image_output(landscape, OPENAI_IMAGE_CAPABILITIES) == {
+        "width": 1536,
+        "height": 1024,
+        "format": "png",
+    }
+
+    multiple_64 = MediaCapabilities(
+        provider="custom_image",
+        version="custom:1",
+        task_types=frozenset({"IMAGE"}),
+        max_reference_images=0,
+        supports_seed=False,
+        min_width=512,
+        min_height=512,
+        max_width=2048,
+        max_height=2048,
+        max_pixels=2048 * 2048,
+        dimension_multiple=64,
+        max_batch_size=1,
+        supports_query=False,
+        supports_cancel=False,
+        supports_idempotency=False,
+        execution_mode="SYNC",
+    )
+    fitted_portrait = image_output(portrait, multiple_64)
+    multiple_64.validate_size(fitted_portrait["width"], fitted_portrait["height"])
+    assert fitted_portrait["height"] > fitted_portrait["width"]
+    assert fitted_portrait["width"] % 64 == 0 and fitted_portrait["height"] % 64 == 0
+
+    aspect_limited = multiple_64.model_copy(
+        update={
+            "dimension_multiple": 16,
+            "aspect_ratios": (Dimensions(width=4, height=3), Dimensions(width=3, height=4)),
+            "max_pixels": 600_000,
+        }
+    )
+    fitted_aspect = image_output(landscape, aspect_limited)
+    aspect_limited.validate_size(fitted_aspect["width"], fitted_aspect["height"])
+    assert fitted_aspect["width"] > fitted_aspect["height"]
+    assert fitted_aspect["width"] * 3 == fitted_aspect["height"] * 4
+    assert fitted_aspect["width"] * fitted_aspect["height"] <= 600_000
+
+
+def test_seedance_2_preset_and_production_dynamic_shots_route_to_first_frame_video(
+    client, settings, model_service
+):
+    actor = account(client)
+    configure(client, settings)
+    configure_video(client, settings, model="doubao-seedance-2-0-260128")
+    settings.provider = "mock"
+    project = create_project(client)
+    created = client.post(
+        f"/api/v1/projects/{project['id']}/episodes",
+        json={"episode_no": 1, "title": "初遇", "target_duration_ms": 10000},
+    )
+    assert created.status_code == 201, created.text
+    episode = created.json()
+    _, board, _ = performance_case(
+        client,
+        episode,
+        dynamic=True,
+        duration_ms=10000,
+        generation_routes=[{"provider": "seedance", "model": "doubao-seedance-2-0-260128"}],
+    )
+    response = client.post(
+        f"/api/v1/episodes/{episode['id']}/storyboards/{board['id']}/review",
+        json={"decision": "APPROVE", "comment": "确认动态制作路线"},
+    )
+    assert response.status_code == 200, response.text
+    board_id = UUID(board["id"])
+    run_id, _ = authorized_run(client, episode, board_id, actor=actor, generated_rights=True)
+    with client.app.state.session_factory.begin() as db:
+        run = db.get(WorkflowRun, run_id)
+        assert preflight_visuals(db, settings, run, board_id) is None
+        bindings = visual_service_bindings(db, run_id)
+        assert set(bindings) == {"IMAGE", "VIDEO", "REVIEW"}
+        assert bindings["VIDEO"].snapshot_json["service"]["configuration"]["model"] == (
+            "doubao-seedance-2-0-260128"
+        )
+        assert advance_short_drama_visuals(db, settings, run, board_id) is None
+        job = db.scalar(select(GenerationJob))
+        assert job is not None
+        assert job.task_type == "IMAGE"

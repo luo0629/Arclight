@@ -47,6 +47,9 @@ class VisualModelPreset(BaseModel):
 
 VISUAL_MODEL_PRESETS = (
     VisualModelPreset(
+        kind="image", supplier="qwen", model="qwen-image-2.1-pro", name="千问图像 2.1 Pro"
+    ),
+    VisualModelPreset(
         kind="image",
         supplier="volcengine",
         model="doubao-seedream-4-0-20260415",
@@ -210,6 +213,15 @@ SUPPLIERS = (
         base_url="https://api.mistral.ai/openai/v1",
     ),
     Supplier(
+        id="qwen",
+        kind="image",
+        name="阿里云百炼 DashScope 图片",
+        group="domestic",
+        description="百炼原生 API · 图像生成",
+        base_url="https://dashscope.aliyuncs.com/api/v1",
+        protocol="dashscope_image",
+    ),
+    Supplier(
         id="zhipu",
         kind="image",
         name="智谱 CogView",
@@ -335,7 +347,14 @@ def supplier_by_id(identifier: str, kind: str = "text") -> Supplier | None:
 
 PROTOCOLS = {
     "text": ("openai_chat", "gemini", "qwen_chat"),
-    "image": ("openai_image", "cogview", "seedream", "siliconflow_image", "gemini_image"),
+    "image": (
+        "openai_image",
+        "dashscope_image",
+        "cogview",
+        "seedream",
+        "siliconflow_image",
+        "gemini_image",
+    ),
     "video": ("seedance", "cogvideo", "wan", "gemini_video", "xai_video", "veo"),
     "speech": ("openai_tts", "siliconflow_tts", "qwen_tts", "qwen_audio_tts"),
 }

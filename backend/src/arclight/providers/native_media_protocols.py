@@ -21,6 +21,7 @@ from arclight.providers.media_submission import MediaImageInput
 
 KINDS: dict[str, Literal["IMAGE", "VIDEO", "AUDIO"]] = {
     "openai_image": "IMAGE",
+    "dashscope_image": "IMAGE",
     "cogview": "IMAGE",
     "seedream": "IMAGE",
     "siliconflow_image": "IMAGE",
@@ -39,6 +40,7 @@ KINDS: dict[str, Literal["IMAGE", "VIDEO", "AUDIO"]] = {
 ASYNC = frozenset({"seedance", "cogvideo", "wan", "veo", "xai_video"})
 PARAMETERS = {
     "openai_image": frozenset({"quality"}),
+    "dashscope_image": frozenset(),
     "cogview": frozenset({"quality", "watermark_enabled"}),
     "seedream": frozenset({"watermark"}),
     "siliconflow_image": frozenset({"num_inference_steps", "guidance_scale"}),
@@ -63,7 +65,9 @@ NUMERIC_PARAMETER_RANGES: dict[str, dict[str, NumericParameterRange]] = {
 }
 
 
-SEEDANCE_FIRST_FRAME_MODELS = frozenset({"doubao-seedance-1-0-pro-250528"})
+SEEDANCE_FIRST_FRAME_MODELS = frozenset(
+    {"doubao-seedance-1-0-pro-250528", "doubao-seedance-2-0-260128"}
+)
 SEEDANCE_MAX_IMAGE_BYTES = 30 * 1024 * 1024
 SEEDANCE_MAX_REQUEST_BYTES = 64 * 1024 * 1024
 VIDEO_SIZES = {(1280, 720), (720, 1280), (1920, 1080), (1080, 1920)}
@@ -81,7 +85,7 @@ def capabilities(protocol: str, model: str | None = None) -> MediaCapabilities:
         min_height=256,
         max_width=4096,
         max_height=4096,
-        max_pixels=16777216,
+        max_pixels=2048**2 if protocol == "dashscope_image" else 16777216,
         max_batch_size=1,
         supports_query=protocol in ASYNC,
         supports_cancel=False,
@@ -234,6 +238,16 @@ def validate_spec(spec: GenerationSpec, reference_count: int = 0) -> None:
                 raise DomainError("PROVIDER_DURATION_UNSUPPORTED", "当前万相模型不支持该时长", 422)
     elif output.get("format", "png") not in {"png", "jpeg", "jpg"}:
         raise DomainError("PROVIDER_PARAMETERS_UNSUPPORTED", "图像输出仅支持 PNG 或 JPEG", 422)
+    elif spec.provider == "dashscope_image":
+        if output.get("format", "png") != "png":
+            raise DomainError("PROVIDER_PARAMETERS_UNSUPPORTED", "百炼生图使用 PNG 输出", 422)
+        width, height = cast(int, output["width"]), cast(int, output["height"])
+        if width * height < 512**2 or max(width, height) > 8 * min(width, height):
+            raise DomainError(
+                "PROVIDER_SIZE_UNSUPPORTED",
+                "百炼生图至少需要 262144 像素且宽高比须在 1:8 至 8:1",
+                422,
+            )
 
 
 def fitting_video_spec(spec: GenerationSpec, *, min_seconds: int, portrait: bool) -> GenerationSpec:
@@ -323,6 +337,16 @@ def submission(
     params = dict(spec.parameters)
     task = KINDS[protocol]
     if task == "IMAGE":
+        if protocol == "dashscope_image":
+            return (
+                "/services/aigc/multimodal-generation/generation",
+                {
+                    "model": spec.model,
+                    "input": {"messages": [{"role": "user", "content": [{"text": prompt}]}]},
+                    "parameters": {"size": f"{output['width']}*{output['height']}"},
+                },
+                {},
+            )
         size = f"{output['width']}x{output['height']}"
         body = {"model": spec.model, "prompt": prompt, "size": size, **params}
         if protocol == "openai_image":

@@ -1,334 +1,379 @@
+<div align="center">
+
+<br />
+
 # Arclight
 
-**面向 AI 漫剧与视觉叙事的多智能体创作项目。**
+### 面向 AI 漫剧与视觉叙事的多智能体创作平台
 
-让故事创作成为可审核、可追踪、可恢复的生产流程，而不是一组彼此独立的模型调用。
+<sub>让故事创作成为可审核、可追踪、可恢复的生产流水线，而不是一组彼此独立的模型调用。</sub>
 
-Arclight 面向个人创作者、小型漫剧工作室和 AI 内容制作团队，目标是连接故事、剧本、分镜、视觉素材与最终成片。创作者负责方向与关键决策，专业 Agent 承担具体创作任务，服务端负责状态、版本、审核和执行。
+<br />
 
-> **当前阶段：可用的故事文本创作产品。**
-> 已实现可爱风画布前端、账户与项目协作，以及故事 → 剧本 → 分镜的双人工审核流程。图片、配音和成片生产仍在开发中。
+[![Pi](https://img.shields.io/badge/%CF%80%20Pi-1.6.1-18181B?style=flat-square&labelColor=4D7C0F)](backend/pi_runtime/package.json)
+[![LangGraph](https://img.shields.io/badge/LangGraph-1.x-18181B?style=flat-square&logo=langchain&logoColor=84CC16)](backend/pyproject.toml)
+[![Python](https://img.shields.io/badge/Python-3.12+-18181B?style=flat-square&logo=python&logoColor=3776AB)](backend/pyproject.toml)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.156+-18181B?style=flat-square&logo=fastapi&logoColor=009688)](backend/pyproject.toml)
+[![Next.js](https://img.shields.io/badge/Next.js-16-18181B?style=flat-square&logo=nextdotjs&logoColor=white)](fronted/package.json)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-18181B?style=flat-square&logo=postgresql&logoColor=4169E1)](compose.yaml)
+[![Docker](https://img.shields.io/badge/Docker-Compose-18181B?style=flat-square&logo=docker&logoColor=2496ED)](compose.yaml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-18181B?style=flat-square&labelColor=27272A)](LICENSE)
 
-## 为什么做 Arclight
+<br />
 
-AI 内容创作的难点不只在于生成一段文字或一张图片，还在于如何把不同环节组织成可持续修改、协作和交付的过程：
+[核心特性](#核心特性) &nbsp;·&nbsp; [创作流程](#创作流程) &nbsp;·&nbsp; [技术架构](#技术架构) &nbsp;·&nbsp; [快速开始](#快速开始) &nbsp;·&nbsp; [模型配置](#账号模型服务配置) &nbsp;·&nbsp; [本地开发](#本地开发与验证) &nbsp;·&nbsp; [运维与安全](#安全存储与运维参考)
 
-- **创作结果需要成为正式产物。** 剧本、分镜和镜头信息不能只存在于聊天记录中，需要保存、查询并关联具体版本。
-- **关键决定需要由人确认。** 剧本和分镜是否通过，应当是明确的审核动作，而不是模型自行跳过的步骤。
-- **中断不应丢失全部进度。** 工作流需要记录执行位置，支持等待审核、重启恢复和失败后的显式重试。
-- **扩展模型不应改写业务流程。** 生成能力与业务逻辑分离，避免工作流绑定某个供应商的 SDK。
+<br />
 
-Arclight 先把文本创作与审核链路做实，再逐步向完整的漫剧生产流程扩展。
+</div>
 
-### 图像任务
+---
 
-新图像任务从账号模型配置读取连接和凭证，支持 OpenAI Images 兼容及其他已注册协议。任务创建前校验精确模型能力，有可信报价时记录费用估算。执行后登记候选、来源和费用证据。
+## 简介
 
-历史部署图像任务按已冻结的配置恢复。存在此类未结任务时，API 和 Worker 继续提供与原配置匹配的 `ARCLIGHT_IMAGE_SERVICE` 及原密钥；生产镜像或仓库不存放该密钥。
+**Arclight** 面向个人创作者、小型漫剧工作室与 AI 内容制作团队，打通从**故事灵感 → 剧本 → 分镜 → 视觉资产 → 镜头媒体 → 配音字幕 → 成片导出**的完整创作链路。
 
-## 当前可以做什么
+创作者掌握方向与关键审核决策，基于 **Pi** 运行时的专业 Agent 承担结构化创作任务，服务端统一负责不可变版本持久化、精确依赖追踪、权限控制与异步任务恢复。
 
-### 在贴纸画布上整理故事
+| 设计原则 | 工程落地 |
+| :--- | :--- |
+| **内容优先，而非聊天优先** | 剧本、分镜、镜头与视觉资产作为独立不可变版本持久化，不依赖聊天记录保存业务事实。 |
+| **模型负责创作，代码负责执行** | Agent 输出经过 Pydantic 合同校验；状态迁移、审核门禁、并发调度与版本一致性由服务端强约束。 |
+| **人工审核内建于流程** | 基于 LangGraph `interrupt` / `Command` 暂停与恢复，审核严格绑定精确内容版本与运行修订号。 |
+| **显式能力声明，解耦供应商** | 业务与前端不按供应商或模型名硬编码能力，协议差异集中在适配层，能力由显式合同声明。 |
+| **历史不可篡改，依赖可追溯** | 数据库触发器保护已保存内容与来源证据，不可变依赖清单支持确定性失效传播与影响分析。 |
 
-React + TypeScript 前端统一使用 **shadcn/ui（Radix）组件与 Tailwind CSS v4**，采用纸白、奶油与荧光青柠的故事拼贴风格，配合原创手绘线描插画。产品首页提供登录与注册弹窗；项目切换、账号菜单、成员角色与加载反馈使用统一的现代交互组件。左侧管理项目与剧集，中间画布展示剧集、剧本、分镜和镜头，右侧阅读或编辑具体内容。
+---
 
-节点可以拖动，布局与视角保存到服务端；依赖连线来自真实版本关系，不能手工连线伪造审核结果。也可切换版本列表，不依赖画布操作；小屏幕保留列表与编辑入口。
+## 核心特性
 
-注册登录后即可创建项目、添加剧集、输入故事。任务中心展示状态与事件，提供人工审核、取消和失败重试。项目拥有者可添加已注册伙伴，分别授予编辑或只读权限；设置页支持项目配置与归档恢复。
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>贴纸画布与多角色协作</strong><br /><br />
+      基于 Next.js 16、React 19、shadcn/ui 与 React Flow 打造的轻盈故事拼贴画布，支持节点拖拽、服务端视角保存、真实版本连线与列表视图切换；内置可撤销 JWT 会话、<code>Owner / Editor / Viewer</code> 三级权限、项目总览与 URL 状态恢复。
+    </td>
+    <td width="50%" valign="top">
+      <strong>全链路多智能体创作</strong><br /><br />
+      覆盖故事来源与修订、提炼、大纲、编剧（含场景/章节/段落级<strong>局部改写</strong>）、导演分镜、制片规划、美术指导与连续性审查；支持手工起稿、角色别名匹配确认及版本绑定的人工审核门禁。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>视觉资产库与 Visual Bible</strong><br /><br />
+      统一管理角色、场景、道具与风格四类目录，提供独立修订号、乐观锁保护、归档恢复与实际引用反查；支持不可变原图审核、人工选用、<code>Owner</code> 级 CAS 锁及逐字段版本化的 Visual Bible 规范。
+    </td>
+    <td width="50%" valign="top">
+      <strong>多模态生产与成片交付</strong><br /><br />
+      支持账号级文字、图片、视频、语音四类模型服务配置与音色目录发现；打通镜头媒体生成、配音合成、字幕与时间轴编排、单图视频预览及真实 FFmpeg MP4 渲染交付。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>精确依赖与有限任务上下文</strong><br /><br />
+      通过不可变依赖清单（<code>DependencyManifest</code>）实现确定性失效传播与上游变更影响分析；启动事务冻结 <code>context/1</code> 有限上下文，支持 <code>context-trace/1</code> 启动追溯与按轮次追加证据。
+    </td>
+    <td width="50%" valign="top">
+      <strong>持久化保护与高可靠调度</strong><br /><br />
+      PostgreSQL 与 SQLite 均内置不可变触发器防止覆写历史版本与来源；采用 Outbox、执行租约与心跳驱动 5 类独立 Celery 队列，支持死信显式重放、费用账本与 Linux Landlock + seccomp 媒体隔离。
+    </td>
+  </tr>
+</table>
 
-### 查看项目生产总览
-
-项目导航中的“项目总览”汇总全项目已保存的文本生产记录，包括剧集阶段、待审核与确认数量、任务状态及最近任务。剧集目录独立分页，可直接进入对应画布或任务与审核页面；页面支持手动刷新，并在可见时每 15 秒刷新。
-
-阶段根据最新文本版本和精确来源关系计算，工作流审核与产物不重复计数。费用账本记录估算、实际费用和待核账金额。供应商确认余额不足时，任务显示「账户余额不足」。充值后，供应商明确确认原调用未受理且没有费用时，可以在任务中心重试同一任务。
-
-### 管理项目视觉资产目录
-
-项目导航中的“视觉资产”支持创建、查看、改名、归档和恢复角色、场景、道具及风格目录。目录使用稳定 ID 和独立修订号，过期修改会提示冲突；Viewer 与归档项目只读。归档保留已有媒体版本和历史引用，恢复保留归档前状态。
-
-资产资料支持简介、标签及年龄段、外观、发型、服装、体态、表情、色彩、材质。创建时可登记人工来源，创建者由服务器记录；历史缺失来源如实显示未知。使用范围可声明项目共用或选择本项目剧集，与实际引用查询分开。资料修改与改名共用修订冲突保护。
-
-角色设定支持固定／允许变化特征、默认／可选服装、表情、初始与多角度参考图记录。参考图从本角色或本项目图片的已有精确版本选择，标准图由人工明确指定已批准版本；后续新增图片版本不会改变已有绑定。角色设定与资料、改名共用修订冲突保护。
-
-场景设定支持空间布局、时间段、灯光、配色和环境，人工绑定该场景已批准的精确参考版本；同一版本可供多个镜头复用。关键道具支持外观、剧情状态与本项目已批准角色精确版本的持有者绑定。设定变化保留既有文本和镜头快照。
-
-支持人工导入PNG/JPEG原图为不可变候选版本，保留原始字节、SHA-256、来源／使用权说明、创建者和创建时资产资料快照。历史版本可分页查询及鉴权预览；Owner可批准、拒绝或标记失效，归档／恢复保留原图与历史引用。批准后由Owner或Editor人工选用精确版本；新候选或新批准不会自动替换选用。历史原图可另存为可追溯的新候选，保留精确来源并重新审核。
-
-选用、锁定和解锁同时校验目录修订与选用锁修订，冲突时刷新后重试。Owner可锁定当前精确版本，锁定时禁止修改资料、版本和选用；显式解锁恢复原状态。锁定与解锁均保留精确选用、原图及审计。
-
-导入时可登记外部生成的服务、模型、提示词及版本、负面提示词、seed、参数和精确参考图片；服务端记录原图尺寸及参考版本名称／编号／哈希快照，历史另存保留来源。外部生成资料标为人工声明，人工图片与旧版本缺失信息分别显示，不补造模型调用记录。
-
-每项资产可查询实际被哪些剧集、剧本场景和分镜镜头引用，显示精确图片版本、内容版本及审核状态，并直接打开对应内容。查询包含历史引用，与资料中的声明范围分别呈现；后续新图、改名或归档不会改变历史绑定。
-
-Visual Bible 按画风、线条、渲染、配色、光照、构图、禁止元素和负面提示词逐字段维护；编辑及Owner锁定操作均另存不可变规范版本。锁定字段先显式解锁才可修改，Editor只能维护未锁字段；旧任意风格配置保留只读，设置页风格说明共用版本与锁定校验。后续文字任务冻结精确规范版本，历史任务输入保持原样。
-
-SQLite 与 PostgreSQL 通过数据库触发器保护历史剧本、分镜、镜头、图片版本、故事来源及修订、提炼、大纲、Visual Bible、精确依赖、角色确认、审核和任务输入快照。直接 SQL 不能覆写或删除已保存内容、身份与来源，SQLite 替换写入及 PostgreSQL TRUNCATE 也受保护；正常审核、归档、失效、选用、解锁及追加新版本仍可执行。有历史数据时迁移拒绝移除保护；数据库管理员的 DDL 权限和数据库外文件修改不属于该保护范围。
-
-精确依赖服务支持保存不可变输入清单，并在创建派生图片版本的同一事务中关联清单、产物回执和来源版本依赖边。可按精确来源／目标版本查询，也可有界批量查询上游或下游，读取和写入均受项目权限控制。清单保留服务器解析的版本号、哈希和资产身份快照；提示词、模型及参数上下文属于请求声明，不代表实际调用记录。旧依赖不补造清单，旧产物不能事后改绑来源；改名及新版本不改写历史清单。写入会校验项目归属、版本有效性、精确输入身份及类型组合，并在项目级写锁内拒绝自环和间接循环；同一资产的不同版本仍可合法派生。
-
-依赖服务支持确定性失效传播：对白按稳定台词范围影响音频／字幕及下游，镜头顺序影响时间轴／成片；正式选用和文本批准触发变更，候选不会静默替换当前版本。清单冻结变更事件序号，晚到产物识别捕获后的输入变化并标记 stale，保留原始清单和来源；显式新任务仍可选择有效的历史批准稿。音频、预览、时间轴与成片的依赖合同不代表对应生成服务已实现。
-
-文本批准、图片选用及版本失效／归档前会分析真实版本依赖。有受影响的下游时，确认界面列出精确版本、依赖原因及重新审核／生成／渲染动作；取消不修改数据。分析失败可重试，确认时在项目图锁内核对影响摘要，依赖变化会要求重新预览。只读成员也可查询影响清单，分析不会改写历史或自动调用生成服务。
-
-失效分镜可从指定批准剧本单独重生成，并重新审核新版本。派生图片可逐项确认新输入，复用未改变的精确来源，再导入替换图或将原图另存为候选重新确认；候选通过审核后仍需人工选用。旧版本、旧依赖与未受影响产物保留。此入口使用现有导演任务和人工图片流程，音频、视频与自动图像生成仍待对应服务实现。
-
-人工图片支持私有 MinIO／S3 与本机目录（`ARCLIGHT_ASSET_STORAGE_PATH`），Compose 默认使用 S3，既有本机历史仍可读取。新导入及历史另存均在版本事务中保存不可变文件回执，可按项目分页查询哈希、实际类型、大小、来源、使用权和精确版本，接口不返回私有对象键。原图最大1 MiB、400万像素、最长边4096，仅接受完整静态PNG/JPEG；对象键由服务端生成。S3 通过项目权限签发最长300秒的临时上传POST策略与文件下载地址，绑定服务端对象键、大小及类型。临时上传先经过完成接口读取、哈希和完整图片解码，复制至不可覆盖的新对象后才登记候选回执；已验证图片可创建精确资产版本，保留候选来源关联和既有审核门禁。上传统一校验用途／扩展名／真实格式／大小／哈希与完整解码：静态PNG/JPEG最多1 MiB／400万像素／4096边长，UTF-8 TXT/Markdown最多256 KiB，WAV/MP3/Ogg音频最多32 MiB／600秒／48 kHz／双声道，独立静态TTF/OTF最多8 MiB／2万字形。解析在不含服务凭证的独立进程执行，CPU 12秒、内存512 MiB、墙钟20秒，Linux使用资源限制，Windows使用Job Object；超限、截断、伪造格式、额外尾部、字体表校验错误或解析失败均拒绝完成。音频仅接受固定容器和编解码器，禁止外部资源；不接受视频、压缩文档、字体合集或可变／SVG字体。非图片候选尚不接入资产版本与媒体生产。对象安全回收及自动生产仍待后续任务。
-
-上传探测、UTF-8／GB18030故事解析和现有FFmpeg预览共用固定操作的媒体子进程入口。每个父进程最多同时执行2项，等待准入最多3秒；只传入受限字节，输出使用有界管道，拒绝客户端命令、滤镜、路径及外部媒体资源。超时或超限会终止执行并清理临时工作目录，日志仅保留操作类别、稳定错误分类、耗时和清理结果，不保留素材、原始解码器输出或凭证。已登记对象存储中间物仍按原有保留和回收流程处理。
-
-Linux部署要求支持Landlock ABI≥3的内核及`libseccomp2`，后端镜像已安装该库；缺少内核或系统库支持时拒绝媒体处理，不自动降级。子进程仅能读取所需运行时目录，禁止新文件写入、网络socket和额外进程／exec，并限制内存512 MiB、CPU12秒、单文件1 MiB、文件描述符64和墙钟20秒。Windows仅作为开发运行路径，使用现有Job Object CPU／内存／单进程限制和相同的固定字节接口，不具备Linux的内核文件及网络隔离。
-
-### 从故事生成剧本与分镜
-
-以项目和剧集组织创作内容。输入故事后，由编剧 Agent 生成结构化剧本；剧本通过人工审核后，再由导演 Agent 生成结构化分镜和镜头信息。
-
-生成结果通过 Pydantic 合同校验并保存到数据库，分镜关联具体剧本版本，便于后续查询和核对。
-
-“故事来源”支持保存文本或导入 TXT／Markdown，并保留原始字节、编码、来源、授权说明和内容哈希。文本和文件可以另存修订，历史版本始终保留；过期版本的修订会提示冲突，保存失败可恢复草稿并重试。提炼、大纲和编剧任务记录精确来源版本，也可从历史来源直接启动编剧，修订不会改变旧任务输入或已批准内容。随任务保存的手动输入会明确显示“未单独声明”授权，补录须另存修订。原稿保存在配置的私有本机对象目录或MinIO／S3，数据库仅保存来源元数据和对象引用；下载仍需要项目权限。列表不读取原文，详情与直接引用原稿的新任务按原字节哈希有界读取；已有任务沿用创建时快照，不依赖原稿的后续可用性。
-
-也可以选择“自己写剧本”，从空白表单保存人工版本并审核；“自己写分镜”允许选择精确的已批准剧本手工起稿。人工保存成功后自动打开回执对应的新版本并显示待审核状态，不会误选并发新稿；读取刷新失败可单独重试，无需重复保存。对任意已批准的剧本，点击“从此版本生成分镜”即可单独启动导演任务：只使用选定版本，不重新调用编剧；分镜生成后仍需人工审核。
-
-选择已保存剧本可发起“局部改写”：按单场景、章节（连续场景）或动作／台词中的选定段落，填写语气、对白字数或旁白比例等要求。服务端固定精确来源，只合并选区内的文字并另存待审核新稿，原稿和已有分镜保持各自的版本关系。改写由独立后台任务执行，Owner 审核通过后可显式启动导演；支持草稿恢复、幂等提交和失败重试。
-
-### 在关键节点保留创作控制权
-
-故事设定支持角色别名。剧本版本、提炼结果和任务审核页中的“角色匹配与确认”会匹配本项目角色的名称与别名；遇到多个匹配时由人选择，陌生角色须明确确认后才新增故事设定。归档角色需先恢复；模型不会自动创建视觉资产。每次角色确认保留精确来源和角色修订快照，与剧本审核分别处理。
-
-剧本与分镜各有独立的人工审核节点。审核绑定具体内容版本和运行 revision，避免将过期审核结果应用到另一份内容。
-
-审核通过后继续执行，驳回则终止当前运行。支持保存人工新版本并由项目拥有者审核；工作流生成版本仍必须通过对应任务审核，不可绕过版本绑定。
-
-### 查看与恢复工作流
-
-每次创作任务都有独立的运行记录、状态和业务事件。LangGraph checkpoint 保存编排进度，同一任务使用稳定的 thread ID，在人工审核后恢复原有流程。
-
-后台任务支持幂等请求、重复消息去重、排队／待审核运行取消，以及失败后的显式重试。外部模型调用不承诺 exactly-once，重试可能产生额外调用费用。
-
-媒体 Worker 使用数据库执行租约和独立心跳，提交与只读查询期间不持有业务行锁。进程重启后，beat 会扫描过期执行与待查询的异步任务，沿原 attempt 对账；缺少明确证据时进入人工处理，不盲目重发。过期执行者的迟到回执不能覆盖当前状态，原回执与审计保留。`ARCLIGHT_MEDIA_LEASE_SECONDS`、`ARCLIGHT_MEDIA_HEARTBEAT_SECONDS` 和 `ARCLIGHT_MEDIA_POLL_SECONDS` 配置租约、心跳与查询间隔，心跳必须短于租约的一半。
-
-### 在无模型密钥的环境中演示
-
-本地离线演示可显式设置 `ARCLIGHT_PROVIDER=mock`，用合成结果走完文本和审核流程。
+---
 
 ## 创作流程
 
-```text
-创建项目与剧集
-      ↓
-   输入故事
-      ↓
-编剧 Agent → 保存剧本版本
-      ↓
-  人工审核剧本 ── 驳回 → 结束
-      ↓ 通过
-导演 Agent → 保存分镜与镜头
-      ↓
-  人工审核分镜 ── 驳回 → 结束
-      ↓ 通过
-  本次创作任务完成
+```mermaid
+flowchart LR
+    A(["故事来源与修订"]) --> B["提炼 · 大纲 · 设定"]
+    B --> C["编剧 Agent / 人工起稿"]
+    C --> D{"人工审核剧本"}
+    D -- "驳回 / 局部改写" --> C
+    D -- "通过" --> E["导演 Agent 生成分镜"]
+    E --> F{"人工审核分镜"}
+    F -- "驳回" --> E
+    F -- "通过" --> G["美术 · 资产 · 连续性审查"]
+    G --> H["镜头媒体 · 配音 · 字幕 · 时间轴"]
+    H --> I(["FFmpeg 渲染与 MP4 交付"])
 ```
 
-这里的“完成”指剧本／分镜任务完成，不代表图片、配音或视频已经生成。
+> [!NOTE]
+> 剧本、分镜及视觉资产候选均设有独立审核门禁；工作流生成内容必须通过对应版本绑定的审核后才能进入下游。
 
-## 设计思路
-
-| 原则 | 在当前工程中的体现 |
-| --- | --- |
-| 内容优先，而非聊天优先 | 剧本、分镜和镜头独立持久化，不依赖对话历史保存业务事实 |
-| 模型负责创作，代码负责执行 | Agent 输出经过结构校验，状态迁移、审核和版本一致性由服务端控制 |
-| 人工审核是流程的一部分 | 使用 LangGraph `interrupt` 暂停，通过 `Command` 恢复原任务 |
-| 数据库记录业务事实 | PostgreSQL 保存运行、内容和审核，Redis 仅承载后台任务队列 |
-| 生成能力可以替换 | Provider 适配层与 API、工作流及持久化逻辑分离 |
-| 先完成明确链路 | 采用模块化单体 + 独立 Worker，不提前拆分空微服务 |
+---
 
 ## 技术架构
 
-```text
-React 画布工作台 / OpenAPI
-       │
-       ▼
-    FastAPI ──► PostgreSQL（业务数据 / 内容版本 / 审核 / Outbox）
-                       │
-                Celery Beat 扫描 Outbox
-                       │
-                       ▼
-                     Redis
-                       │
-                       ▼
-                 Celery Worker
-                       │
-                       ▼
-                   LangGraph ──► Text Provider
-                       │
-                       ▼
-                PostgreSQL Checkpoint
+```mermaid
+flowchart TB
+    subgraph Entry["前端与网关层"]
+        Client["Next.js 16 画布工作台 / OpenAPI"] --> Gateway["Nginx 网关 (:8080)"]
+        Gateway --> Frontend["Next.js SSR (:3000)"]
+        Gateway --> API["FastAPI (:8000)"]
+        Gateway --> FileGW["文件传输网关 (:8081)"]
+    end
+
+    subgraph Storage["数据与对象存储"]
+        PG[("PostgreSQL 17\n业务数据 · 版本 · 审核 · Outbox · Checkpoint")]
+        MinIO[("私有 MinIO / S3\n版本化对象存储")]
+        Redis[("Redis 7.4")]
+    end
+
+    subgraph Runtime["异步队列与 Agent 运行时"]
+        Beat["Celery Beat\nOutbox 扫描 · 租约对账"] --> Redis
+        Redis --> W1["worker (workflow)"]
+        Redis --> W2["worker-interactive / batch"]
+        Redis --> W3["worker-scheduler / recovery"]
+        W1 --> LG["LangGraph 编排"] --> Pi["π Pi 运行时 (Node 24)"]
+        Pi --> Providers["多协议模型适配层\nText · Image · Video · Speech"]
+        W2 --> Providers
+    end
+
+    API --> PG
+    API --> MinIO
+    FileGW --> MinIO
+    LG --> PG
 ```
 
-API 负责接收请求和查询结果，耗时生成在独立 Worker 中执行。业务表通过 **Alembic** 管理版本；LangGraph checkpoint 内部表通过官方持久化组件单独初始化。
+### 技术栈
 
-| 层次        | 技术                                                                   |
-| --------- | -------------------------------------------------------------------- |
-| 前端        | Next.js、React、TypeScript、shadcn/ui（Radix）、Tailwind CSS v4、React Flow |
-| 语言与依赖     | Python 3.12、uv                                                       |
-| API 与数据校验 | FastAPI、Pydantic v2                                                  |
-| Agent 编排  | LangGraph、持久化 checkpoint                                             |
-| 业务存储与迁移   | PostgreSQL、SQLAlchemy 2、Alembic                                      |
-| 后台任务      | Celery、Redis                                                         |
-| 本地运行与检查   | Docker Compose、pytest、Ruff、mypy、GitHub Actions 配置                    |
+<p align="left">
+  <img src="https://img.shields.io/badge/%CF%80-Pi-18181B?style=flat-square&labelColor=4D7C0F" alt="Pi" />
+  <img src="https://img.shields.io/badge/LangGraph-18181B?style=flat-square&logo=langchain&logoColor=84CC16" alt="LangGraph" />
+  <img src="https://img.shields.io/badge/MCP-18181B?style=flat-square&logo=modelcontextprotocol&logoColor=white" alt="MCP" />
+  <img src="https://img.shields.io/badge/Python%203.12+-18181B?style=flat-square&logo=python&logoColor=3776AB" alt="Python" />
+  <img src="https://img.shields.io/badge/FastAPI-18181B?style=flat-square&logo=fastapi&logoColor=009688" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Next.js%2016-18181B?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/React%2019-18181B?style=flat-square&logo=react&logoColor=61DAFB" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-18181B?style=flat-square&logo=typescript&logoColor=3178C6" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS%20v4-18181B?style=flat-square&logo=tailwindcss&logoColor=06B6D4" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/shadcn%2Fui-18181B?style=flat-square&logo=radixui&logoColor=white" alt="shadcn/ui" />
+  <img src="https://img.shields.io/badge/React%20Flow-18181B?style=flat-square&logo=react&logoColor=FF0072" alt="React Flow" />
+  <img src="https://img.shields.io/badge/PostgreSQL%2017-18181B?style=flat-square&logo=postgresql&logoColor=4169E1" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Redis%207.4-18181B?style=flat-square&logo=redis&logoColor=DC382D" alt="Redis" />
+  <img src="https://img.shields.io/badge/Celery-18181B?style=flat-square&logo=celery&logoColor=37814A" alt="Celery" />
+  <img src="https://img.shields.io/badge/MinIO%20%2F%20S3-18181B?style=flat-square&logo=minio&logoColor=C72E49" alt="MinIO" />
+  <img src="https://img.shields.io/badge/FFmpeg-18181B?style=flat-square&logo=ffmpeg&logoColor=007808" alt="FFmpeg" />
+  <img src="https://img.shields.io/badge/Docker%20Compose-18181B?style=flat-square&logo=docker&logoColor=2496ED" alt="Docker Compose" />
+</p>
 
-SQLite 用于单进程开发和测试，不作为生产或并发 Worker 的数据库方案。
+> 专业创作 Agent（制片、编剧、导演、美术指导、连续性审查）由基于 **Pi** 的 Node.js 运行时驱动，通过 `application/agent_runtime/pi_bridge.py` 与 Python 工作流和 LangGraph 持久化 Checkpoint 桥接；SQLite 仅用于单进程开发与测试。
 
-## 当前范围
+---
 
-后端现已提供账号注册登录、可撤销 JWT 会话、项目 Owner/Editor/Viewer 权限、人工内容版本与审核，以及画布数据和布局 API。具体权限与接口见 [账户与内容说明](docs/accounts-and-content.md)。
+## 快速开始
 
-图片／视频／TTS生成、连续性审查、时间轴及完整成片流程尚未实现。已接入固定规格单图视频预览及真实FFmpeg中间物生命周期。私有MinIO／S3与图片文件回执已接入，短期上传及图片／文本／音频／字体校验已接入；来源授权清单和有引用保护的计划清理已接入。视觉资产已有四类目录、结构化资料、人工原图不可变版本／审核／私有读取、精确人工选用、历史另存及CAS锁定／解锁；自动媒体生产、预算扣费及完整可观测性仍待实现。
+### 环境要求
+- **容器一键启动**：Docker 与 Docker Compose
+- **本地源码开发**：Python `>=3.12,<3.14`、[uv](https://docs.astral.sh/uv/)、Node.js `24`
 
-当前适合本地演示、架构验证和后续开发，**不应按完整生产系统直接部署到公网**。详细约束见 [架构说明](docs/architecture.md) 与 [开发指南](docs/development.md#当前边界)。
+### 使用 Docker Compose 启动（推荐）
 
-## 快速体验
+在仓库根目录执行：
 
-安装 Docker Compose 后，在仓库根目录执行。若已有 `.env`，请保留现有文件并按示例调整配置。
+```bash
+# macOS / Linux
+cp .env.example .env
+docker compose up --build -d
+```
 
 ```powershell
+# Windows PowerShell
 Copy-Item ".env.example" ".env"
 docker compose up --build -d
 ```
 
-- 创作产品：`http://localhost:8080`，首次访问请创建账号。
-- Swagger：`http://localhost:8000/docs`
-- 默认启动后，即可在「模型服务配置」填写并保存供应商的 API Key。账户凭证由 Arclight 自动加密，Docker Compose 使用 `service-secrets` 数据卷保存加密密钥。
-- Compose 统一启动内网私有 MinIO、启用版本化的桶初始化、独立文件传输网关及应用服务；MinIO 不发布宿主端口。清理按精确对象版本删除，保留所有文件引用。`/health/ready` 会检查已配置的 S3。MinIO 由固定官方版本源码构建，首次构建较慢；既有本机图片卷继续保留。
-- API 调试可使用开发 Service Token：`local-development-token-change-me`，浏览器工作台使用自己的账户会话。
-- 首次启动会执行业务表迁移和 checkpoint 初始化，默认凭据仅适用于本机开发。
+> [!TIP]
+> 若仓库中已存在 `.env`，请保留原文件并参考 [.env.example](.env.example) 调整配置。首次启动会自动执行 Alembic 业务表迁移、LangGraph Checkpoint 初始化与私有 MinIO 桶初始化。
 
-本地 Python 开发、双审核接口演示、真实模型配置和测试命令见 [开发与运行指南](docs/development.md)。
+### 服务入口
+
+| 服务 | 默认地址 | 说明 |
+| :--- | :--- | :--- |
+| **Web 创作产品** | `http://localhost:8080` | 首次访问直接注册账号即可使用 |
+| **FastAPI / Swagger** | `http://localhost:8000/docs` | 交互式 OpenAPI 文档 |
+| **开发调试令牌** | `local-development-token-change-me` | 仅限本地 API 调试，生产环境禁用 |
+
+### 无密钥离线演示
+
+若需在不配置外部模型密钥的环境中体验完整流程，可在 `.env` 中显式设置 `ARCLIGHT_PROVIDER=mock`，使用合成结果跑通文本创作、审核与编排链路（不代表真实模型质量或外部服务验收）。
+
+---
+
+## 账号模型服务配置
+
+登录后可在顶栏打开 **「模型服务配置」**，按账号独立管理文字、图片、视频、语音四类连接与加密凭证：
+
+| 模态 | 已注册预设与协议支持 |
+| :--- | :--- |
+| **文字** | OpenAI Chat Completions、Google Gemini、DashScope 原生文字/多模态，支持自定义公网 HTTPS 网关 |
+| **图片** | OpenAI Images、智谱 CogView、火山 Seedream、SiliconFlow、Google Gemini、DashScope 千问图像 |
+| **视频** | 火山 Seedance、智谱 CogVideo、阿里 Wan、Google Gemini Omni、xAI Grok Imagine、自定义 Veo |
+| **语音** | DashScope Qwen TTS、SiliconFlow（CosyVoice2 / MOSS-TTSD）、OpenAI TTS |
+
+- **能力验证**：已登记的精确文字模型直接使用已知能力；未知文字模型可在保存后点击「同意并验证模型」，由系统发送合成测试校验结构化输出、工具调用与图片输入能力（供应商可能计费）。
+- **凭证冻结与重试**：新任务冻结当前账号连接快照，后续修改配置仅影响新任务；失败任务支持保留原配置「重试任务」或复用原输入「使用当前配置重新发起」（`POST /api/v1/runs/{id}/restart`）。
+- **自定义语音音色目录**：自定义网关可在同一 Base URL 下提供 `GET /audio/voice-catalog?model=<模型 ID>`（Bearer 鉴权），返回：
+  ```json
+  {
+    "models": {
+      "<模型 ID>": [
+        { "id": "voice-id", "label": "音色名称", "description": "音色描述（可选）" }
+      ]
+    }
+  }
+  ```
+
+---
 
 ## 项目结构
 
 ```text
 Arclight/
-├── backend/                 # FastAPI、LangGraph 与后台任务
-│   ├── src/arclight/        # API、业务服务、Agent、工作流与持久化
-│   ├── migrations/         # Alembic 历史迁移
-│   ├── tests/              # 后端单元测试与集成测试
-│   ├── scripts/            # 浏览器测试服务与隔离 Compose 验收
-│   ├── alembic.ini
-│   ├── pyproject.toml
-│   ├── uv.lock
-│   └── Dockerfile
-├── fronted/                 # Next.js + TypeScript 前端（目录名为 fronted）
-│   ├── src/app/            # App Router 入口、布局和路由处理
-│   ├── src/features/       # 按项目、剧集、编辑器等业务组织组件
-│   ├── src/components/     # shadcn/ui 与通用展示组件
-│   ├── src/lib/            # 浏览器 API、服务端代理和公共工具
-│   ├── src/hooks/          # 通用 hooks
-│   ├── src/providers/      # 草稿等客户端上下文
-│   ├── src/styles/         # Tailwind 与产品样式
-│   ├── src/types/          # 共享 API 类型
-│   ├── tests/              # Playwright 浏览器测试
-│   ├── next.config.ts
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── nginx.conf
-│   └── Dockerfile
-├── docs/                    # 设计、架构与开发文档
-├── .github/workflows/       # 前后端 CI
-├── .env.example             # 本地配置示例
-└── compose.yaml             # 前后端与数据库等依赖的统一编排
+├── backend/                     # FastAPI、LangGraph、Pi 运行时与后台 Worker
+│   ├── pi_runtime/              # Node.js Pi 运行时与测试
+│   ├── src/arclight/
+│   │   ├── api/                 # REST API 路由与数据合同
+│   │   ├── application/         # 业务编排与应用服务（含 agent_runtime Pi 桥接层）
+│   │   ├── domain/              # 领域模型、能力声明与协议合同
+│   │   ├── agents/              # 专业创作 Agent（提炼 / 大纲 / 编剧 / 改写等）
+│   │   ├── agent_skills/        # Agent 技能包（美术 / 导演 / 制片 / 连续性等）
+│   │   ├── workflows/           # LangGraph 持久化工作流与 Checkpoint
+│   │   ├── providers/           # 多协议模型适配层（文字 / 图片 / 视频 / 语音）
+│   │   ├── media/               # 受限媒体子进程、解码校验与 FFmpeg 渲染
+│   │   ├── storage/             # 私有 MinIO / S3 与本机对象存储、安全回收
+│   │   ├── persistence/         # SQLAlchemy 模型、触发器与仓储
+│   │   ├── workers/             # Celery 应用、多队列 Worker 与密钥运维
+│   │   └── mcp/                 # MCP 工具集成
+│   ├── migrations/              # Alembic 数据库迁移脚本
+│   ├── tests/                   # 后端单元测试与集成测试
+│   └── pyproject.toml
+├── fronted/                     # Next.js 16 + TypeScript 前端（目录名为 fronted）
+│   ├── src/app/                 # App Router 页面、布局与同源 API 代理
+│   ├── src/features/            # 按业务域拆分的模块（画布 / 编辑 / 资产 / 音视频 / 渲染等）
+│   ├── src/components/          # shadcn/ui 基础组件与共享展示组件
+│   ├── src/lib/                 # 浏览器客户端、服务端代理与路由工具
+│   ├── tests/                   # Playwright 端到端回归测试
+│   └── README.md                # 前端详细架构与路由说明
+├── infra/                       # 基础设施镜像（私有 MinIO 构建等）
+├── .github/workflows/           # CI 流水线（后端测试、静态检查、前端构建与 E2E）
+├── compose.yaml                 # 全栈服务与多队列 Worker 编排
+├── .env.example                 # 环境变量配置模板
+├── PRODUCT.md                   # 产品定位与品牌原则
+├── DESIGN.md                    # 视觉与交互设计规范
+└── LICENSE                      # MIT 许可证
 ```
 
-Python 依赖安装、后端启动和 Alembic 命令在 `backend/` 执行；前端 npm 命令在 `fronted/` 执行；Docker Compose 在仓库根目录执行。数据库和 Redis 仍由 Compose 提供，目录调整不会改变服务名、端口或数据卷。
+---
 
-前端本地开发使用 `npm run dev`（`http://127.0.0.1:3000`），正式构建使用 `npm run build` / `npm run start`。前端目录职责、渲染边界、测试与部署方式见 [前端开发说明](fronted/README.md)。项目与剧集使用独立 Next.js 路由，功能区、工作区视图和精确版本通过查询参数恢复，支持直达、刷新和浏览器前进后退。
+## 本地开发与验证
 
-## 项目文档
+### 后端与 Pi 运行时（在 `backend/` 目录执行）
 
-- [账户与内容](docs/accounts-and-content.md)：权限、不可变版本、审核与接口。
-- [界面约定](docs/ui-design.md)：可爱画布的布局、颜色与交互边界。
+```powershell
+# 安装后端与 Pi 运行时依赖
+uv sync
+npm --prefix pi_runtime ci
 
-- [技术设计 v1.2](docs/technical-design-v1.2.md)：产品目标、完整生产流程与数据模型设计；不代表所有能力已实现。
-- [架构与约束](docs/architecture.md)：分层、持久化、恢复机制及安全边界。
-- [开发与运行指南](docs/development.md)：环境启动、API 演示、Alembic 迁移、模型配置及质量检查。
+# 执行数据库迁移与 Checkpoint 初始化
+uv run alembic upgrade head
+uv run python -m arclight.workflows.checkpoints
 
-## 账号模型服务配置
+# 启动 API 服务
+uv run uvicorn arclight.main:app --reload --host 127.0.0.1 --port 8000
 
-在顶栏打开「模型服务配置」，选择文字、图片、视频或语音。选服务商预设后，填写自己的 **API Key 和模型 ID**。文字服务选用 OpenAI 时，可从推荐模型选择 `gpt-5.4-mini`。语音预设也提供可选模型。各类服务都可手填供应商接受的精确模型 ID。自定义服务额外填写公网 HTTPS **Base URL** 并选择 API 协议。文字模型的输出格式由系统按精确能力选择。
+# 静态检查、后端测试与 Pi 运行时测试
+uv run ruff check src tests
+uv run mypy src
+uv run pytest
+npm --prefix pi_runtime test
+```
 
-文字支持 OpenAI Chat Completions、Gemini 和 DashScope 原生文字／多模态。图片支持 OpenAI、CogView、Seedream、SiliconFlow、Gemini；视频支持 Seedance、CogVideo、Wan、Gemini Omni、xAI；语音支持 Qwen、SiliconFlow、OpenAI TTS。自定义还可选择 Veo。目录与协议合同经过离线验收，真实收费服务及具体模型仍须按实际账号权限和模型文档验证；当前媒体适配器单次生成一张／条，不支持参考图、seed 或远程取消，不把供应商名称视作全部模型能力的保证。
+> [!NOTE]
+> 本地调试媒体与异步任务时，需要启动 5 个独立队列进程（`workflow`、`generation.interactive`、`generation.batch`、`scheduler.control`、`generation.recovery`）及 `beat`；Windows 环境需附加 `--pool=solo`。具体命令可参考 [compose.yaml](compose.yaml)。
 
-默认启动后，用户可在网页完成个人模型配置。已登记的精确文字模型可直接使用对应的已知能力。未知的文字模型在保存后可点「同意并验证模型」，由系统发送合成测试输入并验证结构化输出、工具调用和图片输入，供应商可能计费。验证结果绑定当前账号、模型、地址、协议和凭证，随新任务冻结。部署侧也可通过 `ARCLIGHT_SERVICE_MODEL_POLICIES` 登记精确模型能力及可选媒体报价，缺少报价的任务按供应商账单结算。
+### 前端（在 `fronted/` 目录执行）
 
-新媒体任务和概念图沿账号凭证快照执行，可通过 `GET /api/v1/projects/{project_id}/generation-jobs/services/{image|video|speech}/configuration` 读取当前脱敏配置。后续轮次、查询和授权重放保留原 Key；更改账号配置仅影响新任务。媒体结果保存在私有存储，图片继续经过连续性与人工选用门禁，音频／视频经完整解码后通过任务的 `/artifacts` 列表和鉴权下载读取，不自动确认使用权。
+```powershell
+npm ci
+npm run dev          # 开发服务器：http://127.0.0.1:3000
 
-失败任务的“重试任务”保留原配置；“使用当前配置重新发起”复用原业务输入并创建新任务。API 为带 `Idempotency-Key` 的 `POST /api/v1/runs/{id}/restart`，原调用结果未知时须先核验。旧任务、产物和凭证绑定保持不变。完整台词生产、音色库和成片流程仍按各自任务推进。
+# 类型检查、格式校验、生产构建与 E2E 测试
+npm run typecheck
+npm run format:check
+npm run build
+npm run test:e2e     # 自动启动临时 SQLite + Mock API，不触碰业务库或收费模型
+```
 
-- 部署新版前先备份数据库和独立保管的主密钥，再按既有流程执行 `alembic upgrade head`。迁移 `0041` 增加供应商、独立凭证及审计表，`0052` 增加协议字段、不可变媒体凭证绑定和结果登记。`0071` 将使用服务器默认的旧账号设置重置为待填写的自定义配置。`0074` 将已保存的个人配置统一为显式文字协议和独立凭证引用，已有审计和冻结任务快照保留原样。有相关历史时拒绝有损降级。开发代理需保持 `/api/v1` 同源。
-- API 和全部 Worker 使用同一把凭证加密密钥。默认开发启动在首次使用凭证时把密钥保存到 `backend/.local/service-secrets/master.key`；Compose 将同一目录挂载到 `service-secrets` 卷。与数据库一起备份对应的密钥文件或卷。已有开发或正式部署继续使用原先注入的密钥。正式部署通过 `ARCLIGHT_SERVICE_ENCRYPTION_KEY` 或 `ARCLIGHT_SERVICE_ENCRYPTION_KEY_FILE` 二选一注入稳定密钥，文件挂载由部署环境提供。
-- 轮换前将数据库与密钥版本分别安全备份，并暂停凭证写入或先部署兼容读密钥。将新密钥设为主密钥，旧密钥通过 `ARCLIGHT_SERVICE_ENCRYPTION_PREVIOUS_KEYS`（JSON 数组）或对应 `_FILE` 注入。在 `backend/` 执行 `uv run python -m arclight.workers.service_keys check`，再执行 `uv run python -m arclight.workers.service_keys rotate --apply --actor <运维身份>`；完成后重启全部进程，以移除旧密钥的配置再次运行 `check`，通过后才撤下旧密钥。轮换原子重加密独立凭证，不改写旧任务输入；旧主密钥进程禁止继续写入。历史备份仍须保留其对应密钥。
-- 自定义地址允许任意合规公网域名，要求 HTTPS／443，禁止 IP 字面量、内网地址、URL 凭证及查询参数。执行时校验全部 DNS 结果并固定连接 IP，保留原域名的 Host／TLS 校验，拒绝重定向及环境代理。部署网络还须阻断内网、云元数据及私网 NAT／代理路由，应用校验不能替代出站防火墙。
-- 配置按账号隔离，revision 防止陈旧覆盖。读取接口只返回密钥是否存在及安全诊断，不返回密钥或密文；浏览器不持久化 API Key。更换供应商或地址须重新填 Key 或清除旧凭证。清除密钥后，账号保留已保存的服务设置，新任务须先重新配置密钥。历史运行使用冻结时的连接与凭证；凭证不进入提示词、checkpoint、公开任务详情或审计事件。个人配置审计可从 `/api/v1/me/model-services/audit` 分页读取。
-- 「检测连接」向供应商发只读请求，结果区分地址可达和已查到模型。保存服务时只写入账号配置。主动创建任务后，任务使用的故事或素材会按所选模型服务提交，费用由供应商结算。
+更多前端目录职责、渲染边界、URL 路由与部署细节请查阅 [fronted/README.md](fronted/README.md)。
 
-语音连接保存后，项目音色选择器和短剧制作准备会自动读取当前模型的目录。账号专属目录实时查询，公开清单在服务端内存中缓存最多 5 分钟，到期后重新请求。自定义网关可以在同一 Base URL 下提供 `GET /audio/voice-catalog?model=<模型 ID>`，接收该连接的 Bearer 凭证。返回 JSON 对象 `{"models":{"模型 ID":[{"id":"voice-id","label":"音色名称","description":"音色描述"}]}}`。按精确模型读取候选，`description` 可省略。上游没有发布可用目录时，页面会提示当前模型缺少候选。
+---
 
-## 文件来源与安全回收
+## 安全、存储与运维参考
 
-项目 Owner 可用 `POST /api/v1/projects/{project_id}/storage-cleanups` 扫描 `TEMPORARY`、`VALIDATED`、`ASSET`、`INTERMEDIATE`、`RENDERED` 或 `SOURCE` 命名空间，每页最多100个对象；`previous_plan_id` 继续下一页。计划只记录候选，观察1小时后，使用 `POST .../storage-cleanups/{plan_id}/items/{item_id}/execute` 逐项执行，24小时后须重新扫描。`GET .../storage-cleanups` 可查看清理结果和失败错误码，失败目标可用同一执行接口重试。
+<details>
+<summary><strong>凭证加密、密钥轮换与出站网络安全</strong></summary>
 
-临时上传在签名到期及24小时完成宽限后才可清理；孤立对象保留至少7天，终结任务的中间对象保留至少24小时，活动任务继续保留。每次删除前重新核对所有文件及历史资产版本引用、任务状态和对象身份；登记的候选、旧版本、归档及锁定素材均保留。S3 初始化启用桶版本化，清理计划绑定并删除精确 `VersionId`，最终检查后的外部替换及相同内容的新版本均保留；有引用的 key 保留全部版本。未启用／暂停版本化、旧 null 版本或旧 ETag 计划安全拒绝并返回诊断。本机通过原子移入私有隔离区、复验身份及中断恢复防止删除原路径上的新内容。计划只扫描服务端规范命名空间，按项目写锁串行执行。
+- **凭证加密**：API 与所有 Worker 共用同一把 Fernet 主密钥。开发环境首次使用时自动生成至 `backend/.local/service-secrets/master.key`（Compose 挂载于 `service-secrets` 卷）；正式部署应通过 `ARCLIGHT_SERVICE_ENCRYPTION_KEY` 或 `ARCLIGHT_SERVICE_ENCRYPTION_KEY_FILE` 二选一注入稳定密钥，并与数据库同步备份。
+- **密钥轮换**：将新密钥设为主密钥，旧密钥通过 `ARCLIGHT_SERVICE_ENCRYPTION_PREVIOUS_KEYS`（JSON 数组）或 `_FILE` 注入，在 `backend/` 依次执行：
+  ```powershell
+  uv run python -m arclight.workers.service_keys check
+  uv run python -m arclight.workers.service_keys rotate --apply --actor <运维身份>
+  ```
+  完成后重启全部进程，移除旧密钥并再次 `check` 通过后撤下旧密钥。
+- **出站安全**：自定义模型地址仅允许公网 HTTPS/443，禁止 IP 字面量、内网地址、URL 凭证、查询参数、重定向及环境代理；执行时校验全部 DNS 解析结果并固定连接 IP。生产部署仍须配合网络层出站防火墙阻断内网与云元数据地址。
+- **配置隔离与审计**：读取接口不返回明文或密文，浏览器不持久化 API Key；个人配置审计可通过 `GET /api/v1/me/model-services/audit` 分页查询。
 
-`POST /api/v1/projects/{project_id}/files/{file_id}/render-previews` 接受已登记且声明使用权的 PNG／JPEG，创建固定 256×256、24fps、1秒的单图视频预览；`GET /api/v1/projects/{project_id}/render-previews/{run_id}` 返回状态、错误码及成片文件回执。Beat 重投递持久化排队任务，Worker 独立领取，实际 FFmpeg 子进程编码私有中间片段、读回后封装 MP4 并登记不可变文件。失败保留诊断及中间物，可用 `retry_of` 另建重试；任务终态与对象最后写入均满24小时才允许回收中间物，成片与原图继续受引用保护。该入口用于最小真实渲染和存储生命周期，不包含完整时间轴、音频字幕或成片编辑界面。
+</details>
 
-迁移 `0032` 新增渲染执行历史，有历史时拒绝降级。在线迁移命令由外部事务完整包裹，SQLite 显式开启真实事务；后续历史保护拒绝时，之前的表结构和版本号变更也整体回滚。
+<details>
+<summary><strong>媒体子进程隔离与上传校验规格</strong></summary>
 
-项目的 `GET /api/v1/projects/{project_id}/rights` 提供故事、参考图、音频、音乐与字体的来源和使用权声明清单，支持 `category`、`rights_status` 与分页；访问沿用项目成员权限。清单保留精确来源／文件／资产版本、声明人和记录时间，不返回私有对象路径。导入／完成上传须填写来源与授权说明并显式传入 `rights_confirmed: true`；手动任务的未声明来源如实显示 `UNDECLARED`。确认记录表示提交人的使用权声明，系统不自动核验许可证或修改历史声明。
+- **统一校验上限**：
+  - 静态 PNG/JPEG：最大 `1 MiB`、`400 万像素`、最长边 `4096`
+  - UTF-8 TXT/Markdown：最大 `256 KiB`
+  - WAV/MP3/Ogg 音频：最大 `32 MiB`、`600 秒`、`48 kHz`、双声道
+  - 静态 TTF/OTF 字体：最大 `8 MiB`、`2 万字形`
+- **子进程资源与并发限制**：上传探测、文本编码解析与 FFmpeg 渲染共用固定操作的媒体子进程入口，不含服务凭证；单父进程最多并发 2 项（等待准入最多 3 秒），单次限内存 `512 MiB`、CPU `12 秒`、墙钟 `20 秒`。
+- **操作系统隔离**：Linux 部署要求内核支持 **Landlock ABI >= 3** 并安装 `libseccomp2`（后端镜像已内置），子进程禁止新文件写入、网络 Socket 与额外 exec，不自动降级；Windows 仅作开发路径，使用 Job Object 实施 CPU/内存/单进程限制。
 
-故事原文件使用 `sources/{project_id}/{source_id}` 的服务端对象路径，客户端只接收稳定的来源逻辑引用。`SOURCE` 清理命名空间遵循同一观察期／保留期，所有历史故事来源均为保留根。原字节和解码原文不再作为故事来源表字段保存；正文创作结果和不可变任务输入快照仍属于业务记录。
+</details>
 
-迁移 `0026` 需要在线运行和已初始化的私有对象存储。升级有故事数据的数据库前，应停止应用写入、备份数据库并确认对象目录／桶配置；迁移逐页复制原文件，核对字节数、SHA-256及解码文本后才移除旧内容列，来源身份、修订记录和任务快照保持。复制失败保留数据库原稿；重试仅复用内容完全一致的对象，冲突对象不会被覆盖。有来源历史时拒绝降级到旧二进制存储结构，离线SQL不能执行本次数据搬迁。仓库测试仅对隔离数据库和测试存储运行此迁移。
+<details>
+<summary><strong>对象存储、来源权利与安全回收</strong></summary>
 
-## 媒体执行调度
+- **存储后端**：支持私有 MinIO/S3（Compose 默认，自动启用桶版本化）与本机私有目录（`ARCLIGHT_ASSET_STORAGE_PATH`）。S3 临时上传签名最长 300 秒，经完成接口完整解码校验并复制至不可覆盖对象后才登记回执。
+- **来源与使用权清单**：通过 `GET /api/v1/projects/{project_id}/rights` 查询故事、参考图、音频、音乐与字体的来源与授权声明。
+- **安全清理流程**：项目 `Owner` 可通过 `POST /api/v1/projects/{project_id}/storage-cleanups` 扫描指定命名空间生成清理计划，观察 1 小时后逐项执行（24 小时后需重新扫描）。临时上传在签名过期且满 24 小时宽限后可清理；孤立对象保留至少 7 天；终态任务中间物保留至少 24 小时；删除前强制复验全部文件/历史资产引用与 S3 精确 `VersionId`。
 
-媒体任务由持久化 Outbox、执行租约和心跳驱动。外部提交、查询与取消在业务事务外执行。`ARCLIGHT_MEDIA_EXECUTION_POLICY` 接受 JSON，支持供应商和项目的并发设置、暂停指定供应商、单次请求超时和指数退避。并发和暂停读取当前服务配置，重试策略随任务冻结。API 与 Worker 使用相同配置。
+</details>
 
-默认自动重试供应商确认未受理且没有费用的 `PROVIDER_UNAVAILABLE`。`PROVIDER_FAILED` 需显式重试。媒体和正式渲染最多自动尝试 3 次，含首次。超时先保留不确定结果和并发占用，待对账。供应商确认终态后释放并发占用，成功结果可能在取消请求后返回。适配器使用有界线程池等待供应商响应。
+<details>
+<summary><strong>媒体调度、队列治理与上下文上限</strong></summary>
 
-任务的 `schedule`、`calls`、`dead-letter` 和 `replays` 只读子接口沿用项目权限。死信保留错误分类。Owner 可对已诊断的明确失败使用 `POST .../generation-jobs/{job_id}/replay`，提交 `expected_revision`、`reason` 和新 `Idempotency-Key`，另建关联原任务和死信的新任务并复验原精确输入和目标 CAS。结果未知的执行先对账。迁移 `0034` 保护调度策略、调用事实、死信及重放关联。费用账本继续记录每次调用和结算事实。
+- **并发与公平调度**：通过 `ARCLIGHT_MEDIA_EXECUTION_POLICY` 配置供应商/项目并发、暂停指定供应商、超时与指数退避。支持 `INTERACTIVE` 与 `BATCH` 队列（默认 3:1 权重轮转，并发 > 1 时默认保留 1 个交互槽位）。
+- **租约与对账**：通过 `ARCLIGHT_MEDIA_LEASE_SECONDS`、`ARCLIGHT_MEDIA_HEARTBEAT_SECONDS`（须小于租约一半）与 `ARCLIGHT_MEDIA_POLL_SECONDS` 控制执行租约与异步轮询；死信可通过 `POST .../generation-jobs/{job_id}/replay` 显式重放。
+- **队列排查**：
+  - 业务积压：`GET /api/v1/projects/{project_id}/generation-jobs/queue`
+  - Redis 队列长度：`docker compose exec redis redis-cli LLEN generation.interactive`
+  - Worker 路由核对：`docker compose exec worker-scheduler /app/.venv/bin/celery -A arclight.workers.celery_app:celery_app inspect active_queues`
+- **有限任务上下文**：通过 `ARCLIGHT_CONTEXT_LIMITS` 配置（默认 `262144` bytes / `64` 资产 / `100` 故事设定 / 前后 `1` 邻镜 / `5` 历史；硬上限 `524288` bytes / `64` / `100` / `2` / `10`），必需视觉规范与锁定字段绝不静默截断。
 
-生成请求可声明 `scheduling_mode: "BATCH"`，默认进入交互队列。多候选请求进入批量队列，显式重试及死信重放继承原分类。分类与幂等指纹一起冻结。默认按交互 3、批量 1 的成功许可份额轮转，同类按项目轮转，项目内按就绪时间先进先出。`interactive_weight` 和 `batch_weight` 可调整权重，公平游标持久化。
+</details>
 
-Compose 使用独立资源的 `worker-interactive`、`worker-batch`、`worker-scheduler`、`worker-recovery`，分别只消费 `generation.interactive`、`generation.batch`、`scheduler.control`、`generation.recovery`。原 `worker` 只消费 `workflow`。本机启动也必须使用五个独立 Worker 进程，分别传入 `--queues=<队列>` 和唯一 `--hostname=<角色>@%h`；Windows 使用 `--pool=solo`。只启动旧的默认 Worker 无法消费媒体及调度队列。
+---
 
-供应商或项目并发大于 1 时，`interactive_concurrency_reserve` 默认保留 1 个交互槽位。单并发按加权顺序排队。有效许可和实际供应商调用都占用并发槽位，异步调用或结果未知的调用在供应商确认终态后释放。
+## 当前边界
 
-派发器先在数据库发放短期许可，再发布含任务、事件、许可 ID 和 epoch 的消息。默认许可 30 秒、发布冷却 5 秒、每轮最多 64 条，可用 `permit_seconds`、`publish_cooldown_seconds` 和 `dispatch_window` 配置。Worker 复验许可、权限、精确输入和可用并发，在事务内登记实际调用。Broker 丢消息或发布失败后按同一许可重投。未消费许可过期后递增 epoch，Worker 只接受当前许可。恢复队列使用原调用记录查询结果。
+> [!IMPORTANT]
+> 本项目适用于本地演示、团队内部创作流验证与持续开发。若计划对外公网部署，请务必：
+> 1. 替换所有默认密钥（`ARCLIGHT_JWT_SECRET`、`ARCLIGHT_FILE_GATEWAY_SECRET`、`ARCLIGHT_SERVICE_ENCRYPTION_KEY`、MinIO/PostgreSQL 凭据）并禁用开发令牌；
+> 2. 配置 HTTPS TLS 终止、可信代理（`ARCLIGHT_TRUSTED_PROXY_IPS`）、显式 `ARCLIGHT_AUTH_ALLOWED_ORIGINS` 与出站防火墙；
+> 3. 使用独立 PostgreSQL 与启用版本化的私有 S3/MinIO，并定期同步备份数据库与凭证主密钥。
 
-项目积压读取为 `GET .../generation-jobs/queue`：按类别区分就绪、退避、待消费许可、执行、未知结果、终态和死信，包含阻塞原因、最老等待及等待分位数、调度心跳。`/{job_id}/queue`、`/{job_id}/permits` 和 `/{job_id}/permits/{permit_id}/events` 提供分类与调度历史，均沿用项目权限与分页。这里的数量是业务任务数；Broker 消息可能重复。运维可用 `docker compose exec redis redis-cli LLEN generation.interactive`（及其他队列名）检查待消费消息，用 `docker compose exec worker-scheduler /app/.venv/bin/celery -A arclight.workers.celery_app:celery_app inspect active_queues` 检查实际 Worker 路由；许可历史可核对过期及重复发布。
-
-升级 `0039` 前必须停止旧 beat／派发器和旧生成消费者，等待或核对在途调用，再迁移并启动新 Worker 组；禁止新旧许可协议混跑。历史输入与 attempt 不改写，来源不明任务保守归批量并保留迁移原因。有分类历史时降级被保护性拒绝；回滚需要恢复协调后的数据库／代码版本，不能直接重启旧消费者。Redis 的 7200 秒 visibility timeout 只处理消息可见性，不代替执行租约或对账。
-
-`GET .../generation-jobs/providers/{provider}/capabilities?model=...` 按项目权限返回已安装 Provider 的版本化能力：参考图数、seed／上限、尺寸／像素／倍数／固定尺寸和画幅、批量上限、查询、取消、幂等及同步／异步方式。创建任务冻结该声明，调用前同时复验冻结声明与当前适配器；旧任务只校验当前能力，不补写历史。`spec.batch_size` 默认1，`spec.require_query`／`spec.require_cancel` 默认false；明确要求不支持能力时拒绝创建。尺寸放在 `output_spec.width`／`height`，参考图只能来自精确输入版本，不能通过参数别名绕过校验。批量成功必须返回对应数量的结果；数量不符按未知／人工处理，不盲目重发。Mock 只模拟规范化结果（最多8项），明确不支持持久查询及取消，不代表真实图片质量或外部服务验收。
-
-## 有限任务上下文
-
-`GET /api/v1/projects/{project_id}/context-policy` 返回任务范围和服务端上限；
-`POST /api/v1/projects/{project_id}/contexts/preview` 接收 `task`、`episode_id` 以及合同允许的精确输入，返回只读预览，不创建任务。任务类型包括 `analyze`、`outline`、`script`、`storyboard`、`rewrite`、`art`、`image`、`review`、`producer`。项目成员可读取，跨项目引用拒绝；实际启动仍需 Owner／Editor 权限。
-
-导演／美术任务必须给出 `script_version_id`，改写还需 `rewrite_target`；图片任务需 `shot_id`，审查任务另需 `candidate_version_id` 指定精确待审图片。局部任务仅加载同一精确分镜中的当前／相邻镜头及相关场景，常规参考必须已批准且有效，待审候选可为未批准版本。`asset_version_ids`、`story_entry_ids` 可显式选择相关输入；禁止传入不属于任务合同的范围。
-
-`ARCLIGHT_CONTEXT_LIMITS` 为 JSON：默认 UTF-8 JSON 总量 262144 bytes、64 个资产版本、100 条故事设定、前后各 1 个邻镜、5 条相关历史；硬上限分别为 524288、64、100、2、10。预览请求中的 `limits` 只能调低服务端上限。必需规范及锁定字段完整保留，超限原子拒绝；不截断这些约束。调用供应商前会校验上下文与实际输入的数据安全性。模型的输入和输出容量由供应商决定。
-
-五个现有文本入口在启动事务中冻结 `context/1` 上下文，复用不可变 DependencyManifest，由 GEN-11 的 VersionBinding 保存逐阶段引用；`GET /api/v1/runs/{run_id}/contexts` 读取这些快照。任务和重试沿用启动时的风格、资产与清单。编剧→导演串联任务在启动时明确声明本运行后续批准的精确剧本输出，不预造尚不存在的版本。旧运行未保存上下文时返回 `legacy_without_context: true`，不会补读当前事实。专业 Agent 与媒体实际入口由各自任务接入；本功能不代表这些生产器已实现。
-
-启动追溯 `context-trace/1` 另存安全的公开启动输入及摘要、组装版本、故事来源修订、设定修订、视觉规范和精确资产的原始依赖清单摘要。私有对象路径、供应商凭证和图片二进制不会进入这份记录。`GET /api/v1/runs/{run_id}/contexts/{stage}/trace` 返回启动清单、检索轮次和实际消费回执；`through_round=0` 读取启动视图，指定已有轮次可重现该证据前缀。
-
-Owner／Editor 可向 `POST /api/v1/runs/{run_id}/contexts/{stage}/evidence` 提交 `creation_key`（UUID）、`expected_round`（从 0 开始）以及非空的 `asset_version_ids`、`story_entry_ids` 或 `source_ids`。服务端按任务合同鉴权并解析实际内容，顺序追加新清单，关联启动清单和上一轮，不接受客户端自报的证据正文。相同键、相同请求返回原回执（200），新建返回 201；键复用冲突或轮次竞争返回 409。人工追加的证据按轮次持续保存。Agent 的自动决策循环每次操作最多 32 轮，恢复时沿用已有轮次。
-
-每个现有文本阶段在首次调用前固定实际消费的证据前缀；图工作流先独立保存不可变消费回执，重试沿用它。单次提炼／大纲在项目锁内将回执与产物一并提交。编剧审核通过后，导演阶段单独选择当时已追加的证据，并将实际批准剧本的精确版本、内容摘要与资产来源记入消费回执。检查点保存逐阶段引用。后续证据可以继续追加，旧消费回执保持原值。旧版仅有 CTX-01 快照的记录显示 `trace_available: false`，不能补造启动追溯；更早的无上下文记录保持原兼容行为。
-
-图片证据仅保存文件 ID、精确资产版本、checksum、大小和媒体类型。通过 `GET /api/v1/runs/{run_id}/contexts/{stage}/images/{file_id}` 读取实际图片，必须是该阶段清单已包含的图片且当前账号具有项目读取权限；每次校验对象完整性，缺失／损坏拒绝。接口返回 `private, no-store`，不暴露对象存储地址或临时签名。接入实际多图模型协议及专业 Agent 工具循环仍由各自任务负责。
+---
 
 ## 许可证
 
-本项目采用 [MIT License](LICENSE)。
+本项目基于 [MIT License](LICENSE) 开源。

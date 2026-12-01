@@ -2,6 +2,7 @@
 
 import base64
 import io
+import json
 import wave
 from decimal import Decimal
 from uuid import UUID
@@ -44,17 +45,21 @@ def configure(
     protocol="cogview",
     revision=0,
     key="first-key",
+    *,
+    model=None,
+    base_url="https://native.example/v1",
 ):
     if not settings.service_encryption_key.get_secret_value():
         settings.service_encryption_key = SecretStr(Fernet.generate_key().decode())
-    model = "wan2.7-t2v" if protocol == "wan" else "native-model"
+    if model is None:
+        model = "wan2.7-t2v" if protocol == "wan" else "native-model"
     settings.service_model_policies = [
         ServiceModelPolicy(
             kind=kind,
             supplier="custom",
             protocol=protocol,
             model=model,
-            base_url="https://native.example/v1",
+            base_url=base_url,
             maximum_cost_per_output=Decimal("1"),
             pricing_version="test-native:1",
         )
@@ -66,7 +71,7 @@ def configure(
             "model": model,
             "protocol": protocol,
             "api_key": key,
-            "base_url": "https://native.example/v1",
+            "base_url": base_url,
             "expected_revision": revision,
         },
     )
@@ -163,6 +168,80 @@ def test_frozen_key_dispatch_and_image_candidates_keep_existing_review_gate(clie
         assert not file.rights_confirmed
     public = client.get(base(pid) + f"/{job['id']}/attempts").text
     assert "first-key" not in public and "credential_id" not in public
+
+
+@pytest.mark.parametrize("has_image", [True, False])
+def test_dashscope_text_to_image_requires_image_and_downloads_without_credentials(
+    client, settings, has_image
+):
+    account(client)
+    base_url = "https://workspace.example/api/v1"
+    model = "qwen-image-2.1-pro"
+    configure(client, settings, protocol="dashscope_image", model=model, base_url=base_url)
+    pid = project(client)
+    body = body_for(client, pid)
+    body["spec"]["output_spec"].update(width=1280, height=720)
+    job = capture_ok(client, pid, body)
+    image_url = "https://media.example/generated.png?signature=synthetic"
+    requests = []
+
+    def handler(request):
+        requests.append(request.method)
+        if request.method == "POST":
+            assert str(request.url) == f"{base_url}/services/aigc/multimodal-generation/generation"
+            assert request.headers["authorization"] == "Bearer first-key"
+            assert "x-dashscope-async" not in request.headers
+            assert json.loads(request.content) == {
+                "model": model,
+                "input": {
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": [{"text": "【画面描述】\n画面要求：synthetic media"}],
+                        }
+                    ]
+                },
+                "parameters": {"size": "1280*720"},
+            }
+            parts = [{"image": image_url}] if has_image else [{"text": "No image"}]
+            return httpx.Response(
+                200,
+                json={
+                    "output": {
+                        "choices": [
+                            {
+                                "finish_reason": "stop",
+                                "message": {"role": "assistant", "content": parts},
+                            }
+                        ]
+                    },
+                    "request_id": "dashscope-image-test",
+                },
+            )
+        assert request.method == "GET" and str(request.url) == image_url
+        assert "authorization" not in request.headers
+        return httpx.Response(
+            200, content=image_bytes("PNG", (1280, 720)), headers={"Content-Type": "image/png"}
+        )
+
+    provider = provider_for(client, settings, job, handler)
+    assert deliver(client, job, provider) == ("SUCCEEDED" if has_image else "FAILED")
+    assert requests == (["POST", "GET"] if has_image else ["POST"])
+    attempt_id = attempt_for(client, job)
+    if has_image:
+        assert import_image(client.app.state.session_factory, settings, attempt_id, provider) == 1
+        candidates = client.get(base(pid) + f"/{job['id']}/candidates").json()
+        assert len(candidates) == 1
+        assert candidates[0]["error_code"] is None
+    else:
+        with client.app.state.session_factory() as db:
+            attempt = db.get(GenerationAttempt, attempt_id)
+            assert attempt.error_code == "PROVIDER_REJECTED" and attempt.cost is None
+            call = db.scalar(
+                select(GatewayCall).where(GatewayCall.generation_attempt_id == attempt_id)
+            )
+            receipt = db.scalar(select(GatewayReceipt).where(GatewayReceipt.call_id == call.id))
+            assert receipt.error_code == "INVALID_RESPONSE" and receipt.usage_json["images"] == 1
 
 
 def test_cleared_account_media_key_blocks_new_jobs_without_changing_frozen_binding(

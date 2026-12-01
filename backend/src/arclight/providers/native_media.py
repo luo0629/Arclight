@@ -230,6 +230,13 @@ class NativeMediaProvider:
         return GenerationResult(output_handles=handles, usage=measured)
 
     def _sources(self, value: dict) -> list[tuple[str, str]]:
+        if self.name == "dashscope_image":
+            return [
+                (source, "image/png")
+                for choice in value["output"]["choices"]
+                for part in choice["message"]["content"]
+                if isinstance(source := part.get("image"), str) and source.startswith("https://")
+            ]
         if self.name == "gemini_image":
             candidates = value.get("candidates", [])
             return [

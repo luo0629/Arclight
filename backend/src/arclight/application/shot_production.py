@@ -36,11 +36,17 @@ from arclight.persistence.models import (
 
 
 def generation_request(
-    db: Session, project_id: UUID, board: Storyboard, shot: Shot
+    db: Session,
+    project_id: UUID,
+    board: Storyboard,
+    shot: Shot,
+    *,
+    allow_first_frame: bool = False,
 ) -> GenerationCreate:
     content = read_shot_content(shot.content_json)
     if (
-        isinstance(content, ShotContentV3)
+        not allow_first_frame
+        and isinstance(content, ShotContentV3)
         and content.performance.motion_requirement == "dynamic_required"
     ):
         raise DomainError(
