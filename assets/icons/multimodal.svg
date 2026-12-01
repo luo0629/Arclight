@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44" fill="none">
+  <rect x="1.5" y="1.5" width="41" height="41" rx="12" fill="#efeadf" stroke="#292b24" stroke-width="1.6" />
+  <!-- Clapperboard Top Slate -->
+  <path d="M 10 15 L 33 10.5 L 34.2 15.5 L 11.2 20 Z" fill="#d6f64c" stroke="#292b24" stroke-width="1.5" stroke-linejoin="round" />
+  <line x1="16.5" y1="13.8" x2="19.5" y2="18.3" stroke="#292b24" stroke-width="1.4" />
+  <line x1="24.5" y1="12.2" x2="27.5" y2="16.7" stroke="#292b24" stroke-width="1.4" />
+  <!-- Clapperboard Body -->
+  <rect x="10.5" y="19.5" width="23" height="14.5" rx="3" fill="#fdfdf9" stroke="#292b24" stroke-width="1.6" />
+  <!-- Play Triangle -->
+  <path d="M 19.5 23.2 L 26.8 26.8 L 19.5 30.4 Z" fill="#292b24" stroke="#292b24" stroke-width="1.2" stroke-linejoin="round" />
+</svg>

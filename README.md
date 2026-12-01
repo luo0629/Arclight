@@ -1,174 +1,153 @@
+<a id="top"></a>
+
 <div align="center">
 
-<br />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/arclight-hero-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/arclight-hero-light.svg" />
+  <img src="assets/arclight-hero-light.svg" alt="Arclight — 面向 AI 漫剧与视觉叙事的多智能体创作平台" width="100%" />
+</picture>
 
-# Arclight
+<br /><br />
 
-### 面向 AI 漫剧与视觉叙事的多智能体创作平台
+<p>
+  <strong>面向 AI 漫剧与视觉叙事的多智能体创作平台</strong><br />
+  <sub>让故事创作成为可审核、可追踪、可恢复的生产流水线，而不是一组彼此独立的模型调用。</sub>
+</p>
 
-<sub>让故事创作成为可审核、可追踪、可恢复的生产流水线，而不是一组彼此独立的模型调用。</sub>
+<p>
+  <a href="backend/pi_runtime/package.json"><img src="https://img.shields.io/badge/%CF%80_Pi-1.6.1-292b24?style=flat&labelColor=d6f64c&color=292b24" alt="Pi 1.6.1" /></a>
+  <a href="backend/pyproject.toml"><img src="https://img.shields.io/badge/LangGraph-1.x-292b24?style=flat&logo=langchain&logoColor=d6f64c&labelColor=292b24&color=4d7c0f" alt="LangGraph 1.x" /></a>
+  <a href="backend/pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12+-292b24?style=flat&logo=python&logoColor=d6f64c&labelColor=292b24&color=3f4437" alt="Python 3.12+" /></a>
+  <a href="backend/pyproject.toml"><img src="https://img.shields.io/badge/FastAPI-0.156+-292b24?style=flat&logo=fastapi&logoColor=d6f64c&labelColor=292b24&color=3f4437" alt="FastAPI" /></a>
+  <a href="fronted/package.json"><img src="https://img.shields.io/badge/Next.js-16-292b24?style=flat&logo=nextdotjs&logoColor=fdfdf9&labelColor=292b24&color=3f4437" alt="Next.js 16" /></a>
+  <a href="compose.yaml"><img src="https://img.shields.io/badge/PostgreSQL-17-292b24?style=flat&logo=postgresql&logoColor=d6f64c&labelColor=292b24&color=3f4437" alt="PostgreSQL 17" /></a>
+  <a href="compose.yaml"><img src="https://img.shields.io/badge/Docker-Compose-292b24?style=flat&logo=docker&logoColor=d6f64c&labelColor=292b24&color=3f4437" alt="Docker Compose" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-292b24?style=flat&labelColor=292b24&color=686b60" alt="MIT License" /></a>
+</p>
 
-<br />
-
-[![Pi](https://img.shields.io/badge/%CF%80%20Pi-1.6.1-18181B?style=flat-square&labelColor=4D7C0F)](backend/pi_runtime/package.json)
-[![LangGraph](https://img.shields.io/badge/LangGraph-1.x-18181B?style=flat-square&logo=langchain&logoColor=84CC16)](backend/pyproject.toml)
-[![Python](https://img.shields.io/badge/Python-3.12+-18181B?style=flat-square&logo=python&logoColor=3776AB)](backend/pyproject.toml)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.156+-18181B?style=flat-square&logo=fastapi&logoColor=009688)](backend/pyproject.toml)
-[![Next.js](https://img.shields.io/badge/Next.js-16-18181B?style=flat-square&logo=nextdotjs&logoColor=white)](fronted/package.json)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-18181B?style=flat-square&logo=postgresql&logoColor=4169E1)](compose.yaml)
-[![Docker](https://img.shields.io/badge/Docker-Compose-18181B?style=flat-square&logo=docker&logoColor=2496ED)](compose.yaml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-18181B?style=flat-square&labelColor=27272A)](LICENSE)
-
-<br />
-
-[核心特性](#核心特性) &nbsp;·&nbsp; [创作流程](#创作流程) &nbsp;·&nbsp; [技术架构](#技术架构) &nbsp;·&nbsp; [快速开始](#快速开始) &nbsp;·&nbsp; [模型配置](#账号模型服务配置) &nbsp;·&nbsp; [本地开发](#本地开发与验证) &nbsp;·&nbsp; [运维与安全](#安全存储与运维参考)
-
-<br />
+<p>
+  <a href="#为什么是-arclight"><strong>设计理念</strong></a> &nbsp;·&nbsp;
+  <a href="#核心能力"><strong>核心能力</strong></a> &nbsp;·&nbsp;
+  <a href="#端到端创作流水线"><strong>创作流水线</strong></a> &nbsp;·&nbsp;
+  <a href="#系统架构与技术栈"><strong>系统架构</strong></a> &nbsp;·&nbsp;
+  <a href="#快速开始"><strong>快速开始</strong></a> &nbsp;·&nbsp;
+  <a href="#账号模型服务配置"><strong>模型配置</strong></a> &nbsp;·&nbsp;
+  <a href="#本地开发与验证"><strong>本地开发</strong></a> &nbsp;·&nbsp;
+  <a href="#安全存储与运维参考"><strong>运维与安全</strong></a>
+</p>
 
 </div>
 
 ---
 
-## 简介
+## 为什么是 Arclight？
 
-**Arclight** 面向个人创作者、小型漫剧工作室与 AI 内容制作团队，打通从**故事灵感 → 剧本 → 分镜 → 视觉资产 → 镜头媒体 → 配音字幕 → 成片导出**的完整创作链路。
+**Arclight** 面向个人创作者、小型漫剧工作室与 AI 内容制作团队，打通从 **故事灵感 → 剧本 → 分镜 → 视觉资产 → 镜头媒体 → 配音字幕 → 成片导出** 的完整创作链路。
 
-创作者掌握方向与关键审核决策，基于 **Pi** 运行时的专业 Agent 承担结构化创作任务，服务端统一负责不可变版本持久化、精确依赖追踪、权限控制与异步任务恢复。
+在这里，创作者掌握叙事方向与关键审核决策；基于 **π Pi** 运行时的专业 Agent 承担结构化创作任务；服务端统一负责不可变版本持久化、精确依赖追踪、权限隔离与异步任务恢复。
 
 | 设计原则 | 工程落地 |
 | :--- | :--- |
 | **内容优先，而非聊天优先** | 剧本、分镜、镜头与视觉资产作为独立不可变版本持久化，不依赖聊天记录保存业务事实。 |
-| **模型负责创作，代码负责执行** | Agent 输出经过 Pydantic 合同校验；状态迁移、审核门禁、并发调度与版本一致性由服务端强约束。 |
+| **模型负责创作，代码负责执行** | Agent 输出全部经过 Pydantic 合同校验；状态迁移、审核门禁、并发调度与版本一致性由服务端强约束。 |
 | **人工审核内建于流程** | 基于 LangGraph `interrupt` / `Command` 暂停与恢复，审核严格绑定精确内容版本与运行修订号。 |
 | **显式能力声明，解耦供应商** | 业务与前端不按供应商或模型名硬编码能力，协议差异集中在适配层，能力由显式合同声明。 |
 | **历史不可篡改，依赖可追溯** | 数据库触发器保护已保存内容与来源证据，不可变依赖清单支持确定性失效传播与影响分析。 |
 
 ---
 
-## 核心特性
+## 核心能力
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <strong>贴纸画布与多角色协作</strong><br /><br />
-      基于 Next.js 16、React 19、shadcn/ui 与 React Flow 打造的轻盈故事拼贴画布，支持节点拖拽、服务端视角保存、真实版本连线与列表视图切换；内置可撤销 JWT 会话、<code>Owner / Editor / Viewer</code> 三级权限、项目总览与 URL 状态恢复。
+      <p><img src="assets/icons/canvas.svg" width="40" height="40" alt="贴纸画布" /></p>
+      <strong>贴纸画布与多角色协作</strong>
+      <p>基于 Next.js 16、React 19、shadcn/ui 与 React Flow 打造的轻盈故事拼贴画布，支持节点拖拽、服务端视角保存、真实版本连线与列表视图切换。</p>
+      <sub><code>JWT 可撤销会话</code> · <code>Owner / Editor / Viewer</code> · <code>URL 状态恢复</code></sub>
     </td>
     <td width="50%" valign="top">
-      <strong>全链路多智能体创作</strong><br /><br />
-      覆盖故事来源与修订、提炼、大纲、编剧（含场景/章节/段落级<strong>局部改写</strong>）、导演分镜、制片规划、美术指导与连续性审查；支持手工起稿、角色别名匹配确认及版本绑定的人工审核门禁。
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>视觉资产库与 Visual Bible</strong><br /><br />
-      统一管理角色、场景、道具与风格四类目录，提供独立修订号、乐观锁保护、归档恢复与实际引用反查；支持不可变原图审核、人工选用、<code>Owner</code> 级 CAS 锁及逐字段版本化的 Visual Bible 规范。
-    </td>
-    <td width="50%" valign="top">
-      <strong>多模态生产与成片交付</strong><br /><br />
-      支持账号级文字、图片、视频、语音四类模型服务配置与音色目录发现；打通镜头媒体生成、配音合成、字幕与时间轴编排、单图视频预览及真实 FFmpeg MP4 渲染交付。
+      <p><img src="assets/icons/agents.svg" width="40" height="40" alt="全链路多智能体" /></p>
+      <strong>全链路多智能体创作</strong>
+      <p>覆盖故事来源与修订、提炼、大纲、编剧（含场景/章节/段落级<strong>局部改写</strong>）、导演分镜、制片规划、美术指导与连续性审查，支持手工起稿与角色别名确认。</p>
+      <sub><code>π Pi 运行时</code> · <code>局部精修</code> · <code>版本绑定审核门禁</code></sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>精确依赖与有限任务上下文</strong><br /><br />
-      通过不可变依赖清单（<code>DependencyManifest</code>）实现确定性失效传播与上游变更影响分析；启动事务冻结 <code>context/1</code> 有限上下文，支持 <code>context-trace/1</code> 启动追溯与按轮次追加证据。
+      <p><img src="assets/icons/visual-bible.svg" width="40" height="40" alt="视觉资产库与 Visual Bible" /></p>
+      <strong>视觉资产库与 Visual Bible</strong>
+      <p>统一管理角色、场景、道具与风格四类目录，提供独立修订号、乐观锁保护、归档恢复与引用反查；支持不可变原图审核、人工选用及逐字段版本化的 Visual Bible 规范。</p>
+      <sub><code>四类资产目录</code> · <code>Owner CAS 锁</code> · <code>不可变原图候选</code></sub>
     </td>
     <td width="50%" valign="top">
-      <strong>持久化保护与高可靠调度</strong><br /><br />
-      PostgreSQL 与 SQLite 均内置不可变触发器防止覆写历史版本与来源；采用 Outbox、执行租约与心跳驱动 5 类独立 Celery 队列，支持死信显式重放、费用账本与 Linux Landlock + seccomp 媒体隔离。
+      <p><img src="assets/icons/multimodal.svg" width="40" height="40" alt="多模态生产与成片交付" /></p>
+      <strong>多模态生产与成片交付</strong>
+      <p>按账号独立管理文字、图片、视频、语音四类模型服务与音色目录发现；打通镜头媒体生成、配音合成、字幕与时间轴编排、单图预览及真实 FFmpeg MP4 渲染交付。</p>
+      <sub><code>Text · Image · Video · Speech</code> · <code>时间轴编排</code> · <code>FFmpeg MP4</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <p><img src="assets/icons/lineage.svg" width="40" height="40" alt="精确依赖与有限任务上下文" /></p>
+      <strong>精确依赖与有限任务上下文</strong>
+      <p>通过不可变依赖清单（<code>DependencyManifest</code>）实现确定性失效传播与上游变更影响分析；启动事务冻结 <code>context/1</code> 有限上下文，支持 <code>context-trace/1</code> 全链路追溯。</p>
+      <sub><code>DependencyManifest</code> · <code>context/1</code> · <code>按轮次追加证据</code></sub>
+    </td>
+    <td width="50%" valign="top">
+      <p><img src="assets/icons/reliability.svg" width="40" height="40" alt="持久化保护与高可靠调度" /></p>
+      <strong>持久化保护与高可靠调度</strong>
+      <p>PostgreSQL 与 SQLite 均内置不可变触发器防止覆写历史版本；采用 Outbox、执行租约与心跳驱动 5 类独立 Celery 队列，支持死信显式重放、费用账本与 Linux Landlock + seccomp 隔离。</p>
+      <sub><code>5 独立 Celery 队列</code> · <code>Outbox & 租约</code> · <code>Landlock + seccomp</code></sub>
     </td>
   </tr>
 </table>
 
 ---
 
-## 创作流程
+## 端到端创作流水线
 
-```mermaid
-flowchart LR
-    A(["故事来源与修订"]) --> B["提炼 · 大纲 · 设定"]
-    B --> C["编剧 Agent / 人工起稿"]
-    C --> D{"人工审核剧本"}
-    D -- "驳回 / 局部改写" --> C
-    D -- "通过" --> E["导演 Agent 生成分镜"]
-    E --> F{"人工审核分镜"}
-    F -- "驳回" --> E
-    F -- "通过" --> G["美术 · 资产 · 连续性审查"]
-    G --> H["镜头媒体 · 配音 · 字幕 · 时间轴"]
-    H --> I(["FFmpeg 渲染与 MP4 交付"])
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/pipeline-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/pipeline-light.svg" />
+  <img src="assets/pipeline-light.svg" alt="Arclight 端到端创作流程与人工审核门禁" width="100%" />
+</picture>
 
 > [!NOTE]
-> 剧本、分镜及视觉资产候选均设有独立审核门禁；工作流生成内容必须通过对应版本绑定的审核后才能进入下游。
+> 剧本、分镜及视觉资产候选均设有独立审核门禁；工作流生成内容必须通过对应版本绑定的审核后才能进入下游，确保每次创作迭代都可追溯、可回溯、不漂移。
 
 ---
 
-## 技术架构
+## 系统架构与技术栈
 
-```mermaid
-flowchart TB
-    subgraph Entry["前端与网关层"]
-        Client["Next.js 16 画布工作台 / OpenAPI"] --> Gateway["Nginx 网关 (:8080)"]
-        Gateway --> Frontend["Next.js SSR (:3000)"]
-        Gateway --> API["FastAPI (:8000)"]
-        Gateway --> FileGW["文件传输网关 (:8081)"]
-    end
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/architecture-light.svg" />
+  <img src="assets/architecture-light.svg" alt="Arclight 系统技术架构图" width="100%" />
+</picture>
 
-    subgraph Storage["数据与对象存储"]
-        PG[("PostgreSQL 17\n业务数据 · 版本 · 审核 · Outbox · Checkpoint")]
-        MinIO[("私有 MinIO / S3\n版本化对象存储")]
-        Redis[("Redis 7.4")]
-    end
+<br />
 
-    subgraph Runtime["异步队列与 Agent 运行时"]
-        Beat["Celery Beat\nOutbox 扫描 · 租约对账"] --> Redis
-        Redis --> W1["worker (workflow)"]
-        Redis --> W2["worker-interactive / batch"]
-        Redis --> W3["worker-scheduler / recovery"]
-        W1 --> LG["LangGraph 编排"] --> Pi["π Pi 运行时 (Node 24)"]
-        Pi --> Providers["多协议模型适配层\nText · Image · Video · Speech"]
-        W2 --> Providers
-    end
+| 层级 | 核心技术与组件 |
+| :--- | :--- |
+| **智能体与工作流编排** | `π Pi 1.6.1 (Node 24)` · `LangGraph 1.x` · `LangChain 1.4` · `MCP 2.3+` · `Pydantic v2` |
+| **前端与交互画布** | `Next.js 16` · `React 19` · `TypeScript` · `Tailwind CSS v4` · `shadcn/ui (Radix)` · `React Flow` |
+| **后端与数据持久化** | `Python 3.12+` · `FastAPI 0.156+` · `SQLAlchemy 2` · `Alembic` · `PostgreSQL 17` · `Redis 7.4` |
+| **异步调度与媒体隔离** | `Celery 5.5 (5 独立队列)` · `MinIO / S3 (版本化)` · `FFmpeg` · `Linux Landlock + seccomp` · `Docker Compose` |
 
-    API --> PG
-    API --> MinIO
-    FileGW --> MinIO
-    LG --> PG
-```
-
-### 技术栈
-
-<p align="left">
-  <img src="https://img.shields.io/badge/%CF%80-Pi-18181B?style=flat-square&labelColor=4D7C0F" alt="Pi" />
-  <img src="https://img.shields.io/badge/LangGraph-18181B?style=flat-square&logo=langchain&logoColor=84CC16" alt="LangGraph" />
-  <img src="https://img.shields.io/badge/MCP-18181B?style=flat-square&logo=modelcontextprotocol&logoColor=white" alt="MCP" />
-  <img src="https://img.shields.io/badge/Python%203.12+-18181B?style=flat-square&logo=python&logoColor=3776AB" alt="Python" />
-  <img src="https://img.shields.io/badge/FastAPI-18181B?style=flat-square&logo=fastapi&logoColor=009688" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Next.js%2016-18181B?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js" />
-  <img src="https://img.shields.io/badge/React%2019-18181B?style=flat-square&logo=react&logoColor=61DAFB" alt="React" />
-  <img src="https://img.shields.io/badge/TypeScript-18181B?style=flat-square&logo=typescript&logoColor=3178C6" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Tailwind%20CSS%20v4-18181B?style=flat-square&logo=tailwindcss&logoColor=06B6D4" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/shadcn%2Fui-18181B?style=flat-square&logo=radixui&logoColor=white" alt="shadcn/ui" />
-  <img src="https://img.shields.io/badge/React%20Flow-18181B?style=flat-square&logo=react&logoColor=FF0072" alt="React Flow" />
-  <img src="https://img.shields.io/badge/PostgreSQL%2017-18181B?style=flat-square&logo=postgresql&logoColor=4169E1" alt="PostgreSQL" />
-  <img src="https://img.shields.io/badge/Redis%207.4-18181B?style=flat-square&logo=redis&logoColor=DC382D" alt="Redis" />
-  <img src="https://img.shields.io/badge/Celery-18181B?style=flat-square&logo=celery&logoColor=37814A" alt="Celery" />
-  <img src="https://img.shields.io/badge/MinIO%20%2F%20S3-18181B?style=flat-square&logo=minio&logoColor=C72E49" alt="MinIO" />
-  <img src="https://img.shields.io/badge/FFmpeg-18181B?style=flat-square&logo=ffmpeg&logoColor=007808" alt="FFmpeg" />
-  <img src="https://img.shields.io/badge/Docker%20Compose-18181B?style=flat-square&logo=docker&logoColor=2496ED" alt="Docker Compose" />
-</p>
-
-> 专业创作 Agent（制片、编剧、导演、美术指导、连续性审查）由基于 **Pi** 的 Node.js 运行时驱动，通过 `application/agent_runtime/pi_bridge.py` 与 Python 工作流和 LangGraph 持久化 Checkpoint 桥接；SQLite 仅用于单进程开发与测试。
+> 专业创作 Agent（制片、编剧、导演、美术指导、连续性审查）由基于 **π Pi** 的 Node.js 运行时驱动，通过 `application/agent_runtime/pi_bridge.py` 与 Python 工作流及 LangGraph 持久化 Checkpoint 桥接；SQLite 仅用于单进程开发与测试。
 
 ---
 
 ## 快速开始
 
 ### 环境要求
-- **容器一键启动**：Docker 与 Docker Compose
+
+- **容器一键启动（推荐）**：Docker 与 Docker Compose
 - **本地源码开发**：Python `>=3.12,<3.14`、[uv](https://docs.astral.sh/uv/)、Node.js `24`
 
-### 使用 Docker Compose 启动（推荐）
+### 使用 Docker Compose 一键启动
 
 在仓库根目录执行：
 
@@ -191,8 +170,8 @@ docker compose up --build -d
 
 | 服务 | 默认地址 | 说明 |
 | :--- | :--- | :--- |
-| **Web 创作产品** | `http://localhost:8080` | 首次访问直接注册账号即可使用 |
-| **FastAPI / Swagger** | `http://localhost:8000/docs` | 交互式 OpenAPI 文档 |
+| **Web 创作产品** | [http://localhost:8080](http://localhost:8080) | 首次访问直接注册账号即可进入创作画布 |
+| **FastAPI / Swagger** | [http://localhost:8000/docs](http://localhost:8000/docs) | 交互式 OpenAPI 合同与接口文档 |
 | **开发调试令牌** | `local-development-token-change-me` | 仅限本地 API 调试，生产环境禁用 |
 
 ### 无密钥离线演示
@@ -203,7 +182,7 @@ docker compose up --build -d
 
 ## 账号模型服务配置
 
-登录后可在顶栏打开 **「模型服务配置」**，按账号独立管理文字、图片、视频、语音四类连接与加密凭证：
+登录后可在顶栏打开 **「模型服务配置」**，按账号独立管理四类模态连接与 Fernet 加密凭证：
 
 | 模态 | 已注册预设与协议支持 |
 | :--- | :--- |
@@ -212,22 +191,36 @@ docker compose up --build -d
 | **视频** | 火山 Seedance、智谱 CogVideo、阿里 Wan、Google Gemini Omni、xAI Grok Imagine、自定义 Veo |
 | **语音** | DashScope Qwen TTS、SiliconFlow（CosyVoice2 / MOSS-TTSD）、OpenAI TTS |
 
-- **能力验证**：已登记的精确文字模型直接使用已知能力；未知文字模型可在保存后点击「同意并验证模型」，由系统发送合成测试校验结构化输出、工具调用与图片输入能力（供应商可能计费）。
-- **凭证冻结与重试**：新任务冻结当前账号连接快照，后续修改配置仅影响新任务；失败任务支持保留原配置「重试任务」或复用原输入「使用当前配置重新发起」（`POST /api/v1/runs/{id}/restart`）。
-- **自定义语音音色目录**：自定义网关可在同一 Base URL 下提供 `GET /audio/voice-catalog?model=<模型 ID>`（Bearer 鉴权），返回：
-  ```json
-  {
-    "models": {
-      "<模型 ID>": [
-        { "id": "voice-id", "label": "音色名称", "description": "音色描述（可选）" }
-      ]
-    }
+- **显式能力验证**：已登记的精确文字模型直接使用已知能力；未知文字模型可在保存后点击「同意并验证模型」，由系统发送合成测试校验结构化输出、工具调用与图片输入能力（供应商可能计费）。
+- **凭证冻结与任务重试**：新任务启动时冻结当前账号连接快照，后续修改配置仅影响新任务；失败任务支持保留原配置「重试任务」或复用原输入「使用当前配置重新发起」（`POST /api/v1/runs/{id}/restart`）。
+
+<details>
+<summary><strong>自定义语音音色目录接口协议</strong></summary>
+
+自定义网关可在同一 Base URL 下提供 `GET /audio/voice-catalog?model=<模型 ID>`（Bearer 鉴权），返回如下 JSON 结构：
+
+```json
+{
+  "models": {
+    "<模型 ID>": [
+      {
+        "id": "voice-id",
+        "label": "音色名称",
+        "description": "音色描述（可选）"
+      }
+    ]
   }
-  ```
+}
+```
+
+</details>
 
 ---
 
 ## 项目结构
+
+<details open>
+<summary><strong>展开 / 收起仓库目录一览</strong></summary>
 
 ```text
 Arclight/
@@ -256,6 +249,7 @@ Arclight/
 │   ├── src/lib/                 # 浏览器客户端、服务端代理与路由工具
 │   ├── tests/                   # Playwright 端到端回归测试
 │   └── README.md                # 前端详细架构与路由说明
+├── assets/                      # 品牌视觉、图标与架构图 SVG 资源
 ├── infra/                       # 基础设施镜像（私有 MinIO 构建等）
 ├── .github/workflows/           # CI 流水线（后端测试、静态检查、前端构建与 E2E）
 ├── compose.yaml                 # 全栈服务与多队列 Worker 编排
@@ -265,11 +259,13 @@ Arclight/
 └── LICENSE                      # MIT 许可证
 ```
 
+</details>
+
 ---
 
 ## 本地开发与验证
 
-### 后端与 Pi 运行时（在 `backend/` 目录执行）
+### 后端与 π Pi 运行时（在 `backend/` 目录执行）
 
 ```powershell
 # 安装后端与 Pi 运行时依赖
@@ -293,7 +289,7 @@ npm --prefix pi_runtime test
 > [!NOTE]
 > 本地调试媒体与异步任务时，需要启动 5 个独立队列进程（`workflow`、`generation.interactive`、`generation.batch`、`scheduler.control`、`generation.recovery`）及 `beat`；Windows 环境需附加 `--pool=solo`。具体命令可参考 [compose.yaml](compose.yaml)。
 
-### 前端（在 `fronted/` 目录执行）
+### 前端工作台（在 `fronted/` 目录执行）
 
 ```powershell
 npm ci
@@ -374,6 +370,22 @@ npm run test:e2e     # 自动启动临时 SQLite + Mock API，不触碰业务库
 
 ---
 
-## 许可证
+<div align="center">
 
-本项目基于 [MIT License](LICENSE) 开源。
+<br />
+
+<img src="assets/arclight-mark.svg" width="32" height="32" alt="Arclight" />
+
+<br />
+
+**arclight.** — 面向 AI 漫剧与视觉叙事的多智能体创作平台
+
+<p>
+  <a href="PRODUCT.md">产品定位</a> &nbsp;·&nbsp;
+  <a href="DESIGN.md">视觉设计规范</a> &nbsp;·&nbsp;
+  <a href="fronted/README.md">前端说明</a> &nbsp;·&nbsp;
+  <a href="LICENSE">MIT License</a> &nbsp;·&nbsp;
+  <a href="#top">回到顶部 ↑</a>
+</p>
+
+</div>

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 268" width="1200" height="268" role="img" aria-label="Arclight 端到端创作流程与人工审核门禁">
+  <defs>
+    <marker id="arrowLimeDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#d6f64c" />
+    </marker>
+    <marker id="arrowReturnDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#9ea394" />
+    </marker>
+    <pattern id="pipeGridDark" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.9" fill="#f5f4ec" fill-opacity="0.065" />
+    </pattern>
+  </defs>
+
+  <!-- Background Frame -->
+  <rect x="0.5" y="0.5" width="1199" height="267" rx="18" fill="#141612" stroke="#2c3127" stroke-width="1" />
+  <rect x="1" y="1" width="1198" height="266" rx="17.5" fill="url(#pipeGridDark)" />
+
+  <!-- Top Header Strip -->
+  <text x="28" y="34" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.18em" fill="#9ea394">CREATIVE PRODUCTION PIPELINE</text>
+  <!-- Legend -->
+  <g transform="translate(838, 22)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#a7ac9c">
+    <rect x="0" y="1" width="12" height="12" rx="3.5" fill="#20241c" stroke="#454d3d" stroke-width="1.2" />
+    <text x="18" y="11">不可变版本节点</text>
+    <rect x="118" y="1" width="12" height="12" rx="6" fill="#d6f64c" />
+    <text x="136" y="11">LangGraph 人工审核门禁</text>
+  </g>
+
+  <!-- Forward Flow Arrows -->
+  <g fill="none" stroke="#d6f64c" stroke-opacity="0.85" stroke-width="1.7" marker-end="url(#arrowLimeDark)">
+    <line x1="178" y1="114" x2="207" y2="114" />
+    <line x1="372" y1="114" x2="393" y2="114" />
+    <line x1="494" y1="114" x2="515" y2="114" />
+    <line x1="676" y1="114" x2="697" y2="114" />
+    <line x1="798" y1="114" x2="819" y2="114" />
+    <line x1="988" y1="114" x2="1013" y2="114" />
+  </g>
+
+  <!-- Reject / Rewrite Return Loops -->
+  <g fill="none" stroke="#9ea394" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowReturnDark)">
+    <path d="M 446 156 L 446 212 C 446 222, 438 228, 428 228 L 310 228 C 300 228, 292 222, 292 212 L 292 169" />
+    <path d="M 750 156 L 750 212 C 750 222, 742 228, 732 228 L 616 228 C 606 228, 598 222, 598 212 L 598 169" />
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="600" fill="#c7cbbd">
+    <rect x="316" y="216" width="106" height="22" rx="11" fill="#1d2119" stroke="#3b4234" stroke-width="1" />
+    <text x="369" y="231" text-anchor="middle">驳回 / 局部改写</text>
+    <rect x="634" y="216" width="80" height="22" rx="11" fill="#1d2119" stroke="#3b4234" stroke-width="1" />
+    <text x="674" y="231" text-anchor="middle">驳回修订</text>
+  </g>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="9.5" font-weight="700" fill="#d6f64c">
+    <text x="507" y="99" text-anchor="middle">通过</text>
+    <text x="811" y="99" text-anchor="middle">通过</text>
+  </g>
+
+  <!-- Stage 01 -->
+  <g transform="translate(26, 64)">
+    <rect x="0" y="0" width="152" height="100" rx="14" fill="#20241c" stroke="#3b4234" stroke-width="1.4" />
+    <rect x="14" y="13" width="32" height="17" rx="8.5" fill="#2e3528" stroke="#4c5643" stroke-width="1" />
+    <text x="30" y="25" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#d6f64c">01</text>
+    <text x="14" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#f5f4ec">故事灵感与提炼</text>
+    <text x="14" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#a7ac9c">来源修订 · 设定提炼</text>
+    <text x="14" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#a7ac9c">大纲结构化沉淀</text>
+  </g>
+
+  <!-- Stage 02 -->
+  <g transform="translate(212, 64)">
+    <rect x="0" y="0" width="160" height="100" rx="14" fill="#20241c" stroke="#3b4234" stroke-width="1.4" />
+    <rect x="14" y="13" width="32" height="17" rx="8.5" fill="#2e3528" stroke="#4c5643" stroke-width="1" />
+    <text x="30" y="25" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#d6f64c">02</text>
+    <text x="14" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#f5f4ec">编剧与局部改写</text>
+    <text x="14" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#a7ac9c">编剧 Agent / 人工起稿</text>
+    <text x="14" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#a7ac9c">场景 · 章节 · 段落精修</text>
+  </g>
+
+  <!-- Audit Gate 1 -->
+  <g transform="translate(398, 72)">
+    <rect x="0" y="0" width="96" height="84" rx="16" fill="#d6f64c" />
+    <circle cx="48" cy="24" r="10" fill="#181b15" />
+    <path d="M 43.8 24 L 46.8 27 L 52.5 21" fill="none" stroke="#d6f64c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="48" y="53" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="800" fill="#181b15">剧本审核</text>
+    <text x="48" y="70" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#292b24">版本绑定门禁</text>
+  </g>
+
+  <!-- Stage 03 -->
+  <g transform="translate(520, 64)">
+    <rect x="0" y="0" width="156" height="100" rx="14" fill="#20241c" stroke="#3b4234" stroke-width="1.4" />
+    <rect x="14" y="13" width="32" height="17" rx="8.5" fill="#2e3528" stroke="#4c5643" stroke-width="1" />
+    <text x="30" y="25" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#d6f64c">03</text>
+    <text x="14" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#f5f4ec">导演分镜拆解</text>
+    <text x="14" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#a7ac9c">导演 Agent 生成分镜</text>
+    <text x="14" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#a7ac9c">镜头叙事 · 制片规划</text>
+  </g>
+
+  <!-- Audit Gate 2 -->
+  <g transform="translate(702, 72)">
+    <rect x="0" y="0" width="96" height="84" rx="16" fill="#d6f64c" />
+    <circle cx="48" cy="24" r="10" fill="#181b15" />
+    <path d="M 43.8 24 L 46.8 27 L 52.5 21" fill="none" stroke="#d6f64c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="48" y="53" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="800" fill="#181b15">分镜审核</text>
+    <text x="48" y="70" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#292b24">版本绑定门禁</text>
+  </g>
+
+  <!-- Stage 04 -->
+  <g transform="translate(824, 64)">
+    <rect x="0" y="0" width="164" height="100" rx="14" fill="#1c2628" stroke="#364a4d" stroke-width="1.4" />
+    <rect x="14" y="13" width="32" height="17" rx="8.5" fill="#28383b" stroke="#496569" stroke-width="1" />
+    <text x="30" y="25" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" fill="#d6f64c">04</text>
+    <text x="14" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#e9f4f6">美术与视觉资产</text>
+    <text x="14" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#9eb6ba">Visual Bible · 角色场景</text>
+    <text x="14" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#9eb6ba">原图审核 · 连续性审查</text>
+  </g>
+
+  <!-- Stage 05 (Final Delivery Highlight) -->
+  <g transform="translate(1018, 64)">
+    <rect x="0" y="0" width="156" height="100" rx="14" fill="#242b1d" stroke="#d6f64c" stroke-width="1.6" />
+    <rect x="14" y="13" width="32" height="17" rx="8.5" fill="#d6f64c" />
+    <text x="30" y="25" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="800" fill="#181b15">05</text>
+    <text x="14" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#f5f4ec">媒体渲染与交付</text>
+    <text x="14" y="72" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#c2c7b7">镜头 · 配音 · 字幕 · 时间轴</text>
+    <text x="14" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="700" fill="#d6f64c">FFmpeg 导出 MP4 成片</text>
+  </g>
+</svg>

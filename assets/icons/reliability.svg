@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44" fill="none">
+  <rect x="1.5" y="1.5" width="41" height="41" rx="12" fill="#efeadf" stroke="#292b24" stroke-width="1.6" />
+  <!-- Shield Outline -->
+  <path d="M 22 9.5 L 32.5 13.5 V 22 C 32.5 28.4, 28 32.8, 22 35 C 16 32.8, 11.5 28.4, 11.5 22 V 13.5 L 22 9.5 Z" fill="#fdfdf9" stroke="#292b24" stroke-width="1.6" stroke-linejoin="round" />
+  <!-- Inner Lime Core -->
+  <path d="M 22 13 L 29 15.7 V 21.8 C 29 26.2, 26 29.4, 22 31.1 C 18 29.4, 15 26.2, 15 21.8 V 15.7 L 22 13 Z" fill="#d6f64c" />
+  <!-- Heartbeat / Lease Pulse -->
+  <path d="M 16.8 22.2 H 19.3 L 20.8 18.8 L 23.2 25.2 L 24.7 22.2 H 27.2" stroke="#292b24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

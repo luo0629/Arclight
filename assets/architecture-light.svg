@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 456" width="1200" height="456" role="img" aria-label="Arclight 系统技术架构图">
+  <defs>
+    <marker id="archArrowLight" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#292b24" />
+    </marker>
+    <marker id="archArrowSoft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#686b60" />
+    </marker>
+    <pattern id="archGridLight" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.9" fill="#292b24" fill-opacity="0.075" />
+    </pattern>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="0.5" y="0.5" width="1199" height="455" rx="18" fill="#fdfdf9" stroke="#e2ddd0" stroke-width="1" />
+  <rect x="1" y="1" width="1198" height="454" rx="17.5" fill="url(#archGridLight)" />
+
+  <!-- Top Header -->
+  <text x="28" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.18em" fill="#686b60">SYSTEM ARCHITECTURE</text>
+  <text x="1172" y="32" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#686b60">Docker Compose 全栈编排 · 5 类独立队列 · π Pi 运行时</text>
+
+  <!-- ==================== TIER 1: ENTRY & GATEWAY ==================== -->
+  <rect x="26" y="46" width="1148" height="106" rx="14" fill="#f7f4ec" stroke="#ddd7c8" stroke-width="1.2" />
+  <text x="42" y="66" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" fill="#686b60">前端与统一网关层</text>
+
+  <!-- Client -->
+  <g transform="translate(42, 78)">
+    <rect x="0" y="0" width="234" height="58" rx="10" fill="#fdfdf9" stroke="#292b24" stroke-width="1.4" />
+    <text x="14" y="24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#292b24">画布工作台 / OpenAPI</text>
+    <text x="14" y="43" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#686b60">Next.js 16 · React 19 · React Flow</text>
+  </g>
+
+  <!-- Nginx Gateway -->
+  <g transform="translate(316, 78)">
+    <rect x="0" y="0" width="166" height="58" rx="10" fill="#d6f64c" stroke="#292b24" stroke-width="1.6" />
+    <text x="83" y="25" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="800" fill="#292b24">Nginx 统一网关</text>
+    <text x="83" y="43" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#292b24">:8080</text>
+  </g>
+
+  <!-- Next.js SSR -->
+  <g transform="translate(534, 78)">
+    <rect x="0" y="0" width="174" height="58" rx="10" fill="#fdfdf9" stroke="#292b24" stroke-width="1.4" />
+    <text x="14" y="24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#292b24">Next.js SSR</text>
+    <text x="14" y="43" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#686b60">:3000 · 同源代理</text>
+  </g>
+
+  <!-- FastAPI -->
+  <g transform="translate(734, 78)">
+    <rect x="0" y="0" width="206" height="58" rx="10" fill="#292b24" />
+    <text x="14" y="24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#fdfdf9">FastAPI 控制面</text>
+    <text x="14" y="43" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.8" fill="#d6f64c">:8000 · RBAC · 审核 · 合同校验</text>
+  </g>
+
+  <!-- File Gateway -->
+  <g transform="translate(966, 78)">
+    <rect x="0" y="0" width="192" height="58" rx="10" fill="#fdfdf9" stroke="#292b24" stroke-width="1.4" />
+    <text x="14" y="24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#292b24">文件传输网关</text>
+    <text x="14" y="43" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.8" fill="#686b60">:8081 · 签名上传 · 解码校验</text>
+  </g>
+
+  <!-- Tier 1 Connectors -->
+  <g fill="none" stroke="#292b24" stroke-width="1.5" marker-end="url(#archArrowLight)">
+    <line x1="276" y1="107" x2="311" y2="107" />
+    <line x1="482" y1="107" x2="529" y2="107" />
+  </g>
+  <!-- Branch from Gateway to FastAPI & FileGW along top rail -->
+  <g fill="none" stroke="#292b24" stroke-width="1.35">
+    <path d="M 505 107 L 505 68 L 1062 68" />
+    <line x1="837" y1="68" x2="837" y2="75" marker-end="url(#archArrowLight)" />
+    <line x1="1062" y1="68" x2="1062" y2="75" marker-end="url(#archArrowLight)" />
+  </g>
+
+  <!-- ==================== TIER 2 LEFT: PERSISTENCE & STORAGE ==================== -->
+  <rect x="26" y="182" width="424" height="248" rx="14" fill="#f7f4ec" stroke="#ddd7c8" stroke-width="1.2" />
+  <text x="42" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" fill="#686b60">持久化与对象存储层</text>
+
+  <!-- PostgreSQL -->
+  <g transform="translate(42, 218)">
+    <rect x="0" y="0" width="392" height="62" rx="10" fill="#fdfdf9" stroke="#292b24" stroke-width="1.4" />
+    <rect x="12" y="13" width="6" height="36" rx="3" fill="#292b24" />
+    <text x="28" y="28" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#292b24">PostgreSQL 17</text>
+    <text x="28" y="47" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="#686b60">业务版本 · 审核记录 · Outbox · Checkpoint · 不可变触发器</text>
+  </g>
+
+  <!-- MinIO / S3 -->
+  <g transform="translate(42, 290)">
+    <rect x="0" y="0" width="392" height="58" rx="10" fill="#e5f1f3" stroke="#292b24" stroke-width="1.4" />
+    <rect x="12" y="12" width="6" height="34" rx="3" fill="#4d7c0f" />
+    <text x="28" y="27" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#292b24">私有 MinIO / S3</text>
+    <text x="28" y="45" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="#4f5650">桶版本化对象存储 · 来源权利清单 · 宽限期安全回收</text>
+  </g>
+
+  <!-- Redis -->
+  <g transform="translate(42, 358)">
+    <rect x="0" y="0" width="392" height="56" rx="10" fill="#fdfdf9" stroke="#292b24" stroke-width="1.4" />
+    <rect x="12" y="11" width="6" height="34" rx="3" fill="#d6f64c" stroke="#292b24" stroke-width="1" />
+    <text x="28" y="26" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#292b24">Redis 7.4</text>
+    <text x="28" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="#686b60">Celery 消息队列 · 公平调度槽位 · 租约心跳协同</text>
+  </g>
+
+  <!-- ==================== TIER 2 RIGHT: ASYNC QUEUES & AGENT RUNTIME ==================== -->
+  <rect x="478" y="182" width="696" height="248" rx="14" fill="#f7f4ec" stroke="#ddd7c8" stroke-width="1.2" />
+  <text x="494" y="204" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" fill="#686b60">异步调度队列与多智能体运行时</text>
+
+  <!-- Celery Beat -->
+  <g transform="translate(494, 218)">
+    <rect x="0" y="0" width="214" height="58" rx="10" fill="#fdfdf9" stroke="#292b24" stroke-width="1.4" />
+    <text x="14" y="24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#292b24">Celery Beat</text>
+    <text x="14" y="43" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="#686b60">Outbox 扫描 · 租约与死信对账</text>
+  </g>
+
+  <!-- 5 Worker Queues -->
+  <g transform="translate(726, 218)">
+    <rect x="0" y="0" width="432" height="58" rx="10" fill="#fdfdf9" stroke="#292b24" stroke-width="1.4" />
+    <text x="14" y="23" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#292b24">5 类独立 Celery Worker 队列</text>
+    <text x="14" y="43" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#4d7c0f">workflow · interactive · batch · scheduler · recovery</text>
+  </g>
+
+  <!-- LangGraph -->
+  <g transform="translate(494, 290)">
+    <rect x="0" y="0" width="302" height="58" rx="10" fill="#efeadf" stroke="#292b24" stroke-width="1.4" />
+    <text x="14" y="24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#292b24">LangGraph 1.x 状态编排</text>
+    <text x="14" y="43" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="#686b60">interrupt / Command 审核 · 冻结有限上下文</text>
+  </g>
+
+  <!-- Pi Runtime -->
+  <g transform="translate(822, 290)">
+    <rect x="0" y="0" width="336" height="58" rx="10" fill="#292b24" />
+    <rect x="14" y="15" width="28" height="28" rx="7" fill="#d6f64c" />
+    <text x="28" y="34" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="800" fill="#292b24">π</text>
+    <text x="54" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#fdfdf9">Pi 运行时 (Node 24)</text>
+    <text x="54" y="43" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="#d3d6ca">制片 · 编剧 · 导演 · 美术 · 连续性 Agent</text>
+  </g>
+
+  <!-- Bottom Full-Width Execution & Model Layer -->
+  <g transform="translate(494, 360)">
+    <rect x="0" y="0" width="664" height="54" rx="10" fill="#d6f64c" stroke="#292b24" stroke-width="1.5" />
+    <text x="16" y="24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="800" fill="#292b24">多协议模型适配层  &amp;  受限媒体渲染沙箱</text>
+    <text x="16" y="41" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="600" fill="#292b24">Text · Image · Video · Speech（显式能力声明）  |  FFmpeg MP4 渲染  |  Linux Landlock + seccomp 隔离</text>
+  </g>
+
+  <!-- Cross-Tier Connectors -->
+  <g fill="none" stroke="#686b60" stroke-width="1.4" marker-end="url(#archArrowSoft)">
+    <!-- FastAPI -> PG / MinIO bus -->
+    <path d="M 810 136 L 810 166 L 238 166 L 238 214" />
+    <!-- FileGW -> MinIO -->
+    <path d="M 1062 136 L 1062 172 L 462 172 L 462 318 L 438 318" stroke-dasharray="4 4" />
+    <!-- Redis <-> Workers / Beat -->
+    <path d="M 434 386 L 464 386 L 464 247 L 490 247" />
+    <!-- Beat -> Workers -->
+    <line x1="708" y1="247" x2="722" y2="247" />
+    <!-- Workers -> LangGraph & Pi -->
+    <line x1="890" y1="276" x2="890" y2="286" />
+    <line x1="645" y1="276" x2="645" y2="286" />
+    <!-- LangGraph <-> Pi -->
+    <line x1="796" y1="319" x2="818" y2="319" />
+    <!-- Pi -> Providers -->
+    <line x1="990" y1="348" x2="990" y2="356" />
+    <!-- LangGraph -> PG Checkpoint -->
+    <path d="M 494 319 L 470 319 L 470 250 L 438 250" stroke-dasharray="3 3" />
+  </g>
+</svg>
