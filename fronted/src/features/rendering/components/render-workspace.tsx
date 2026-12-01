@@ -58,7 +58,10 @@ export default function RenderWorkspace(props: {
       setDenied(message(cause));
   }, []);
   return (
-    <section aria-label="渲染与成片" className="flex min-w-0 flex-col gap-5">
+    <section
+      aria-label="渲染与成片"
+      className="mx-auto flex w-full max-w-[1240px] min-w-0 flex-col gap-5 p-4 pb-10 sm:p-6 sm:pb-12"
+    >
       {denied ? (
         <Notice tone="error">
           <h2>当前渲染记录不可访问</h2>

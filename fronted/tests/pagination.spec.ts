@@ -342,6 +342,10 @@ test("TXT-04：任务与事件追加、整页边界、失败重试、防重入�
   await page.goto("/");
   await openWorkspacePanels(page);
   await page.getByRole("radio", { name: "任务与审核", exact: true }).click();
+  await expect(page.locator(".task")).toHaveCount(1);
+  await page
+    .locator("summary", { hasText: "查看更早的历史任务（99 条）" })
+    .click();
   await expect(page.locator(".task")).toHaveCount(100);
   await pager(page, "任务")
     .getByRole("button", { name: "加载更多任务", exact: true })
@@ -478,6 +482,9 @@ test("TXT-04：切换任务丢弃旧事件响应、空列表和首批失败重�
   await openWorkspacePanels(page);
   await page.getByRole("radio", { name: "任务与审核", exact: true }).click();
   await page
+    .locator("summary", { hasText: "查看更早的历史任务（1 条）" })
+    .click();
+  await page
     .locator(".task")
     .first()
     .getByRole("button", { name: "查看执行记录" })
@@ -565,6 +572,7 @@ test("TXT-04：追加去重仍按原始offset推进，切换剧集取消迟到�
   await page.goto("/");
   await openWorkspacePanels(page);
   await page.getByRole("radio", { name: "任务与审核", exact: true }).click();
+  await page.locator("summary", { hasText: "查看更早的历史任务" }).click();
   await pager(page, "任务")
     .getByRole("button", { name: "加载更多任务", exact: true })
     .click();
@@ -579,6 +587,7 @@ test("TXT-04：追加去重仍按原始offset推进，切换剧集取消迟到�
   await page.reload();
   await openWorkspacePanels(page);
   await page.getByRole("radio", { name: "任务与审核", exact: true }).click();
+  await page.locator("summary", { hasText: "查看更早的历史任务" }).click();
   await expect(page.locator(".task")).toHaveCount(100);
   delay = true;
   await pager(page, "任务")

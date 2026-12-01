@@ -4,7 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { useProjectEvents } from "../project-events";
 import Link from "next/link";
 import { productionTaskPath, projectPath } from "@/lib/routes";
-import { RefreshCw } from "lucide-react";
+import {
+  Clapperboard,
+  ClipboardCheck,
+  Film,
+  ListTodo,
+  RefreshCw,
+} from "lucide-react";
 import { api, message } from "@/lib/api/client";
 import type { Episode } from "@/types/api";
 import { statusText } from "@/lib/status";
@@ -173,7 +179,7 @@ export default function ProjectOverview({
       aria-label="项目总览数据"
       aria-busy={loading}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card/85 px-4 py-3">
         <p className="text-sm text-muted-foreground">
           {data
             ? `更新于 ${time(data.generated_at)} · 可见时每 15 秒刷新`
@@ -181,6 +187,7 @@ export default function ProjectOverview({
         </p>
         <Button
           variant="outline"
+          size="sm"
           disabled={loading}
           onClick={() => refresh.current()}
         >
@@ -212,31 +219,53 @@ export default function ProjectOverview({
           )}
           <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              [
-                "剧集",
-                String(data.episode_count),
-                `生产中 ${data.active_episode_count} · 已归档 ${data.archived_episode_count}`,
-              ],
-              [
-                "待处理文本审核与确认",
-                String(data.pending_reviews.total),
-                "按待处理对象计数，不重复计算任务产物",
-              ],
-              ["文本任务", String(data.task_total), "所有未归档剧集的累计任务"],
-              [
-                "已批准分镜的剧集",
-                String(data.stage_counts.STORYBOARD_APPROVED ?? 0),
-                "仅代表文本分镜阶段，不代表成片完成",
-              ],
-            ].map(([title, value, note]) => (
+              {
+                title: "剧集",
+                value: String(data.episode_count),
+                note: `生产中 ${data.active_episode_count} · 已归档 ${data.archived_episode_count}`,
+                Icon: Film,
+                highlight: false,
+              },
+              {
+                title: "待处理文本审核与确认",
+                value: String(data.pending_reviews.total),
+                note: "按待处理对象计数，不重复计算任务产物",
+                Icon: ClipboardCheck,
+                highlight: data.pending_reviews.total > 0,
+              },
+              {
+                title: "文本任务",
+                value: String(data.task_total),
+                note: "所有未归档剧集的累计任务",
+                Icon: ListTodo,
+                highlight: false,
+              },
+              {
+                title: "已批准分镜的剧集",
+                value: String(data.stage_counts.STORYBOARD_APPROVED ?? 0),
+                note: "仅代表文本分镜阶段，不代表成片完成",
+                Icon: Clapperboard,
+                highlight: false,
+              },
+            ].map(({ title, value, note, Icon, highlight }) => (
               <Card
                 className="min-w-0 gap-3 py-5 shadow-none hover:border-input"
                 key={title}
               >
-                <CardHeader className="px-5 pb-0">
+                <CardHeader className="flex flex-row items-center justify-between gap-2 px-5 pb-0">
                   <CardTitle className="text-xs font-medium text-muted-foreground">
                     {title}
                   </CardTitle>
+                  <span
+                    className={
+                      highlight
+                        ? "flex size-8 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground"
+                        : "flex size-8 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground"
+                    }
+                    aria-hidden="true"
+                  >
+                    <Icon className="size-4" />
+                  </span>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-1.5 px-5">
                   <p className="text-3xl font-semibold tracking-tight tabular-nums">

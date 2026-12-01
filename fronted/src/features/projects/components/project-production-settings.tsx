@@ -1,5 +1,6 @@
 "use client";
 
+import { Palette } from "lucide-react";
 import { FieldGroup, FieldSet, Field } from "@/components/ui/field";
 import { FormLabel, Notice } from "@/components/ui-kit";
 import { Textarea } from "@/components/ui/textarea";
@@ -212,13 +213,23 @@ export default function ProjectProductionSettings({
 
   return (
     <section
-      className="settings-section studio-settings-section flex min-w-0 flex-col gap-4 production-settings"
+      className="settings-section studio-settings-section flex min-w-0 flex-col gap-5 production-settings"
       aria-labelledby={id + "-heading"}
     >
-      <h3 id={id + "-heading"}>视觉风格与画幅</h3>
-      <p>
-        视觉风格会用于之后启动的编剧任务；修改不会重写已有版本。输出规格目前仅保存配置，图片生成与视频渲染尚未接入。
-      </p>
+      <div className="flex items-start gap-3">
+        <span
+          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--sky)] text-foreground"
+          aria-hidden="true"
+        >
+          <Palette className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <h3 id={id + "-heading"}>视觉风格与画幅</h3>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+            视觉风格会用于之后启动的编剧任务；修改不会重写已有版本。输出规格用于规划画幅与渲染目标。
+          </p>
+        </div>
+      </div>
       <form
         className="flex min-w-0 flex-col gap-4"
         onSubmit={save}

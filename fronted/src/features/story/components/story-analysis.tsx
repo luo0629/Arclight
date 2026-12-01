@@ -5,7 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { BookOpenText, Sparkles } from "lucide-react";
+import {
+  BookOpenText,
+  Flame,
+  History,
+  ListChecks,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { ChoiceSelect } from "@/components/choice-select";
 import { Notice, PagePanel, StatusBadge } from "@/components/ui-kit";
 import { api, json, message } from "@/lib/api/client";
@@ -307,110 +314,238 @@ export default function StoryAnalysis({
           </Notice>
         )}
         {run && (
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span>最近提炼任务</span>
+          <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border bg-card px-4 py-3 text-sm">
+            <span className="font-medium text-muted-foreground">
+              最近提炼任务
+            </span>
             <StatusBadge status={run.status} />
             {run.error_code && (
-              <span className="break-all text-sm">
+              <span className="break-all text-sm text-destructive">
                 {runErrorMessage(run.error_code)}
               </span>
             )}
           </div>
         )}
       </PagePanel>
-      <PagePanel
-        className="studio-page studio-analysis-index"
-        title="提炼版本记录"
-        description="选择版本查看结构化结果及当时的原文快照。"
-      >
+      <aside className="studio-analysis-index flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-5 shadow-xs lg:sticky lg:top-4">
+        <div className="flex items-center justify-between gap-2 border-b pb-3">
+          <div className="flex items-center gap-2">
+            <History className="size-4 text-primary" aria-hidden="true" />
+            <h2 className="text-sm font-semibold">提炼版本记录</h2>
+          </div>
+          <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium tabular-nums text-secondary-foreground">
+            {list.rows.length}
+          </span>
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          选择版本查看结构化结果及当时的原文快照。
+        </p>
         <ListPagination {...list} count={list.rows.length} label="提炼版本" />
         {list.loaded && list.rows.length === 0 && (
-          <p className="text-muted-foreground">还没有提炼结果。</p>
+          <p className="rounded-xl border border-dashed bg-muted/25 p-4 text-center text-xs text-muted-foreground">
+            还没有提炼结果。
+          </p>
         )}
         <ScrollArea className="studio-index-scroll">
           <div className="studio-index-items">
             {list.rows.map((row) => (
               <Button
                 key={row.id}
-                variant={selected?.id === row.id ? "secondary" : "outline"}
+                variant={selected?.id === row.id ? "secondary" : "ghost"}
                 aria-pressed={selected?.id === row.id}
-                className="h-auto justify-start whitespace-normal break-words text-left"
+                className={
+                  selected?.id === row.id
+                    ? "h-auto flex-col items-start gap-1 rounded-xl border border-primary/25 bg-secondary px-3.5 py-3 text-left whitespace-normal break-words"
+                    : "h-auto flex-col items-start gap-1 rounded-xl border border-border/70 bg-background/70 px-3.5 py-3 text-left whitespace-normal break-words hover:border-input hover:bg-muted/40"
+                }
                 onClick={() => void show(row)}
               >
-                提炼 v{row.version_no} · {row.source_name} ·{" "}
-                {new Date(row.created_at).toLocaleString("zh-CN")}
+                <span className="font-medium text-foreground">
+                  提炼 v{row.version_no} · {row.source_name}
+                </span>
+                <span className="text-[11px] font-normal text-muted-foreground">
+                  {new Date(row.created_at).toLocaleString("zh-CN")}
+                </span>
               </Button>
             ))}
           </div>
         </ScrollArea>
-      </PagePanel>
+      </aside>
       {selected ? (
         <section
           ref={preview}
           tabIndex={-1}
           aria-label="提炼结果详情"
-          className="studio-detail studio-analysis-result grid min-w-0 gap-4 break-words"
+          className="studio-detail studio-analysis-result flex min-w-0 flex-col gap-6 break-words"
         >
-          <h3 className="text-lg font-semibold">
-            提炼 v{selected.version_no} · {selected.source_name}
-          </h3>
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-accent text-xs font-bold tabular-nums text-accent-foreground">
+                v{selected.version_no}
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-lg font-semibold tracking-tight">
+                  提炼 v{selected.version_no} · {selected.source_name}
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  生成于 {new Date(selected.created_at).toLocaleString("zh-CN")}
+                </p>
+              </div>
+            </div>
+          </header>
           {loading && <p role="status">正在加载提炼结果…</p>}
           {detailError && (
             <>
               <Notice tone="error">{detailError}</Notice>
-              <Button variant="outline" onClick={() => void show(selected)}>
+              <Button
+                variant="outline"
+                className="self-start"
+                onClick={() => void show(selected)}
+              >
                 重试详情
               </Button>
             </>
           )}
           {detail && (
             <>
-              <h4 className="font-semibold">摘要</h4>
-              <p className="whitespace-pre-wrap">{detail.content.summary}</p>
-              <h4 className="font-semibold">主要冲突</h4>
-              {detail.content.conflicts.length ? (
-                <ul className="list-inside list-disc">
-                  {detail.content.conflicts.map((text, i) => (
-                    <li key={i}>{text}</li>
+              <div className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-secondary/45 p-5">
+                <div className="flex items-center gap-2">
+                  <BookOpenText
+                    className="size-4 text-primary"
+                    aria-hidden="true"
+                  />
+                  <h4 className="text-sm font-semibold">摘要</h4>
+                </div>
+                <p className="whitespace-pre-wrap border-l-2 border-primary/50 pl-3.5 text-sm leading-relaxed text-foreground">
+                  {detail.content.summary}
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 rounded-2xl border bg-background/70 p-5">
+                <div className="flex items-center gap-2">
+                  <Flame className="size-4 text-primary" aria-hidden="true" />
+                  <h4 className="text-sm font-semibold">主要冲突</h4>
+                </div>
+                {detail.content.conflicts.length ? (
+                  <ul className="flex flex-col gap-2">
+                    {detail.content.conflicts.map((text, i) => (
+                      <li
+                        key={i}
+                        className="flex items-start gap-2.5 rounded-xl bg-muted/45 px-3.5 py-2.5 text-sm leading-relaxed"
+                      >
+                        <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold tabular-nums text-secondary-foreground">
+                          {i + 1}
+                        </span>
+                        <span className="min-w-0 flex-1">{text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    未提取到明确冲突。
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-col gap-3 rounded-2xl border bg-background/70 p-5">
+                <div className="flex items-center gap-2">
+                  <ListChecks
+                    className="size-4 text-primary"
+                    aria-hidden="true"
+                  />
+                  <h4 className="text-sm font-semibold">关键事件</h4>
+                </div>
+                <ol className="relative flex flex-col gap-3 pl-5 before:absolute before:top-3 before:bottom-3 before:left-2 before:w-px before:bg-border">
+                  {detail.content.key_events.map((item, i) => (
+                    <li
+                      key={i}
+                      className="relative rounded-xl border bg-card p-4"
+                    >
+                      <span
+                        className="absolute top-4 -left-5 flex size-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold tabular-nums text-accent-foreground ring-4 ring-background"
+                        aria-hidden="true"
+                      >
+                        {i + 1}
+                      </span>
+                      <strong className="text-sm font-semibold text-foreground">
+                        {item.title}
+                      </strong>
+                      <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                        {item.description}
+                      </p>
+                      {item.character_names.length > 0 && (
+                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
+                          <span className="text-muted-foreground">
+                            相关角色：
+                          </span>
+                          {item.character_names.map((name) => (
+                            <span
+                              key={name}
+                              className="rounded-full bg-secondary px-2.5 py-0.5 font-medium text-secondary-foreground"
+                            >
+                              {name}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </li>
                   ))}
-                </ul>
-              ) : (
-                <p>未提取到明确冲突。</p>
-              )}
-              <h4 className="font-semibold">关键事件</h4>
-              <ol className="grid list-inside list-decimal gap-3">
-                {detail.content.key_events.map((item, i) => (
-                  <li key={i}>
-                    <strong>{item.title}</strong>
-                    <p className="whitespace-pre-wrap">{item.description}</p>
-                    {item.character_names.length > 0 && (
-                      <p>相关角色：{item.character_names.join("、")}</p>
-                    )}
-                  </li>
-                ))}
-              </ol>
-              <h4 className="font-semibold">角色表</h4>
-              <CharacterMatching
-                episodeId={episodeId}
-                sourceType="story-analyses"
-                versionId={detail.id}
-                writable={writable}
-                busy={busy}
-              />
-              {!detail.content.characters.length && <p>未提取到明确角色。</p>}
-              {detail.content.characters.map((item) => (
-                <article key={item.name} className="studio-analysis-character">
-                  <strong>{item.name}</strong>
-                  {item.aliases.length > 0 && (
-                    <p>别名：{item.aliases.join("、")}</p>
-                  )}
-                  <p>身份：{item.role}</p>
-                  <p>动机：{item.motivation}</p>
-                </article>
-              ))}
+                </ol>
+              </div>
+              <div className="flex flex-col gap-4 rounded-2xl border bg-background/70 p-5">
+                <div className="flex items-center gap-2">
+                  <Users className="size-4 text-primary" aria-hidden="true" />
+                  <h4 className="text-sm font-semibold">角色表</h4>
+                </div>
+                <CharacterMatching
+                  episodeId={episodeId}
+                  sourceType="story-analyses"
+                  versionId={detail.id}
+                  writable={writable}
+                  busy={busy}
+                />
+                {!detail.content.characters.length && (
+                  <p className="text-sm text-muted-foreground">
+                    未提取到明确角色。
+                  </p>
+                )}
+                {detail.content.characters.length > 0 && (
+                  <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+                    {detail.content.characters.map((item) => (
+                      <article
+                        key={item.name}
+                        className="flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-4"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground"
+                            aria-hidden="true"
+                          >
+                            {item.name.slice(0, 1)}
+                          </span>
+                          <div className="min-w-0">
+                            <strong className="block truncate text-sm font-semibold">
+                              {item.name}
+                            </strong>
+                            <span className="text-xs text-muted-foreground">
+                              身份：{item.role}
+                            </span>
+                          </div>
+                        </div>
+                        {item.aliases.length > 0 && (
+                          <p className="text-xs text-muted-foreground">
+                            别名：{item.aliases.join("、")}
+                          </p>
+                        )}
+                        <p className="text-xs leading-relaxed text-foreground/90">
+                          动机：{item.motivation}
+                        </p>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
               <details className="studio-disclosure">
                 <summary className="cursor-pointer">查看原文快照</summary>
-                <pre className="max-h-96 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-muted p-3 font-sans text-sm">
+                <pre className="mt-3 max-h-96 overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-muted/60 p-4 font-sans text-sm leading-relaxed">
                   {detail.source_text}
                 </pre>
               </details>
@@ -418,9 +553,19 @@ export default function StoryAnalysis({
           )}
         </section>
       ) : (
-        <section className="studio-analysis-empty" aria-label="提炼结果详情">
-          <BookOpenText className="size-8" strokeWidth={1.2} />
-          <h3>选择一个提炼版本</h3>
+        <section
+          className="studio-analysis-empty rounded-2xl border border-dashed bg-card/70 p-10"
+          aria-label="提炼结果详情"
+        >
+          <span
+            className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground"
+            aria-hidden="true"
+          >
+            <BookOpenText className="size-6" strokeWidth={1.5} />
+          </span>
+          <h3 className="text-base font-semibold text-foreground">
+            选择一个提炼版本
+          </h3>
           <p>
             在左侧查看版本，或先输入故事开始提炼。摘要、冲突、事件与角色会在这里展示。
           </p>

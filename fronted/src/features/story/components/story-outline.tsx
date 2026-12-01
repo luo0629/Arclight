@@ -1,5 +1,15 @@
 "use client";
 
+import {
+  CheckCircle2,
+  Clock,
+  Layers,
+  ListOrdered,
+  PenLine,
+  Plus,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { isResourceId } from "@/lib/routes";
@@ -10,6 +20,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { ChoiceSelect } from "@/components/choice-select";
 import { Notice, PagePanel, StatusBadge } from "@/components/ui-kit";
 import { api, json, message } from "@/lib/api/client";
+import { formatLocalTime } from "@/lib/status";
 import type { Episode, Run } from "@/types/api";
 import { useSessionDraft } from "@/providers/draft-provider";
 import usePagedList from "@/hooks/use-paged-list";
@@ -390,6 +401,7 @@ export default function StoryOutline({
     <div className="studio-outline">
       <PagePanel
         className="studio-page"
+        eyebrow="编排每一集的节奏与钩子"
         title="分集大纲"
         description="把完整故事编排成每一集。编辑另存版本，确认后再选择精确版本开始编剧。"
       >
@@ -422,6 +434,7 @@ export default function StoryOutline({
                   required
                   disabled={!writable || blocked}
                   value={value.story}
+                  placeholder="粘贴完整故事梗概或大纲素材，AI 会按目标集数拆分每集目标、冲突、转折与结尾钩子"
                   onChange={(e) => change("story", e.target.value)}
                 />
               </Field>
@@ -500,7 +513,7 @@ export default function StoryOutline({
                 />
               </Field>
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               集数或时长留空时使用提交时的项目设定。手动输入保存在当前账号的本机草稿中。
             </p>
             {draft.recovered && <Notice>已恢复本机的大纲输入草稿。</Notice>}
@@ -513,7 +526,7 @@ export default function StoryOutline({
               }}
               disabled={!writable || blocked}
             />
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               <Button
                 type="submit"
                 disabled={
@@ -527,6 +540,7 @@ export default function StoryOutline({
                       : value.analysis)
                 }
               >
+                <Sparkles className="size-4" />
                 生成分集大纲
               </Button>
               <Button type="button" variant="outline" onClick={onTasks}>
@@ -542,79 +556,187 @@ export default function StoryOutline({
         )}
         {notice && <Notice role="status">{notice}</Notice>}
         {run && (
-          <p className="flex items-center gap-2 text-sm">
-            最近任务 <StatusBadge status={run.status} />
-          </p>
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-background/75 px-3.5 py-2 text-xs text-muted-foreground">
+            <span>最近任务</span>
+            <StatusBadge status={run.status} />
+          </div>
         )}
       </PagePanel>
-      <div className="studio-outline-browser">
+      <div className="studio-outline-browser items-start">
         <aside
-          className="studio-page grid content-start gap-3"
+          className="grid min-w-0 content-start gap-3 rounded-2xl border bg-card/95 p-5 shadow-xs lg:sticky lg:top-4"
           aria-label="大纲版本目录"
         >
-          <h3 className="font-semibold">项目大纲版本</h3>
-          <p className="text-sm text-muted-foreground">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span
+                className="grid size-7 place-items-center rounded-lg bg-primary/20 text-foreground"
+                aria-hidden="true"
+              >
+                <ListOrdered className="size-3.5" />
+              </span>
+              <h3 className="text-sm font-semibold">项目大纲版本</h3>
+            </div>
+            <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+              {list.rows.length}
+            </span>
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
             各剧集共用此目录，确认版本后可分别起稿。
           </p>
-          <ListPagination {...list} label="分集大纲" count={list.rows.length} />
           {!list.loading && !list.rows.length && (
-            <p>尚无分集大纲，请先生成。</p>
+            <p className="rounded-xl border border-dashed bg-muted/20 px-3 py-5 text-center text-xs text-muted-foreground">
+              尚无分集大纲，请先生成。
+            </p>
           )}
-          {list.rows.map((row) => (
-            <Button
-              key={row.id}
-              variant={selected === row.id ? "secondary" : "ghost"}
-              className="h-auto justify-start whitespace-normal text-left"
-              disabled={busy}
-              onClick={() => void show(row.id)}
-            >
-              大纲 v{row.version_no} ·{" "}
-              {row.status === "APPROVED" ? "已确认" : "待确认"}
-            </Button>
-          ))}
+          <div className="flex flex-col gap-1.5">
+            {list.rows.map((row) => (
+              <Button
+                key={row.id}
+                variant={selected === row.id ? "secondary" : "ghost"}
+                aria-pressed={selected === row.id}
+                className="h-auto w-full justify-between gap-2 rounded-xl px-3 py-2.5 whitespace-normal text-left"
+                disabled={busy}
+                onClick={() => void show(row.id)}
+              >
+                <span className="font-medium">大纲 v{row.version_no}</span>
+                <span className="sr-only">{" · "}</span>
+                <span
+                  className={
+                    row.status === "APPROVED"
+                      ? "shrink-0 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:text-emerald-200"
+                      : "shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                  }
+                >
+                  {row.status === "APPROVED" ? "已确认" : "待确认"}
+                </span>
+              </Button>
+            ))}
+          </div>
+          <ListPagination {...list} label="分集大纲" count={list.rows.length} />
         </aside>
-        <section className="studio-page min-w-0" aria-label="大纲版本详情">
-          {loading && <p role="status">正在读取大纲…</p>}
+        <section
+          className="flex min-w-0 flex-col gap-5 rounded-2xl border bg-card/95 p-6 shadow-xs"
+          aria-label="大纲版本详情"
+        >
+          {loading && (
+            <p role="status" className="text-sm text-muted-foreground">
+              正在读取大纲…
+            </p>
+          )}
           {detailError && (
-            <>
+            <div className="flex flex-col gap-3">
               <Notice tone="error">{detailError}</Notice>
-              <Button variant="outline" onClick={() => void show(selected)}>
+              <Button
+                variant="outline"
+                className="self-start"
+                onClick={() => void show(selected)}
+              >
                 重试大纲详情
               </Button>
-            </>
+            </div>
           )}
           {!selected && (
-            <p className="text-muted-foreground">
-              选择一个版本，查看每集的目标、冲突、转折与结尾钩子。
-            </p>
+            <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed bg-muted/15 px-6 py-12 text-center">
+              <Layers className="size-8 text-muted-foreground/50" />
+              <p className="text-sm font-medium text-foreground/80">
+                选择一个版本，查看每集的目标、冲突、转折与结尾钩子。
+              </p>
+              <p className="text-xs text-muted-foreground">
+                可在左侧切换历史大纲，或先在上方生成新的分集规划。
+              </p>
+            </div>
           )}
           {detail && (
             <>
-              <div className="flex flex-wrap items-center gap-3">
-                <h3 className="font-semibold">大纲 v{detail.version_no}</h3>
-                <StatusBadge
-                  status={
-                    detail.status === "APPROVED"
-                      ? "APPROVED"
-                      : "READY_FOR_REVIEW"
-                  }
-                />
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-xs">
+                    v{detail.version_no}
+                  </span>
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-lg font-semibold tracking-tight">
+                        大纲 v{detail.version_no}
+                      </h3>
+                      <StatusBadge
+                        status={
+                          detail.status === "APPROVED"
+                            ? "APPROVED"
+                            : "READY_FOR_REVIEW"
+                        }
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1">
+                        <Layers className="size-3.5" />
+                        {detail.content.target_episode_count} 集
+                      </span>
+                      <span>·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="size-3.5" />
+                        每集 {detail.content.episode_duration_ms / 1000} 秒
+                      </span>
+                      <span>·</span>
+                      <span>{formatLocalTime(detail.created_at)}</span>
+                      {detail.base_version_id && (
+                        <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground">
+                          从历史大纲另存
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {detail.status === "DRAFT" && (
+                    <ImpactButton
+                      disabled={!owner || !writable || blocked}
+                      endpoint={
+                        detail.content.schema_version === "2.0"
+                          ? `${prefix}/story-outlines/${detail.id}/approval-impact`
+                          : undefined
+                      }
+                      onConfirm={confirm}
+                    >
+                      <CheckCircle2 className="size-4" />
+                      确认此大纲版本
+                    </ImpactButton>
+                  )}
+                  {detail.status === "APPROVED" && (
+                    <Button
+                      disabled={
+                        !writable ||
+                        blocked ||
+                        !validCreationOptions(creation) ||
+                        detail.content.episode_duration_ms !==
+                          episode.target_duration_ms ||
+                        !detail.content.episodes.some(
+                          (e) => e.episode_no === episode.episode_no,
+                        )
+                      }
+                      onClick={() => void derive()}
+                    >
+                      <PenLine className="size-4" />
+                      从此大纲编写第{episode.episode_no}集剧本
+                    </Button>
+                  )}
+                </div>
               </div>
-              <p className="my-3 text-sm text-muted-foreground">
-                {detail.content.target_episode_count} 集，每集{" "}
-                {detail.content.episode_duration_ms / 1000} 秒 ·{" "}
-                {new Date(detail.created_at).toLocaleString("zh-CN")}
-                {detail.base_version_id && " · 从历史大纲另存"}
-              </p>
-              <details className="studio-disclosure mb-4">
+              <details className="studio-disclosure">
                 <summary>查看大纲来源与原文快照</summary>
-                <p>来源：{detail.source_snapshot.source_name}</p>
-                {detail.source_snapshot.analysis_version_no != null && (
-                  <p>故事提炼 v{detail.source_snapshot.analysis_version_no}</p>
-                )}
-                <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words font-sans text-sm">
-                  {detail.source_snapshot.story}
-                </pre>
+                <div className="flex flex-col gap-2 pt-2">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <span>来源：{detail.source_snapshot.source_name}</span>
+                    {detail.source_snapshot.analysis_version_no != null && (
+                      <span className="rounded-full bg-secondary px-2 py-0.5 font-medium text-secondary-foreground">
+                        故事提炼 v{detail.source_snapshot.analysis_version_no}
+                      </span>
+                    )}
+                  </div>
+                  <pre className="max-h-80 overflow-auto rounded-xl border bg-background/95 p-3.5 font-sans text-sm leading-6 whitespace-pre-wrap break-words">
+                    {detail.source_snapshot.story}
+                  </pre>
+                </div>
               </details>
               {detail.status === "APPROVED" && creation.professional && (
                 <NarrativeInputs
@@ -626,41 +748,9 @@ export default function StoryOutline({
                   disabled={!writable || blocked}
                 />
               )}
-              <div className="mb-5 flex flex-wrap gap-2">
-                {detail.status === "DRAFT" && (
-                  <ImpactButton
-                    disabled={!owner || !writable || blocked}
-                    endpoint={
-                      detail.content.schema_version === "2.0"
-                        ? `${prefix}/story-outlines/${detail.id}/approval-impact`
-                        : undefined
-                    }
-                    onConfirm={confirm}
-                  >
-                    确认此大纲版本
-                  </ImpactButton>
-                )}
-                {detail.status === "APPROVED" && (
-                  <Button
-                    disabled={
-                      !writable ||
-                      blocked ||
-                      !validCreationOptions(creation) ||
-                      detail.content.episode_duration_ms !==
-                        episode.target_duration_ms ||
-                      !detail.content.episodes.some(
-                        (e) => e.episode_no === episode.episode_no,
-                      )
-                    }
-                    onClick={() => void derive()}
-                  >
-                    从此大纲编写第{episode.episode_no}集剧本
-                  </Button>
-                )}
-              </div>
               {detail.status === "DRAFT" && !owner && (
-                <p className="mb-4 text-sm text-muted-foreground">
-                  由项目 Owner 确认后才可用于编剧。
+                <p className="text-xs text-muted-foreground">
+                  由项目拥有者确认后才可用于编剧。
                 </p>
               )}
               {detail.status === "APPROVED" &&
@@ -777,46 +867,53 @@ function OutlineEditor({
   }
   return (
     <form onSubmit={save} className="grid gap-5" aria-label="分集大纲编辑">
-      <p className="text-sm text-muted-foreground">
-        修改会另存一个待确认版本，原版本和已启动的编剧任务保留。
-        {draft.recovered && "已恢复此精确版本的本机草稿。"}
-      </p>
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border bg-muted/20 p-4">
+        <Field className="w-full sm:max-w-[220px]">
+          <FieldLabel htmlFor="outline-edit-duration">
+            大纲单集时长（秒）
+          </FieldLabel>
+          <Input
+            id="outline-edit-duration"
+            type="number"
+            min={2.5}
+            max={1800}
+            step={0.001}
+            required
+            value={content.episode_duration_ms / 1000}
+            disabled={!writable || blocked || busy}
+            onChange={(e) =>
+              update({
+                ...content,
+                episode_duration_ms: Math.round(Number(e.target.value) * 1000),
+              })
+            }
+          />
+        </Field>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          修改会另存为新的待确认版本，原版本与已启动的编剧任务保持不变。
+          {draft.recovered && "已恢复此精确版本的本机草稿。"}
+        </p>
+      </div>
       {draft.invalid && (
         <Notice tone="error" role="alert">
           此大纲版本的本机草稿已损坏，已加载服务器版本，请重新编辑后保存。
         </Notice>
       )}
-      <Field>
-        <FieldLabel htmlFor="outline-edit-duration">
-          大纲单集时长（秒）
-        </FieldLabel>
-        <Input
-          id="outline-edit-duration"
-          type="number"
-          min={2.5}
-          max={1800}
-          step={0.001}
-          required
-          value={content.episode_duration_ms / 1000}
-          disabled={!writable || blocked || busy}
-          onChange={(e) =>
-            update({
-              ...content,
-              episode_duration_ms: Math.round(Number(e.target.value) * 1000),
-            })
-          }
-        />
-      </Field>
       {content.schema_version === "1.0" ? (
-        <section className="grid gap-3" aria-label="全剧规划">
-          <h4 className="text-lg font-semibold">全剧／全季规划</h4>
-          <p className="text-sm text-muted-foreground">
-            此版本未记录全剧规划。
-          </p>
+        <section
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed bg-muted/15 p-4"
+          aria-label="全剧规划"
+        >
+          <div className="flex flex-col gap-0.5">
+            <h4 className="text-sm font-semibold">全剧／全季规划</h4>
+            <p className="text-xs text-muted-foreground">
+              此版本未记录全剧规划，可按需补充跨集角色弧与主线。
+            </p>
+          </div>
           <Button
             type="button"
             variant="outline"
-            className="justify-self-start"
+            size="sm"
             disabled={!writable || blocked || busy}
             onClick={() =>
               update({
@@ -846,85 +943,96 @@ function OutlineEditor({
           )}
         </>
       )}
-      {content.episodes.map((row, i) => (
-        <fieldset
-          key={row.episode_no}
-          className="studio-outline-entry grid min-w-0 gap-3"
-          disabled={!writable || blocked || busy}
-        >
-          <legend className="px-2 font-semibold">第{row.episode_no}集</legend>
-          {(
-            [
-              ["title", "标题"],
-              ["goal", "目标"],
-              ["conflict", "冲突"],
-              ["turning_point", "转折"],
-              ["ending_hook", "结尾钩子"],
-            ] as const
-          ).map(([key, label]) => (
-            <Field key={key}>
-              <FieldLabel htmlFor={"outline-" + i + "-" + key}>
-                {"第" + row.episode_no + "集" + label}
+      <div className="grid min-w-0 gap-4">
+        {content.episodes.map((row, i) => (
+          <fieldset
+            key={row.episode_no}
+            className="studio-outline-entry grid min-w-0 gap-3.5 rounded-2xl border bg-background/80 p-5"
+            disabled={!writable || blocked || busy}
+          >
+            <legend className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground">
+              第{row.episode_no}集
+            </legend>
+            <Field>
+              <FieldLabel htmlFor={"outline-" + i + "-title"}>
+                {"第" + row.episode_no + "集标题"}
               </FieldLabel>
-              {key === "title" ? (
-                <Input
-                  id={"outline-" + i + "-" + key}
-                  value={row[key]}
-                  maxLength={160}
-                  required
-                  onChange={(e) => entry(i, key, e.target.value)}
-                />
-              ) : (
-                <Textarea
-                  id={"outline-" + i + "-" + key}
-                  value={row[key]}
-                  maxLength={2000}
-                  required
-                  rows={2}
-                  onChange={(e) => entry(i, key, e.target.value)}
-                />
-              )}
+              <Input
+                id={"outline-" + i + "-title"}
+                value={row.title}
+                maxLength={160}
+                required
+                onChange={(e) => entry(i, "title", e.target.value)}
+              />
             </Field>
-          ))}
-        </fieldset>
-      ))}
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={
-            !writable || blocked || busy || content.episodes.length >= 1000
-          }
-          onClick={() =>
-            update(
-              resizeOutline(content, [
-                ...content.episodes,
-                {
-                  episode_no: content.episodes.length + 1,
-                  title: "",
-                  goal: "",
-                  conflict: "",
-                  turning_point: "",
-                  ending_hook: "",
-                },
-              ]),
-            )
-          }
-        >
-          追加一集
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={
-            !writable || blocked || busy || content.episodes.length <= 1
-          }
-          onClick={() =>
-            update(resizeOutline(content, content.episodes.slice(0, -1)))
-          }
-        >
-          移除末集
-        </Button>
+            <div className="grid min-w-0 gap-3.5 md:grid-cols-2">
+              {(
+                [
+                  ["goal", "目标"],
+                  ["conflict", "冲突"],
+                  ["turning_point", "转折"],
+                  ["ending_hook", "结尾钩子"],
+                ] as const
+              ).map(([key, label]) => (
+                <Field key={key}>
+                  <FieldLabel htmlFor={"outline-" + i + "-" + key}>
+                    {"第" + row.episode_no + "集" + label}
+                  </FieldLabel>
+                  <Textarea
+                    id={"outline-" + i + "-" + key}
+                    value={row[key]}
+                    maxLength={2000}
+                    required
+                    rows={2}
+                    onChange={(e) => entry(i, key, e.target.value)}
+                  />
+                </Field>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={
+              !writable || blocked || busy || content.episodes.length >= 1000
+            }
+            onClick={() =>
+              update(
+                resizeOutline(content, [
+                  ...content.episodes,
+                  {
+                    episode_no: content.episodes.length + 1,
+                    title: "",
+                    goal: "",
+                    conflict: "",
+                    turning_point: "",
+                    ending_hook: "",
+                  },
+                ]),
+              )
+            }
+          >
+            <Plus className="size-3.5" />
+            追加一集
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={
+              !writable || blocked || busy || content.episodes.length <= 1
+            }
+            onClick={() =>
+              update(resizeOutline(content, content.episodes.slice(0, -1)))
+            }
+          >
+            <Trash2 className="size-3.5" />
+            移除末集
+          </Button>
+        </div>
         <Button
           type="submit"
           disabled={

@@ -31,12 +31,13 @@ export default function ProductionDeliveries() {
       title="成片版本"
       description="查看全项目真实渲染产物及正式交付状态。每次重渲染保留历史版本，打开精确成片可预览、下载并核对机器报告。"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-muted/30 px-4 py-3">
         <p className="text-sm text-muted-foreground">
           共 {rows.total} 个成片版本 · 按创建时间从新到旧
         </p>
         <Button
           variant="outline"
+          size="sm"
           disabled={rows.loading}
           onClick={rows.refresh}
         >
@@ -58,7 +59,7 @@ export default function ProductionDeliveries() {
           return (
             <article
               key={row.id}
-              className="flex min-w-0 flex-wrap items-start justify-between gap-4 rounded-xl border bg-card p-4"
+              className="flex min-w-0 flex-wrap items-start justify-between gap-4 rounded-2xl border bg-background/85 p-5 transition-colors hover:border-input hover:bg-card"
             >
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <h3 className="break-words text-base">

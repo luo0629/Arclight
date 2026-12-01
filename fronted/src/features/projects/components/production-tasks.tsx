@@ -155,7 +155,10 @@ export default function ProductionTasks() {
         title="生产任务"
         description="汇总当前项目的文字工作流、媒体生成与渲染任务。打开详情可查看原任务的记录及可用动作。"
       >
-        <form onSubmit={apply} className="flex min-w-0 flex-col gap-4">
+        <form
+          onSubmit={apply}
+          className="flex min-w-0 flex-col gap-4 rounded-2xl border bg-muted/30 p-5"
+        >
           <p className="break-words text-sm [overflow-wrap:anywhere]">
             项目：{project.name}。切换工作区项目可查看对应任务。
           </p>
@@ -271,40 +274,42 @@ export default function ProductionTasks() {
               <p>可以调整筛选条件，或从剧集工作区发起生产。</p>
             </EmptyState>
           ) : (
-            <div className="flex min-w-0 flex-col divide-y">
+            <div className="flex min-w-0 flex-col gap-3">
               {state.items.map((task) => {
                 const path = productionTaskPath(task);
                 return (
                   <article
                     key={`${task.family}:${task.id}`}
-                    className="flex min-w-0 flex-col gap-3 py-5 first:pt-0"
+                    className="flex min-w-0 flex-wrap items-start justify-between gap-4 rounded-2xl border bg-background/85 p-5 transition-colors hover:border-input hover:bg-card"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-semibold">
-                        {task.workflow_type === "producer"
-                          ? "Producer 生产协作"
-                          : (taskTypes[task.task_type] ?? "生产任务")}
-                      </h3>
-                      <span aria-label="任务状态摘要">
-                        <StatusBadge status={task.status} />
-                      </span>
-                    </div>
-                    <p className="break-words text-sm [overflow-wrap:anywhere]">
-                      {task.episode_id
-                        ? `第 ${task.episode_no ?? "?"} 集 ${task.episode_title ?? ""}`
-                        : "未分集任务"}
-                    </p>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      创建于 {mediaTime(task.created_at)}；更新于{" "}
-                      {mediaTime(task.updated_at)}
-                    </p>
-                    {task.error_code && (
-                      <p className="text-sm text-destructive">
-                        错误摘要：{errorLabels[task.error_code] ?? "内部故障"}
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="text-base font-semibold">
+                          {task.workflow_type === "producer"
+                            ? "Producer 生产协作"
+                            : (taskTypes[task.task_type] ?? "生产任务")}
+                        </h3>
+                        <span aria-label="任务状态摘要">
+                          <StatusBadge status={task.status} />
+                        </span>
+                      </div>
+                      <p className="break-words text-sm [overflow-wrap:anywhere]">
+                        {task.episode_id
+                          ? `第 ${task.episode_no ?? "?"} 集 ${task.episode_title ?? ""}`
+                          : "未分集任务"}
                       </p>
-                    )}
+                      <p className="text-xs leading-relaxed text-muted-foreground">
+                        创建于 {mediaTime(task.created_at)}；更新于{" "}
+                        {mediaTime(task.updated_at)}
+                      </p>
+                      {task.error_code && (
+                        <p className="text-sm text-destructive">
+                          错误摘要：{errorLabels[task.error_code] ?? "内部故障"}
+                        </p>
+                      )}
+                    </div>
                     {path ? (
-                      <Button asChild variant="outline" className="self-start">
+                      <Button asChild variant="outline" className="shrink-0">
                         <Link href={path}>查看任务详情</Link>
                       </Button>
                     ) : (

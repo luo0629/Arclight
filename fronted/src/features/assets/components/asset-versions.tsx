@@ -12,6 +12,7 @@ import Dialog from "@/components/shared/app-dialog";
 import ListPagination from "@/components/shared/list-pagination";
 import usePagedList from "@/hooks/use-paged-list";
 import { api, json, message } from "@/lib/api/client";
+import { formatLocalTime } from "@/lib/status";
 import type { AssetVersion, VisualAsset } from "@/types/api";
 import ImpactButton from "@/features/dependencies/components/impact-button";
 import VersionImage from "./version-image";
@@ -391,8 +392,8 @@ export default function AssetVersions({
           )}
           <dl className="grid gap-2 break-all text-sm">
             <div>
-              <dt>创建时间（UTC）</dt>
-              <dd>{selected.created_at}</dd>
+              <dt>创建时间</dt>
+              <dd>{formatLocalTime(selected.created_at)}</dd>
             </div>
             {selected.media && (
               <>

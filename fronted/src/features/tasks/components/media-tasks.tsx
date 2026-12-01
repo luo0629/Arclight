@@ -12,6 +12,7 @@ import {
   PagePanel,
 } from "@/components/ui-kit";
 import useMediaTasks from "../hooks/use-media-tasks";
+import { queueReasonText } from "@/lib/status";
 import { useProjectEvents } from "@/features/projects/project-events";
 import { MEDIA_PAGE_SIZE } from "../media-types";
 import type { MediaJob, MediaQueue } from "../media-types";
@@ -55,21 +56,43 @@ function QueueSummary({ queue }: { queue: MediaQueue }) {
         按业务任务计数。排队任务可能等待退避或执行许可，当前未提供单任务队位及预计完成时间。
       </p>
       {queue.scheduler_stale && (
-        <Notice>
-          调度心跳已过期，排队任务可能暂未推进。最近心跳：
-          {mediaTime(queue.scheduler_heartbeat_at)}。
-        </Notice>
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/25 bg-amber-500/8 px-3.5 py-2 text-xs text-muted-foreground"
+        >
+          <span
+            className="size-1.5 shrink-0 rounded-full bg-amber-500"
+            aria-hidden="true"
+          />
+          <span>
+            调度心跳已过期，排队任务可能暂未推进。最近心跳：
+            {mediaTime(queue.scheduler_heartbeat_at)}。
+          </span>
+        </div>
       )}
-      <div className="flex min-w-0 flex-col divide-y">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         {queue.lanes.map((lane) => (
           <div
             key={lane.lane}
-            className="flex min-w-0 flex-col gap-3 py-3 first:pt-0 last:pb-0"
+            className="flex min-w-0 flex-col gap-3.5 rounded-2xl border bg-background/80 p-4"
           >
-            <h4 className="text-sm font-semibold">
-              {lane.lane === "INTERACTIVE" ? "交互队列" : "批量队列"}
-            </h4>
-            <dl className="grid min-w-0 grid-cols-3 gap-3 text-sm sm:grid-cols-4 lg:grid-cols-7">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="flex items-center gap-2 text-sm font-semibold">
+                <span
+                  className={
+                    lane.lane === "INTERACTIVE"
+                      ? "size-2 rounded-full bg-primary"
+                      : "size-2 rounded-full bg-muted-foreground/60"
+                  }
+                  aria-hidden="true"
+                />
+                {lane.lane === "INTERACTIVE" ? "交互队列" : "批量队列"}
+              </h4>
+              <span className="rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-secondary-foreground">
+                {lane.lane === "INTERACTIVE" ? "优先响应" : "后台批处理"}
+              </span>
+            </div>
+            <dl className="grid min-w-0 grid-cols-2 gap-2 text-sm sm:grid-cols-4">
               {(
                 [
                   ["可调度", lane.ready],
@@ -81,9 +104,24 @@ function QueueSummary({ queue }: { queue: MediaQueue }) {
                   ["死信", lane.dead_letter],
                 ] as const
               ).map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-xs text-muted-foreground">{label}</dt>
-                  <dd className="mt-1 font-medium tabular-nums">{value}</dd>
+                <div
+                  key={label}
+                  className={
+                    value > 0
+                      ? "rounded-xl border border-primary/20 bg-accent/25 px-3 py-2"
+                      : "rounded-xl bg-muted/45 px-3 py-2"
+                  }
+                >
+                  <dt className="text-[11px] text-muted-foreground">{label}</dt>
+                  <dd
+                    className={
+                      value > 0
+                        ? "mt-0.5 text-lg font-semibold tabular-nums text-foreground"
+                        : "mt-0.5 text-lg font-medium tabular-nums text-muted-foreground"
+                    }
+                  >
+                    {value}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -94,15 +132,15 @@ function QueueSummary({ queue }: { queue: MediaQueue }) {
             </p>
             {!!Object.keys(lane.blocked_reasons).length && (
               <ul
-                className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
+                className="flex flex-wrap gap-2 text-xs text-muted-foreground"
                 aria-label={`${lane.lane === "INTERACTIVE" ? "交互" : "批量"}队列阻塞原因`}
               >
                 {Object.entries(lane.blocked_reasons).map(([reason, count]) => (
                   <li
                     key={reason}
-                    className="break-words [overflow-wrap:anywhere]"
+                    className="rounded-lg border bg-card px-2.5 py-1 break-words [overflow-wrap:anywhere]"
                   >
-                    {reason}：{count}
+                    {queueReasonText(reason)}：{count}
                   </li>
                 ))}
               </ul>
@@ -156,7 +194,7 @@ export default function MediaTasks({
     <section aria-label="项目媒体任务" className="min-w-0">
       <PagePanel
         title="媒体任务中心"
-        description="这里显示当前项目的媒体任务，包含其他剧集与未分集任务。文字创作和审核保留在下方。"
+        description="汇总当前项目的媒体生成队列与执行记录，包含其他剧集与未分集任务。"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">

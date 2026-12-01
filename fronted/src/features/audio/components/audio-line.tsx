@@ -1,5 +1,6 @@
 "use client";
 
+import { Mic, Sparkles, Volume2 } from "lucide-react";
 import { useCallback, useState } from "react";
 import { ChoiceSelect } from "@/components/choice-select";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Notice } from "@/components/ui-kit";
+import { formatLocalTime } from "@/lib/status";
 import useRenderDetail from "@/features/rendering/hooks/use-render-detail";
 import useRenderMutation, {
   pendingCreationKey,
@@ -203,165 +205,193 @@ export default function AudioLinePanel({
     );
   }
   return (
-    <section aria-label="台词配音详情" className="flex min-w-0 flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <p className="text-xs text-muted-foreground">
-          场景 {line.scene_no} ·{" "}
-          {line.line_type === "narration" ? "旁白" : "对白"}
-        </p>
-        <h3 className="text-xl font-semibold">{line.speaker}</h3>
-        <p className="whitespace-pre-wrap break-words text-base leading-relaxed">
+    <section
+      aria-label="台词配音详情"
+      className="flex min-w-0 flex-col gap-5 rounded-2xl border bg-card p-6 shadow-xs"
+    >
+      <header className="flex flex-col gap-3 rounded-2xl border border-border/80 bg-secondary/45 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span
+              className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground"
+              aria-hidden="true"
+            >
+              <Mic className="size-4" />
+            </span>
+            <h3 className="text-lg font-semibold tracking-tight">
+              {line.speaker}
+            </h3>
+          </div>
+          <span className="rounded-full bg-background/85 px-2.5 py-1 text-xs font-medium text-muted-foreground">
+            场景 {line.scene_no} ·{" "}
+            {line.line_type === "narration" ? "旁白" : "对白"}
+          </span>
+        </div>
+        <p className="whitespace-pre-wrap break-words border-l-2 border-primary/50 pl-3.5 text-base leading-relaxed text-foreground">
           {line.text}
         </p>
         {line.emotion && (
-          <p className="text-sm text-muted-foreground">
+          <p className="w-fit rounded-lg bg-background/80 px-2.5 py-1 text-xs text-muted-foreground">
             剧本情绪：{line.emotion}
           </p>
         )}
       </header>
-      <VoicePicker
-        projectId={projectId}
-        speaker={line.speaker}
-        characterId={ready?.character_asset_id ?? null}
-        profiled={!!ready?.profile}
-        scope={scope + ":voices"}
-        writable={writable}
-        selected={voiceDraft}
-        onSelected={setVoice}
-        unavailable={unavailable}
-      />
-      <AudioFeedback error={profile.error} />
-      {ready?.selection && voice && (
-        <section aria-label="本句声音档案" className="grid gap-1 text-sm">
-          <p>
-            声音档案 v{ready.profile?.version_no} · 音色 v{voice.version_no} ·
-            故事时点 {ready.selection.story_time}
-          </p>
-          {ready.selection.change_reason && (
-            <p>剧情变声 · {ready.selection.change_reason}</p>
-          )}
-          {performance?.purpose && <p>场景目的 · {performance.purpose}</p>}
-          {performance?.emotion_start && performance.emotion_end && (
+      <div className="flex min-w-0 flex-col gap-4 rounded-2xl border bg-background/60 p-5">
+        <div className="flex items-center gap-2 text-sm font-semibold">
+          <Sparkles className="size-4 text-primary" aria-hidden="true" />
+          <span>音色与配音生成</span>
+        </div>
+        <VoicePicker
+          projectId={projectId}
+          speaker={line.speaker}
+          characterId={ready?.character_asset_id ?? null}
+          profiled={!!ready?.profile}
+          scope={scope + ":voices"}
+          writable={writable}
+          selected={voiceDraft}
+          onSelected={setVoice}
+          unavailable={unavailable}
+        />
+        <AudioFeedback error={profile.error} />
+        {ready?.selection && voice && (
+          <section aria-label="本句声音档案" className="grid gap-1 text-sm">
             <p>
-              情绪变化 · {performance.emotion_start} → {performance.emotion_end}
+              声音档案 v{ready.profile?.version_no} · 音色 v{voice.version_no} ·
+              故事时点 {ready.selection.story_time}
             </p>
-          )}
-          {performance?.interactions.map((action, index) => (
-            <p key={index}>{action}</p>
-          ))}
-        </section>
-      )}
-      {ready?.unavailable_reason && <Notice>{ready.unavailable_reason}</Notice>}
-      {performanceUnavailable && (
-        <Notice>
-          当前音色协议缺少情绪说明，请改用支持的音色或导入表演录音。
-        </Notice>
-      )}
-      {writable && ready?.character_asset_id && (
-        <div className="flex min-w-0 flex-col gap-3">
-          <Button
-            className="self-start"
-            type="button"
-            variant="outline"
-            aria-expanded={editProfile}
-            onClick={() => setEditProfile((open) => !open)}
-          >
-            {editProfile ? "关闭声音档案编辑" : "编辑跨集声音档案"}
-          </Button>
-          {editProfile && (
-            <VoiceProfileEditor
-              key={ready.profile?.id ?? "initial"}
-              projectId={projectId}
-              characterId={ready.character_asset_id}
-              profile={ready.profile}
-              selected={voiceDraft}
-              unavailable={unavailable}
-              onSaved={() => {
-                void profile.load();
-                void history.load();
-                if (selected) void version.load();
-              }}
-            />
-          )}
-        </div>
-      )}
-      {writable && (
-        <div className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
-            生成只作用于本句，可能产生供应商费用。重生成另存候选，旧配音、字幕来源和已冻结成片保留。
-          </p>
-          {ready?.selection && speedRange && (
-            <Field>
-              <FieldLabel htmlFor="audio-line-speed">本句语速</FieldLabel>
-              <Input
-                id="audio-line-speed"
-                type="number"
-                min={speedRange.minimum}
-                max={speedRange.maximum}
-                step="any"
-                value={speedDraft}
-                placeholder={`沿用音色语速 ${voice?.parameters.speed ?? 1}`}
-                disabled={mutation.busy}
-                onChange={(event) => setSpeed(event.target.value)}
+            {ready.selection.change_reason && (
+              <p>剧情变声 · {ready.selection.change_reason}</p>
+            )}
+            {performance?.purpose && <p>场景目的 · {performance.purpose}</p>}
+            {performance?.emotion_start && performance.emotion_end && (
+              <p>
+                情绪变化 · {performance.emotion_start} →{" "}
+                {performance.emotion_end}
+              </p>
+            )}
+            {performance?.interactions.map((action, index) => (
+              <p key={index}>{action}</p>
+            ))}
+          </section>
+        )}
+        {ready?.unavailable_reason && (
+          <Notice>{ready.unavailable_reason}</Notice>
+        )}
+        {performanceUnavailable && (
+          <Notice>
+            当前音色协议缺少情绪说明，请改用支持的音色或导入表演录音。
+          </Notice>
+        )}
+        {writable && ready?.character_asset_id && (
+          <div className="flex min-w-0 flex-col gap-3">
+            <Button
+              className="self-start"
+              type="button"
+              variant="outline"
+              aria-expanded={editProfile}
+              onClick={() => setEditProfile((open) => !open)}
+            >
+              {editProfile ? "关闭声音档案编辑" : "编辑跨集声音档案"}
+            </Button>
+            {editProfile && (
+              <VoiceProfileEditor
+                key={ready.profile?.id ?? "initial"}
+                projectId={projectId}
+                characterId={ready.character_asset_id}
+                profile={ready.profile}
+                selected={voiceDraft}
+                unavailable={unavailable}
+                onSaved={() => {
+                  void profile.load();
+                  void history.load();
+                  if (selected) void version.load();
+                }}
               />
-              {invalidSpeed && (
-                <Notice>
-                  语速须在 {speedRange.minimum} 到 {speedRange.maximum} 之间。
-                </Notice>
-              )}
-            </Field>
-          )}
-          {ready?.selection && supported.includes("instructions") && (
-            <Field>
-              <FieldLabel htmlFor="audio-line-instructions">
-                补充本句表演说明
-              </FieldLabel>
-              <Textarea
-                id="audio-line-instructions"
-                maxLength={1000}
-                rows={2}
-                value={instructionsDraft}
-                disabled={mutation.busy}
-                onChange={(event) => setInstructions(event.target.value)}
-              />
-            </Field>
-          )}
-          {unknown && (
-            <Notice>
-              本句仍有结果待核清的任务，请先在任务中心完成对账，再决定是否重新生成。
-            </Notice>
-          )}
-          <Button
-            disabled={
-              mutation.busy ||
-              !voice ||
-              !ready ||
-              !!performanceUnavailable ||
-              invalidSpeed ||
-              lockedSource ||
-              lineagePending ||
-              unknown ||
-              history.loading ||
-              !!history.error ||
-              tasks.loading ||
-              !!tasks.error
-            }
-            onClick={() => void generate()}
-          >
-            {mutation.busy
-              ? "正在创建任务…"
-              : rerunSource
-                ? "仅重生成本句配音"
-                : "生成本句配音"}
-          </Button>
-          <AudioFeedback {...mutation} />
-        </div>
-      )}
+            )}
+          </div>
+        )}
+        {writable && (
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">
+              生成只作用于本句，可能产生供应商费用。重生成另存候选，旧配音、字幕来源和已冻结成片保留。
+            </p>
+            {ready?.selection && speedRange && (
+              <Field>
+                <FieldLabel htmlFor="audio-line-speed">本句语速</FieldLabel>
+                <Input
+                  id="audio-line-speed"
+                  type="number"
+                  min={speedRange.minimum}
+                  max={speedRange.maximum}
+                  step="any"
+                  value={speedDraft}
+                  placeholder={`沿用音色语速 ${voice?.parameters.speed ?? 1}`}
+                  disabled={mutation.busy}
+                  onChange={(event) => setSpeed(event.target.value)}
+                />
+                {invalidSpeed && (
+                  <Notice>
+                    语速须在 {speedRange.minimum} 到 {speedRange.maximum} 之间。
+                  </Notice>
+                )}
+              </Field>
+            )}
+            {ready?.selection && supported.includes("instructions") && (
+              <Field>
+                <FieldLabel htmlFor="audio-line-instructions">
+                  补充本句表演说明
+                </FieldLabel>
+                <Textarea
+                  id="audio-line-instructions"
+                  maxLength={1000}
+                  rows={2}
+                  value={instructionsDraft}
+                  disabled={mutation.busy}
+                  onChange={(event) => setInstructions(event.target.value)}
+                />
+              </Field>
+            )}
+            {unknown && (
+              <Notice>
+                本句仍有结果待核清的任务，请先在任务中心完成对账，再决定是否重新生成。
+              </Notice>
+            )}
+            <Button
+              className="self-start"
+              disabled={
+                mutation.busy ||
+                !voice ||
+                !ready ||
+                !!performanceUnavailable ||
+                invalidSpeed ||
+                lockedSource ||
+                lineagePending ||
+                unknown ||
+                history.loading ||
+                !!history.error ||
+                tasks.loading ||
+                !!tasks.error
+              }
+              onClick={() => void generate()}
+            >
+              {mutation.busy
+                ? "正在创建任务…"
+                : rerunSource
+                  ? "仅重生成本句配音"
+                  : "生成本句配音"}
+            </Button>
+            <AudioFeedback {...mutation} />
+          </div>
+        )}
+      </div>
       <section
         aria-label="本句音频历史"
-        className="flex min-w-0 flex-col gap-3 border-t pt-5"
+        className="flex min-w-0 flex-col gap-4 rounded-2xl border bg-background/60 p-5"
       >
-        <h4 className="font-semibold">音频历史</h4>
+        <div className="flex items-center gap-2">
+          <Volume2 className="size-4 text-primary" aria-hidden="true" />
+          <h4 className="font-semibold">音频历史</h4>
+        </div>
         <p className="text-xs text-muted-foreground">
           按登记时间从新到旧排列。试听和比较候选后，再明确选用。
         </p>
@@ -435,7 +465,7 @@ export default function AudioLinePanel({
               disabled={tasks.loading || mutation.busy}
               options={tasks.rows.map((row, index) => ({
                 value: row.job_id,
-                label: `${index + 1}. ${row.created_at} · ${row.asset_version_id ? "已登记" : "尚未登记"}`,
+                label: `${index + 1}. ${formatLocalTime(row.created_at)} · ${row.asset_version_id ? "已登记" : "尚未登记"}`,
               }))}
               onValueChange={setSelectedJob}
             />

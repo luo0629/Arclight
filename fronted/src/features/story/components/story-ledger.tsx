@@ -1,5 +1,15 @@
 "use client";
 
+import {
+  BookMarked,
+  CheckCircle2,
+  Clock,
+  Eye,
+  GitBranch,
+  PenLine,
+  RefreshCw,
+  Search,
+} from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { isResourceId } from "@/lib/routes";
 
@@ -17,6 +27,7 @@ import ListPagination from "@/components/shared/list-pagination";
 import usePagedList from "@/hooks/use-paged-list";
 import { useDraftStore } from "@/providers/draft-provider";
 import { ApiError, api, json, message } from "@/lib/api/client";
+import { formatLocalTime } from "@/lib/status";
 import type { StoryEntry } from "@/types/api";
 import ImpactButton from "@/features/dependencies/components/impact-button";
 import StoryLedgerEditor from "./story-ledger-editor";
@@ -436,24 +447,54 @@ export default function StoryLedger({
   return (
     <section
       aria-label="剧情事件与状态账本"
-      className="grid min-w-0 gap-5 border-t pt-6"
+      className="grid min-w-0 gap-5 pt-3"
     >
-      <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
-        <div className="grid min-w-0 gap-2">
-          <h2 className="text-lg font-semibold">剧情事件与状态账本</h2>
-          <p className="max-w-prose text-sm text-muted-foreground">
-            将故事时序、精确来源和披露范围写入不可变版本。作者计划、待核实提议与批准事实分别查询。
-          </p>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-4 border-b pb-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/20 text-foreground"
+            aria-hidden="true"
+          >
+            <BookMarked className="size-4" />
+          </span>
+          <div className="grid min-w-0 gap-0.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base font-semibold tracking-tight">
+                剧情事件与状态账本
+              </h2>
+              {head && (
+                <>
+                  <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground">
+                    修订 {head.revision}
+                  </span>
+                  <span
+                    className={
+                      head.approved_version_id
+                        ? "rounded-full bg-emerald-500/12 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:text-emerald-200"
+                        : "rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                    }
+                  >
+                    {head.approved_version_id ? "已有批准版本" : "尚无批准版本"}
+                  </span>
+                </>
+              )}
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              将故事时序、精确来源和披露范围写入不可变版本。作者计划、待核实提议与批准事实分别查询。
+            </p>
+          </div>
         </div>
         <Button
           type="button"
           variant="outline"
+          size="sm"
           disabled={busy || headLoading}
           onClick={() => {
             void reloadHead();
             void versions.reload();
           }}
         >
+          <RefreshCw className="size-3.5" />
           重新载入账本状态
         </Button>
       </div>
@@ -482,42 +523,76 @@ export default function StoryLedger({
         </Notice>
       )}
       {!writable && <Notice>当前项目只读，可查看历史版本与时点查询。</Notice>}
-      {head && (
-        <p className="text-sm text-muted-foreground">
-          账本修订 {head.revision}；
-          {head.approved_version_id ? "已有批准版本" : "尚无批准版本"}
-        </p>
-      )}
-      <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(12rem,1fr)_minmax(0,3fr)]">
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(14rem,16rem)_minmax(0,1fr)]">
         <aside
-          className="grid min-w-0 content-start gap-3"
+          className="grid min-w-0 content-start gap-3 rounded-2xl border bg-background/85 p-4 lg:sticky lg:top-4"
           aria-label="剧情账本版本目录"
         >
-          <h3 className="font-semibold">版本记录</h3>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <GitBranch className="size-3.5 text-muted-foreground" />
+              <h3 className="text-sm font-semibold">版本记录</h3>
+            </div>
+            <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+              {versions.rows.length}
+            </span>
+          </div>
           {versions.loaded && !versions.rows.length && (
-            <p className="text-sm text-muted-foreground">
-              尚无账本版本。请先起草并添加时序映射。
+            <p className="rounded-xl border border-dashed bg-muted/20 px-3 py-4 text-center text-xs text-muted-foreground">
+              尚无账本版本，请先起草并添加时序映射。
             </p>
           )}
-          {versions.rows.map((row) => (
-            <Button
-              key={row.id}
-              type="button"
-              className="h-auto justify-start whitespace-normal text-left"
-              variant={selectedId === row.id ? "secondary" : "ghost"}
-              aria-pressed={selectedId === row.id}
-              disabled={busy}
-              onClick={() => {
-                setSelectedId(row.id);
-                setError("");
-              }}
-            >
-              版本 {row.version_no}
-              {row.id === head?.latest_version_id ? " · 最新" : ""}
-              {row.approval ? " · 已批准" : " · 未批准"}
-              {row.id === head?.approved_version_id ? " · 当前事实依据" : ""}
-            </Button>
-          ))}
+          <div className="flex flex-col gap-1.5">
+            {versions.rows.map((row) => {
+              const isSelected = selectedId === row.id;
+              return (
+                <Button
+                  key={row.id}
+                  type="button"
+                  className={
+                    isSelected
+                      ? "h-auto w-full flex-col items-start gap-1.5 rounded-xl border border-foreground/15 bg-secondary/90 px-3 py-2.5 text-left whitespace-normal"
+                      : "h-auto w-full flex-col items-start gap-1.5 rounded-xl px-3 py-2.5 text-left whitespace-normal hover:bg-muted/60"
+                  }
+                  variant="ghost"
+                  aria-pressed={isSelected}
+                  disabled={busy}
+                  onClick={() => {
+                    setSelectedId(row.id);
+                    setError("");
+                  }}
+                >
+                  <span className="flex w-full items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-foreground">
+                      版本 {row.version_no}
+                    </span>
+                    {row.id === head?.latest_version_id && (
+                      <span className="rounded-full bg-foreground px-1.5 py-0.5 text-[10px] font-medium text-background">
+                        <span className="sr-only">{" · "}</span>最新
+                      </span>
+                    )}
+                  </span>
+                  <span className="flex flex-wrap items-center gap-1">
+                    <span
+                      className={
+                        row.approval
+                          ? "rounded-full bg-emerald-500/12 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:text-emerald-200"
+                          : "rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                      }
+                    >
+                      <span className="sr-only">{" · "}</span>
+                      {row.approval ? "已批准" : "未批准"}
+                    </span>
+                    {row.id === head?.approved_version_id && (
+                      <span className="rounded-full bg-primary/35 px-2 py-0.5 text-[11px] font-medium text-foreground">
+                        <span className="sr-only">{" · "}</span>当前事实依据
+                      </span>
+                    )}
+                  </span>
+                </Button>
+              );
+            })}
+          </div>
           <ListPagination
             {...versions}
             label="账本版本"
@@ -525,48 +600,156 @@ export default function StoryLedger({
           />
         </aside>
         <div className="grid min-w-0 content-start gap-4">
-          {detailLoading && <p role="status">正在读取精确账本版本…</p>}
+          {detailLoading && (
+            <p role="status" className="text-sm text-muted-foreground">
+              正在读取精确账本版本…
+            </p>
+          )}
+          {!version && !detailLoading && writable && !draft && (
+            <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed bg-muted/15 px-6 py-10 text-center">
+              <BookMarked className="size-7 text-muted-foreground/50" />
+              <div className="grid gap-1">
+                <p className="text-sm font-medium text-foreground">
+                  尚未创建剧情账本版本
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  建立第一份不可变时序映射与剧情事实草稿，用于后续跨集一致性核查。
+                </p>
+              </div>
+              <Button
+                type="button"
+                disabled={
+                  !head ||
+                  busy ||
+                  detailLoading ||
+                  (!!store.drafts[draftId] &&
+                    !validDraft(store.drafts[draftId].value)) ||
+                  (!!head.latest_version_id && !version)
+                }
+                onClick={beginDraft}
+              >
+                <PenLine className="size-4" />
+                新建账本草稿
+              </Button>
+            </div>
+          )}
           {version && !detailLoading && (
             <section
               aria-label="剧情账本版本详情"
-              className="grid min-w-0 gap-3"
+              className="grid min-w-0 gap-5 rounded-2xl border bg-background/95 p-5 shadow-xs sm:p-6"
             >
-              <h3 className="font-semibold">
-                账本版本 {version.version_no}
-                {version.approval ? "（已批准）" : "（未批准）"}
-              </h3>
-
-              {version.approval && (
-                <p className="break-all text-xs text-muted-foreground">
-                  批准时间：
-                  {version.approval.approved_at}
-                </p>
-              )}
-              <p className="text-sm">
-                {version.content.scene_times.length} 项时序映射，
-                {version.content.entries.length} 条记录
-              </p>
-              <details className="studio-disclosure">
-                <summary>查看此版本的映射与记录</summary>
-                <div className="grid min-w-0 gap-3 py-3">
-                  {version.content.scene_times.map((scene) => (
-                    <p key={scene.id} className="text-sm">
-                      {sceneLabel(scene)}
-                    </p>
-                  ))}
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    className={
+                      version.approval
+                        ? "grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-xs"
+                        : "grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-sm font-bold text-foreground"
+                    }
+                    aria-hidden="true"
+                  >
+                    v{version.version_no}
+                  </span>
+                  <div className="grid min-w-0 gap-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-semibold tracking-tight">
+                        账本版本 {version.version_no}
+                        {version.approval ? "（已批准）" : "（未批准）"}
+                      </h3>
+                      {version.approval && (
+                        <CheckCircle2
+                          className="size-4 text-emerald-600 dark:text-emerald-400"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <span>
+                        {version.content.scene_times.length} 项时序映射
+                      </span>
+                      <span>·</span>
+                      <span>{version.content.entries.length} 条记录</span>
+                      {version.approval && (
+                        <>
+                          <span>·</span>
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="size-3" />
+                            批准于{" "}
+                            {formatLocalTime(version.approval.approved_at)}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {owner &&
+                    writable &&
+                    version.id === head?.latest_version_id &&
+                    !version.approval && (
+                      <ImpactButton
+                        type="button"
+                        disabled={busy || !!draft}
+                        endpoint={
+                          approvalAttempt.current?.version_id === version.id
+                            ? undefined
+                            : `${path}/versions/${version.id}/approval-impact`
+                        }
+                        onConfirm={approve}
+                      >
+                        {busy ? "处理中…" : "批准此精确版本"}
+                      </ImpactButton>
+                    )}
+                  {writable && !draft && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={
+                        !head ||
+                        busy ||
+                        detailLoading ||
+                        (!!store.drafts[draftId] &&
+                          !validDraft(store.drafts[draftId].value))
+                      }
+                      onClick={beginDraft}
+                    >
+                      <PenLine className="size-3.5" />
+                      以此版本起草
+                    </Button>
+                  )}
+                </div>
+              </div>
+              <details className="rounded-xl bg-muted/35 px-4 py-3 text-sm">
+                <summary className="cursor-pointer font-medium select-none">
+                  查看此版本的映射与记录
+                </summary>
+                <div className="grid min-w-0 gap-3 pt-3">
+                  {version.content.scene_times.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {version.content.scene_times.map((scene) => (
+                        <span
+                          key={scene.id}
+                          className="rounded-lg bg-background px-2.5 py-1 text-xs shadow-2xs"
+                        >
+                          {sceneLabel(scene)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   {version.content.entries.map((entry) => (
                     <div
                       key={entry.id}
-                      className="grid min-w-0 gap-1 border-t pt-2 text-sm"
+                      className="grid min-w-0 gap-1 rounded-xl bg-background p-3 text-sm shadow-2xs"
                     >
                       <p className="font-medium">
                         {ledgerKinds[entry.kind]} · {entry.state_key} ·{" "}
                         {ledgerStatuses[entry.status]}
                       </p>
-                      <p className="break-words">
+                      <p className="break-words text-foreground/90">
                         {entityName(entry.subject_id)} {entry.value}
                       </p>
-                      <p className="text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         实际范围 [{entry.story_start},{" "}
                         {entry.story_end ?? "持续"})；
                         {version.content.scene_times.find(
@@ -583,26 +766,8 @@ export default function StoryLedger({
                   ))}
                 </div>
               </details>
-              {owner &&
-                writable &&
-                version.id === head?.latest_version_id &&
-                !version.approval && (
-                  <ImpactButton
-                    type="button"
-                    className="justify-self-start"
-                    disabled={busy || !!draft}
-                    endpoint={
-                      approvalAttempt.current?.version_id === version.id
-                        ? undefined
-                        : `${path}/versions/${version.id}/approval-impact`
-                    }
-                    onConfirm={approve}
-                  >
-                    {busy ? "处理中…" : "批准此精确版本"}
-                  </ImpactButton>
-                )}
               {!owner && writable && (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   编辑者可起草，批准由项目拥有者完成。
                 </p>
               )}
@@ -613,23 +778,6 @@ export default function StoryLedger({
                 entities={entities.rows}
               />
             </section>
-          )}
-          {writable && !draft && (
-            <Button
-              type="button"
-              className="justify-self-start"
-              disabled={
-                !head ||
-                busy ||
-                detailLoading ||
-                (!!store.drafts[draftId] &&
-                  !validDraft(store.drafts[draftId].value)) ||
-                (!!head.latest_version_id && !version)
-              }
-              onClick={beginDraft}
-            >
-              {version ? "以此版本起草" : "新建账本草稿"}
-            </Button>
           )}
         </div>
       </div>
@@ -646,16 +794,28 @@ export default function StoryLedger({
         <form
           onSubmit={save}
           aria-label="剧情账本草稿"
-          className="grid min-w-0 gap-4 border-t pt-5"
+          className="grid min-w-0 gap-4 rounded-2xl border bg-background/85 p-5"
         >
-          <h3 className="font-semibold">账本草稿</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <h3 className="text-base font-semibold">账本草稿</h3>
+            <p className="text-xs text-muted-foreground">
+              基于修订 {draft.expected_revision} · 基础版本：
+              {draft.base_version_id
+                ? (() => {
+                    const matched = versions.rows.find(
+                      (row) => row.id === draft.base_version_id,
+                    );
+                    return matched
+                      ? `版本 ${matched.version_no}`
+                      : "已有历史版本";
+                  })()
+                : "初始版本"}
+              （保存为新版本）
+            </p>
+          </div>
           {recovered && (
             <Notice>已恢复本机草稿，原基础版本、修订和重试凭据均保留。</Notice>
           )}
-          <p className="break-all text-sm text-muted-foreground">
-            基于修订 {draft.expected_revision}；基础版本：
-            {draft.base_version_id ?? "初始版本"}。修改会保存为新版本。
-          </p>
           {head && head.revision !== draft.expected_revision && (
             <Notice tone="error">
               当前账本已到修订 {head.revision}，草稿仍基于修订{" "}
@@ -831,79 +991,98 @@ export function LedgerQueryPanel({
   return (
     <section
       aria-label="剧情账本时点查询"
-      className="grid min-w-0 gap-3 border-t pt-4"
+      className="grid min-w-0 gap-4 border-t pt-4"
     >
-      <h4 className="font-semibold">按时点与视角查询</h4>
+      <div className="flex items-center gap-2">
+        <Eye className="size-4 text-muted-foreground" aria-hidden="true" />
+        <h4 className="text-sm font-semibold">按时点与视角查询</h4>
+      </div>
       <form
         onSubmit={(event) => void query(event)}
-        className="grid min-w-0 gap-3"
+        className="grid min-w-0 gap-3.5 rounded-2xl bg-muted/35 p-4"
       >
-        <FormLabel>
-          查询位置
-          <NativeSelect
-            className="w-full"
-            aria-label="账本查询位置"
-            value={targetId}
-            onChange={(event) => {
-              invalidate();
-              setTargetId(event.target.value);
-            }}
-            required
-          >
-            <option value="">选择此版本的精确集、场与片段</option>
-            {version.content.scene_times.map((scene) => (
-              <option key={scene.id} value={scene.id}>
-                {sceneLabel(scene)}
-              </option>
-            ))}
-          </NativeSelect>
-        </FormLabel>
-        <FormLabel>
-          查询视角
-          <NativeSelect
-            className="w-full"
-            aria-label="账本查询视角"
-            value={perspective}
-            onChange={(event) => {
-              invalidate();
-              setPerspective(event.target.value as "AUTHOR" | "CHARACTER");
-              setPlanned(false);
-              setProposed(false);
-              setCharacterId("");
-            }}
-          >
-            <option value="AUTHOR">作者视角</option>
-            <option value="CHARACTER">角色所知</option>
-          </NativeSelect>
-        </FormLabel>
-        {perspective === "CHARACTER" && (
+        <div
+          className={
+            perspective === "CHARACTER"
+              ? "grid min-w-0 gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.9fr)_minmax(0,1fr)_auto] md:items-end"
+              : "grid min-w-0 gap-3 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto] md:items-end"
+          }
+        >
           <FormLabel>
-            视角角色
+            查询位置
             <NativeSelect
               className="w-full"
-              aria-label="账本视角角色"
-              value={characterId}
+              aria-label="账本查询位置"
+              value={targetId}
               onChange={(event) => {
                 invalidate();
-                setCharacterId(event.target.value);
+                setTargetId(event.target.value);
               }}
               required
             >
-              <option value="">选择已加载的角色</option>
-              {entities
-                .filter((row) => row.kind === "CHARACTER")
-                .map((row) => (
-                  <option key={row.id} value={row.id}>
-                    {row.name}
-                    {row.archived ? "（历史角色）" : ""}
-                  </option>
-                ))}
+              <option value="">选择此版本的精确集、场与片段</option>
+              {version.content.scene_times.map((scene) => (
+                <option key={scene.id} value={scene.id}>
+                  {sceneLabel(scene)}
+                </option>
+              ))}
             </NativeSelect>
           </FormLabel>
-        )}
+          <FormLabel>
+            查询视角
+            <NativeSelect
+              className="w-full"
+              aria-label="账本查询视角"
+              value={perspective}
+              onChange={(event) => {
+                invalidate();
+                setPerspective(event.target.value as "AUTHOR" | "CHARACTER");
+                setPlanned(false);
+                setProposed(false);
+                setCharacterId("");
+              }}
+            >
+              <option value="AUTHOR">作者视角</option>
+              <option value="CHARACTER">角色所知</option>
+            </NativeSelect>
+          </FormLabel>
+          {perspective === "CHARACTER" && (
+            <FormLabel>
+              视角角色
+              <NativeSelect
+                className="w-full"
+                aria-label="账本视角角色"
+                value={characterId}
+                onChange={(event) => {
+                  invalidate();
+                  setCharacterId(event.target.value);
+                }}
+                required
+              >
+                <option value="">选择已加载的角色</option>
+                {entities
+                  .filter((row) => row.kind === "CHARACTER")
+                  .map((row) => (
+                    <option key={row.id} value={row.id}>
+                      {row.name}
+                      {row.archived ? "（历史角色）" : ""}
+                    </option>
+                  ))}
+              </NativeSelect>
+            </FormLabel>
+          )}
+          <Button
+            type="submit"
+            className="justify-self-start md:mb-0.5"
+            disabled={busy}
+          >
+            <Search className="size-3.5" />
+            {busy ? "查询中…" : "查询此时点"}
+          </Button>
+        </div>
         {perspective === "AUTHOR" && (
-          <div className="grid gap-2 text-sm">
-            <label className="flex items-start gap-2">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
+            <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 checked={planned}
@@ -914,7 +1093,7 @@ export function LedgerQueryPanel({
               />
               单独显示作者计划（可能包含未来计划）
             </label>
-            <label className="flex items-start gap-2">
+            <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 checked={proposed}
@@ -927,79 +1106,112 @@ export function LedgerQueryPanel({
             </label>
           </div>
         )}
-        <Button type="submit" className="justify-self-start" disabled={busy}>
-          {busy ? "查询中…" : "查询此时点"}
-        </Button>
       </form>
       {error && <Notice tone="error">{error}</Notice>}
       {result && (
-        <section aria-label="账本受控查询结果" className="grid min-w-0 gap-3">
-          <p className="text-sm">
-            版本 {result.version_no}；{sceneLabel(result.target)}；
-            {result.perspective === "CHARACTER" ? "角色所知" : "作者视角"}
-          </p>
-          <p className="break-all text-xs text-muted-foreground">
-            {result.approval_id
-              ? "此结果来自已批准账本"
-              : "当前版本不能提供批准事实"}
-          </p>
-          {(
-            [
-              ["此时已确认事实", result.facts],
-              ["作者计划", result.planned],
-              ["待核实提议", result.proposals],
-            ] as const
-          ).map(([label, entries]) => (
-            <section
-              key={label}
-              aria-label={label}
-              className="grid min-w-0 gap-2"
-            >
-              <h5 className="text-sm font-semibold">{label}</h5>
-              {!entries.length && (
-                <p className="text-sm text-muted-foreground">此页无记录</p>
-              )}
-              {entries.map((entry) => (
-                <p key={entry.id} className="break-words text-sm">
-                  {ledgerKinds[entry.kind]} · {entry.state_key}：{entry.value}
-                </p>
-              ))}
-            </section>
-          ))}
-          <p className="text-xs text-muted-foreground">
-            共 {result.total} 条；此页从第{" "}
-            {result.total ? result.offset + 1 : 0} 条起，实际返回{" "}
-            {result.returned_count} 条。结果由服务端按披露范围与知情权限筛选。
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy || !offsets.length}
-              onClick={() =>
-                void query(
-                  undefined,
-                  offsets[offsets.length - 1],
-                  offsets.slice(0, -1),
-                )
+        <section
+          aria-label="账本受控查询结果"
+          className="grid min-w-0 gap-4 border-t pt-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-medium text-foreground">
+              版本 {result.version_no} · {sceneLabel(result.target)} ·{" "}
+              {result.perspective === "CHARACTER" ? "角色所知" : "作者视角"}
+            </p>
+            <span
+              className={
+                result.approval_id
+                  ? "rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800 dark:text-emerald-200"
+                  : "rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
               }
             >
-              上一页查询结果
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={busy || result.next_offset === null}
-              onClick={() => {
-                if (result.next_offset !== null)
-                  void query(undefined, result.next_offset, [
-                    ...offsets,
-                    result.offset,
-                  ]);
-              }}
-            >
-              下一页查询结果
-            </Button>
+              {result.approval_id
+                ? "此结果来自已批准账本"
+                : "当前版本不能提供批准事实"}
+            </span>
+          </div>
+          <div className="grid min-w-0 gap-3 md:grid-cols-3">
+            {(
+              [
+                ["此时已确认事实", result.facts, "bg-emerald-500"],
+                ["作者计划", result.planned, "bg-sky-500"],
+                ["待核实提议", result.proposals, "bg-amber-500"],
+              ] as const
+            ).map(([label, entries, dot]) => (
+              <section
+                key={label}
+                aria-label={label}
+                className="flex min-w-0 flex-col gap-2.5 rounded-xl bg-muted/30 p-3.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h5 className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                    <span
+                      className={`size-2 shrink-0 rounded-full ${dot}`}
+                      aria-hidden="true"
+                    />
+                    {label}
+                  </h5>
+                  <span className="rounded-full bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+                    {entries.length}
+                  </span>
+                </div>
+                {!entries.length && (
+                  <p className="py-2 text-xs text-muted-foreground">
+                    此页无记录
+                  </p>
+                )}
+                {entries.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="rounded-lg bg-background px-3 py-2 text-xs leading-relaxed break-words shadow-2xs"
+                  >
+                    <div className="mb-0.5 font-medium text-foreground">
+                      {ledgerKinds[entry.kind]} · {entry.state_key}
+                    </div>
+                    <p className="text-muted-foreground">{entry.value}</p>
+                  </div>
+                ))}
+              </section>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <p>
+              共 {result.total} 条；此页从第{" "}
+              {result.total ? result.offset + 1 : 0} 条起，实际返回{" "}
+              {result.returned_count} 条。结果由服务端按披露范围与知情权限筛选。
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy || !offsets.length}
+                onClick={() =>
+                  void query(
+                    undefined,
+                    offsets[offsets.length - 1],
+                    offsets.slice(0, -1),
+                  )
+                }
+              >
+                上一页查询结果
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy || result.next_offset === null}
+                onClick={() => {
+                  if (result.next_offset !== null)
+                    void query(undefined, result.next_offset, [
+                      ...offsets,
+                      result.offset,
+                    ]);
+                }}
+              >
+                下一页查询结果
+              </Button>
+            </div>
           </div>
         </section>
       )}

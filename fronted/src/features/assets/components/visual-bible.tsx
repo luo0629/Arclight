@@ -8,6 +8,7 @@ import { Notice } from "@/components/ui-kit";
 import ListPagination from "@/components/shared/list-pagination";
 import usePagedList from "@/hooks/use-paged-list";
 import { api, message } from "@/lib/api/client";
+import { formatLocalTime } from "@/lib/status";
 
 const fields = [
   ["art_style", "画风描述", 10000],
@@ -278,7 +279,7 @@ function History({ path }: { path: string }) {
           <h3>视觉规范 v{selected.version_no}</h3>
           <p>
             {selected.change_kind === "LOCK" ? "字段锁定变更" : "字段编辑"} ·{" "}
-            {selected.created_at}
+            {formatLocalTime(selected.created_at)}
           </p>
           {fields.map(([key, label]) => (
             <p key={key} className="whitespace-pre-wrap">

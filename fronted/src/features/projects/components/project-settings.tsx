@@ -1,5 +1,6 @@
 "use client";
 
+import { Archive, Clapperboard, FolderPen } from "lucide-react";
 import { PagePanel } from "@/components/ui-kit";
 import { Notice, FormLabel } from "@/components/ui-kit";
 import { FieldGroup } from "@/components/ui/field";
@@ -71,92 +72,120 @@ export default function Settings({
           {notice}
         </Notice>
       )}
-      <form
-        className="settings-form grid items-end gap-4 rounded-2xl border bg-muted/30 p-5 md:grid-cols-[1fr_auto]"
-        onSubmit={save}
+      <nav
+        aria-label="设置快捷导航"
+        className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card px-4 py-3"
       >
-        <FieldGroup className="contents">
-          <FormLabel>
-            项目名称
-            <Input
-              name="name"
-              key={project.name}
-              defaultValue={project.name}
-              maxLength={160}
-              required
+        {[
+          ["#settings-basic", "基础信息"],
+          ["#settings-story", "项目业务设定"],
+          ["#settings-visual", "视觉风格与画幅"],
+          ["#settings-episodes", "剧集管理"],
+          ["#settings-lifecycle", "归档与危险区"],
+        ].map(([href, label]) => (
+          <a
+            key={href}
+            href={href}
+            className="rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+      <section
+        id="settings-basic"
+        className="settings-section studio-settings-section flex min-w-0 flex-col gap-5"
+      >
+        <div className="flex items-start gap-3">
+          <span
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground"
+            aria-hidden="true"
+          >
+            <FolderPen className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h3>基础信息</h3>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              调整当前故事项目的展示名称，保存后立即同步到侧边目录与总览。
+            </p>
+          </div>
+        </div>
+        <form
+          className="settings-form grid items-end gap-4 md:grid-cols-[1fr_auto]"
+          onSubmit={save}
+        >
+          <FieldGroup className="contents">
+            <FormLabel>
+              项目名称
+              <Input
+                name="name"
+                key={project.name}
+                defaultValue={project.name}
+                maxLength={160}
+                required
+                disabled={busy || project.archived}
+              />
+            </FormLabel>
+            <Button
+              variant="default"
+              size="lg"
+              className=""
               disabled={busy || project.archived}
-            />
-          </FormLabel>
-          <Button
-            variant="default"
-            size="lg"
-            className=""
-            disabled={busy || project.archived}
-          >
-            保存设置
-          </Button>
-        </FieldGroup>
-      </form>
-      <ProjectStorySettings
-        key={project.id}
-        project={project}
-        disabled={busy}
-        onBusyChange={setBusy}
-        onSaved={onProjectSaved}
-      />
-      <ProjectProductionSettings
-        project={project}
-        disabled={busy}
-        onBusyChange={setBusy}
-        onSaved={onProjectSaved}
-      />
-      <section className="settings-section studio-settings-section flex min-w-0 flex-col gap-3 rounded-2xl border p-5">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-base font-semibold">
-            {project.archived ? "恢复这个故事项目" : "归档项目"}
-          </h3>
-          <p className="text-sm text-muted-foreground">
-            归档期间，所有成员只能查看内容。
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="lg"
-            disabled={busy}
-            onClick={() => {
-              if (
-                window.confirm(
-                  project.archived
-                    ? "恢复项目并允许继续编辑？"
-                    : "归档此项目并将全部内容设为只读？",
-                )
-              )
-                void change(`/projects/${project.id}`, {
-                  archived: !project.archived,
-                });
-            }}
-          >
-            {project.archived ? "恢复项目" : "归档项目"}
-          </Button>
-        </div>
+            >
+              保存设置
+            </Button>
+          </FieldGroup>
+        </form>
       </section>
-      <ProjectDeletion
-        project={project}
-        disabled={busy}
-        onDeleted={onDeleted}
-      />
-      <section className="settings-section studio-settings-section flex min-w-0 flex-col gap-4">
-        <h3>剧集管理</h3>
-        <ul className="episode-settings flex flex-col gap-3 [&>li]:flex [&>li]:flex-wrap [&>li]:items-center [&>li]:justify-between [&>li]:gap-3 [&>li]:rounded-lg [&>li]:border [&>li]:bg-card [&>li]:p-4 [&_small]:block">
+      <div id="settings-story">
+        <ProjectStorySettings
+          key={project.id}
+          project={project}
+          disabled={busy}
+          onBusyChange={setBusy}
+          onSaved={onProjectSaved}
+        />
+      </div>
+      <div id="settings-visual">
+        <ProjectProductionSettings
+          project={project}
+          disabled={busy}
+          onBusyChange={setBusy}
+          onSaved={onProjectSaved}
+        />
+      </div>
+      <section
+        id="settings-episodes"
+        className="settings-section studio-settings-section flex min-w-0 flex-col gap-5"
+      >
+        <div className="flex items-start gap-3">
+          <span
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground"
+            aria-hidden="true"
+          >
+            <Clapperboard className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h3>剧集管理</h3>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              编辑各集标题与目标时长，或将暂不推进的剧集归档为只读。
+            </p>
+          </div>
+        </div>
+        <ul className="episode-settings flex flex-col [&>li]:flex [&>li]:flex-wrap [&>li]:items-center [&>li]:justify-between [&>li]:gap-3 [&_small]:block">
           {episodes.map((episode) => (
             <li key={episode.id}>
-              <span>
-                第 {episode.episode_no} 集 · {episode.title}
-                <small className="muted text-sm text-muted-foreground">
-                  {episode.target_duration_ms / 1000} 秒目标时长
-                </small>
-              </span>
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-xs font-semibold tabular-nums text-secondary-foreground">
+                  {String(episode.episode_no).padStart(2, "0")}
+                </span>
+                <span className="min-w-0 font-medium">
+                  第 {episode.episode_no} 集 · {episode.title}
+                  <small className="muted font-normal text-muted-foreground">
+                    {episode.target_duration_ms / 1000} 秒目标时长
+                  </small>
+                </span>
+              </div>
               <div className="episode-settings-actions flex flex-wrap items-center gap-2">
                 <EpisodeEditor
                   episode={episode}
@@ -190,6 +219,55 @@ export default function Settings({
         </ul>
         {pagination}
       </section>
+      <div
+        id="settings-lifecycle"
+        className="grid min-w-0 gap-5 lg:grid-cols-2"
+      >
+        <section className="settings-section studio-settings-section flex min-w-0 flex-col justify-between gap-5">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-start gap-3">
+              <span
+                className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground"
+                aria-hidden="true"
+              >
+                <Archive className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <h3>{project.archived ? "恢复这个故事项目" : "归档项目"}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  归档期间，所有成员只能查看内容；历史版本与资产引用完整保留，随时可恢复编辑。
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              size="lg"
+              disabled={busy}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    project.archived
+                      ? "恢复项目并允许继续编辑？"
+                      : "归档此项目并将全部内容设为只读？",
+                  )
+                )
+                  void change(`/projects/${project.id}`, {
+                    archived: !project.archived,
+                  });
+              }}
+            >
+              {project.archived ? "恢复项目" : "归档项目"}
+            </Button>
+          </div>
+        </section>
+        <ProjectDeletion
+          project={project}
+          disabled={busy}
+          onDeleted={onDeleted}
+        />
+      </div>
     </PagePanel>
   );
 }

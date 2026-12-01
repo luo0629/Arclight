@@ -222,7 +222,7 @@ export default function ServiceSettings({
                   key={service.kind}
                   value={service.kind}
                   aria-label={service.label}
-                  className="h-11 w-full justify-start gap-2 rounded-md border border-border bg-background px-3 text-sm data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                  className="h-11 w-full justify-start gap-2 rounded-xl border border-border bg-background px-3 text-sm data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
                 >
                   <service.icon
                     className="size-4 shrink-0"

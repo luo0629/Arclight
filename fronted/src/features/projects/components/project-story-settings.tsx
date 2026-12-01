@@ -1,5 +1,6 @@
 "use client";
 
+import { BookText } from "lucide-react";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Field, FieldGroup, FieldSet } from "@/components/ui/field";
 import { FormLabel, Notice } from "@/components/ui-kit";
@@ -126,10 +127,20 @@ export default function ProjectStorySettings({
       className="settings-section studio-settings-section flex min-w-0 flex-col gap-5"
       aria-labelledby={id + "-heading"}
     >
-      <h3 id={id + "-heading"}>项目业务设定</h3>
-      <p className="text-sm text-muted-foreground">
-        设定会随新编剧任务保存为输入快照；不会改写已有版本。默认时长仅用于新建剧集，目标集数和规划不会自动创建剧集或大纲。内容限制作为创作输入，不代替自动内容审核。
-      </p>
+      <div className="flex items-start gap-3">
+        <span
+          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground"
+          aria-hidden="true"
+        >
+          <BookText className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <h3 id={id + "-heading"}>项目业务设定</h3>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+            设定会随新编剧任务保存为输入快照；不会改写已有版本。默认时长仅用于新建剧集，目标集数和规划不会自动创建剧集或大纲。内容限制作为创作输入，不代替自动内容审核。
+          </p>
+        </div>
+      </div>
       <form onSubmit={save}>
         <FieldSet disabled={locked}>
           <FieldGroup className="studio-settings-fields">

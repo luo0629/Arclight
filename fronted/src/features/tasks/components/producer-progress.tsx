@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { statusText } from "@/lib/status";
 import { runErrorMessage } from "@/lib/run-errors";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -86,9 +87,9 @@ function Progress({
     writable,
   });
   const [reason, setReason] = useState("");
-  const [trigger, setTrigger] = useState<
-    "FAILURE" | "STALE" | "RECHECK"
-  >("RECHECK");
+  const [trigger, setTrigger] = useState<"FAILURE" | "STALE" | "RECHECK">(
+    "RECHECK",
+  );
   const [refreshError, setRefreshError] = useState("");
   const data = progress.data;
   const locked =
@@ -256,11 +257,6 @@ function Progress({
                 : data.readonly_reason === "PRODUCER_INITIATOR_REQUIRED"
                   ? "仅原发起者可响应问题、委派或恢复本次生产协作。"
                   : "当前生产协作已暂停或不可执行新操作，请查看执行记录。"}
-              {data.readonly_reason && (
-                <span className="text-xs">
-                  状态依据：{data.readonly_reason}
-                </span>
-              )}
             </Notice>
           )}
           <section className="border-y py-4" aria-label="Producer 费用与用量">
@@ -300,7 +296,9 @@ function Progress({
                 待处理操作：
                 {commandNames[data.pending_command.action] ??
                   data.pending_command.action}{" "}
-                · {data.pending_command.status}
+                ·{" "}
+                {statusText[data.pending_command.status] ??
+                  data.pending_command.status}
               </p>
               {data.pending_command.error_code && (
                 <p>{runErrorMessage(data.pending_command.error_code)}</p>
@@ -588,7 +586,7 @@ function Progress({
                       修订 {item.revision} ·{" "}
                       {commandNames[item.action] ?? item.action}
                     </span>
-                    <span>{item.status}</span>
+                    <span>{statusText[item.status] ?? item.status}</span>
                     {item.error_code && (
                       <span>{runErrorMessage(item.error_code)}</span>
                     )}

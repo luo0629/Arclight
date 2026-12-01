@@ -69,6 +69,11 @@
   min-height: 740px;
   margin-inline: auto;
   isolation: isolate;
+  background: radial-gradient(
+    ellipse 64% 48% at 50% 42%,
+    oklch(0.955 0.045 116 / 0.42),
+    transparent 72%
+  );
 }
 .hero-copy {
   position: relative;

@@ -207,7 +207,7 @@ export default function VisualAssets({
           </section>
         )}
       <details
-        className="min-w-0 border-b pb-4"
+        className="min-w-0 rounded-2xl border bg-card px-5 py-4"
         open={!!searchParams.get("proposal")}
       >
         <summary className="cursor-pointer font-semibold">
@@ -215,7 +215,7 @@ export default function VisualAssets({
         </summary>
         <ArtProposals projectId={projectId} writable={writable} owner={owner} />
       </details>
-      <details className="min-w-0 border-b pb-4">
+      <details className="min-w-0 rounded-2xl border bg-card px-5 py-4">
         <summary className="cursor-pointer font-semibold">
           项目视觉规范（Visual Bible）
         </summary>

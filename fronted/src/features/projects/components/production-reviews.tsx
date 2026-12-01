@@ -49,12 +49,13 @@ export default function ProductionReviews() {
       description="汇总项目待审版本、工作流与人工处理请求。进入对应工作区核对精确版本后处理，批准和恢复仍分别记录。"
     >
       <NarrativeReviews key={project.id} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-muted/30 px-4 py-3">
         <p className="text-sm text-muted-foreground">
           共 {rows.total} 项待处理 · 按创建时间从新到旧
         </p>
         <Button
           variant="outline"
+          size="sm"
           disabled={rows.loading}
           onClick={rows.refresh}
         >
@@ -80,7 +81,7 @@ export default function ProductionReviews() {
           return (
             <article
               key={`${row.source}:${row.id}`}
-              className="flex min-w-0 flex-wrap items-start justify-between gap-4 rounded-xl border bg-card p-4"
+              className="flex min-w-0 flex-wrap items-start justify-between gap-4 rounded-2xl border bg-background/85 p-5 transition-colors hover:border-input hover:bg-card"
             >
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <h3 className="break-words text-base">

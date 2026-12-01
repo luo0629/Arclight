@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { isResourceId } from "@/lib/routes";
 import useScopedRead from "@/features/projects/hooks/use-scoped-read";
 
+import { AudioLines, ListMusic } from "lucide-react";
 import { useCallback, useState, type ReactNode } from "react";
 import { ChoiceSelect } from "@/components/choice-select";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { useAuth } from "@/features/auth/auth-context";
 import useRenderMutation, {
   pendingCreationKey,
 } from "@/features/rendering/hooks/use-render-mutation";
+import { formatLocalTime } from "@/lib/status";
 import { ApiError } from "@/lib/api/client";
 import type { ContentVersion, Episode } from "@/types/api";
 import { audioApi } from "../api";
@@ -40,14 +42,26 @@ export default function AudioWorkspace(props: Props) {
   return (
     <section
       aria-label="配音工作区"
-      className="flex min-h-0 min-w-0 flex-1 flex-col gap-5 overflow-y-auto p-4 pb-8 sm:p-6 sm:pb-8"
+      className="mx-auto flex min-h-0 w-full max-w-[1240px] min-w-0 flex-1 flex-col gap-5 overflow-y-auto p-4 pb-10 sm:p-6 sm:pb-12"
     >
-      <header className="flex flex-col gap-2">
-        <p className="text-xs text-muted-foreground">这一集的声音</p>
-        <h2 className="text-2xl font-semibold">逐句配音</h2>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          选定已批准剧本，为每句对白和旁白准备声音。逐句试听、替换与审核，保留每一次配音。
-        </p>
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card px-6 py-5 shadow-xs">
+        <div className="flex min-w-0 items-start gap-4">
+          <span
+            className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground"
+            aria-hidden="true"
+          >
+            <AudioLines className="size-5" />
+          </span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="text-[11px] font-semibold tracking-[0.14em] text-primary">
+              这一集的声音
+            </p>
+            <h2 className="text-xl font-semibold tracking-tight">逐句配音</h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              选定已批准剧本，为每句对白和旁白准备声音。逐句试听、替换与审核，保留每一次配音。
+            </p>
+          </div>
+        </div>
       </header>
       {denied ? (
         <Notice tone="error">
@@ -152,10 +166,10 @@ function AudioWorkspaceBody({
     <>
       {writable && (
         <details
-          className="rounded-xl border p-4"
+          className="rounded-2xl border bg-card px-5 py-4"
           open={!snapshots.loading && snapshots.rows.length === 0}
         >
-          <summary className="cursor-pointer font-medium">
+          <summary className="cursor-pointer font-semibold text-foreground">
             从已批准剧本准备配音
           </summary>
           <div className="mt-4 flex min-w-0 flex-col gap-3">
@@ -205,19 +219,21 @@ function AudioWorkspaceBody({
         <Notice tone="error">指定配音来源不属于当前剧集。</Notice>
       )}
       {rows.length > 0 && (
-        <Field>
-          <FieldLabel htmlFor="audio-snapshot">已保存的配音来源</FieldLabel>
-          <ChoiceSelect
-            id="audio-snapshot"
-            value={selected?.id ?? ""}
-            disabled={snapshots.loading || mutation.busy}
-            options={rows.map((row) => ({
-              value: row.id,
-              label: `${row.created_at} · ${row.line_count} 句`,
-            }))}
-            onValueChange={setSelectedId}
-          />
-        </Field>
+        <div className="rounded-2xl border bg-card px-5 py-4">
+          <Field>
+            <FieldLabel htmlFor="audio-snapshot">已保存的配音来源</FieldLabel>
+            <ChoiceSelect
+              id="audio-snapshot"
+              value={selected?.id ?? ""}
+              disabled={snapshots.loading || mutation.busy}
+              options={rows.map((row) => ({
+                value: row.id,
+                label: `${formatLocalTime(row.created_at)} · ${row.line_count} 句`,
+              }))}
+              onValueChange={setSelectedId}
+            />
+          </Field>
+        </div>
       )}
       <AudioPagination list={snapshots} label="配音来源" />
       {selected ? (
@@ -281,12 +297,22 @@ function SnapshotLines({
           ? `配音来源：剧本 v${script.version_no}`
           : "配音来源：已保存的剧本快照"}
       </p>
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(12rem,19rem)_minmax(0,1fr)]">
+      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)]">
         <aside
           aria-label="配音台词目录"
-          className="flex min-w-0 flex-col gap-3 rounded-xl bg-muted/40 p-3"
+          className="flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-4 shadow-xs lg:sticky lg:top-4"
         >
-          <h3 className="font-semibold">台词 · {snapshot.line_count} 句</h3>
+          <div className="flex items-center justify-between gap-2 border-b pb-3">
+            <div className="flex items-center gap-2">
+              <ListMusic className="size-4 text-primary" aria-hidden="true" />
+              <h3 className="text-sm font-semibold">
+                台词 · {snapshot.line_count} 句
+              </h3>
+            </div>
+            <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-secondary-foreground">
+              {script ? `剧本 v${script.version_no}` : "快照"}
+            </span>
+          </div>
           <ol className="flex min-w-0 flex-col gap-2">
             {lines.rows.map((row, index) => (
               <li key={row.line_id}>
@@ -294,14 +320,23 @@ function SnapshotLines({
                   variant={
                     row.line_id === selected?.line_id ? "secondary" : "ghost"
                   }
-                  className="h-auto w-full min-w-0 flex-col items-start gap-1 py-3 text-left whitespace-normal"
+                  className={
+                    row.line_id === selected?.line_id
+                      ? "h-auto w-full min-w-0 flex-col items-start gap-1.5 rounded-xl border border-primary/25 bg-secondary px-3.5 py-3 text-left whitespace-normal"
+                      : "h-auto w-full min-w-0 flex-col items-start gap-1.5 rounded-xl border border-transparent px-3.5 py-3 text-left whitespace-normal hover:border-border hover:bg-muted/50"
+                  }
                   aria-pressed={row.line_id === selected?.line_id}
                   onClick={() => setSelectedId(row.line_id)}
                 >
-                  <span className="text-xs">
-                    {index + 1} · 场景 {row.scene_no} · {row.speaker}
+                  <span className="flex w-full items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                    <span className="rounded-md bg-background/80 px-1.5 py-0.5 tabular-nums text-foreground">
+                      {index + 1}
+                    </span>
+                    <span>
+                      场景 {row.scene_no} · {row.speaker}
+                    </span>
                   </span>
-                  <span className="line-clamp-2 break-words text-sm font-normal">
+                  <span className="line-clamp-2 break-words text-sm leading-relaxed font-normal text-foreground">
                     {row.text}
                   </span>
                 </Button>

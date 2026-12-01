@@ -240,18 +240,22 @@ export default function ProjectWorkspace({
         <div className="app-shell project-shell">
           <nav
             aria-label="项目功能"
-            className="flex flex-wrap items-center gap-2 border-b bg-card px-4 py-3 lg:px-6"
+            className="project-rail flex flex-wrap items-center gap-2 border-b bg-card px-4 py-3 lg:flex-col lg:items-stretch lg:gap-1 lg:border-r lg:border-b-0 lg:px-3 lg:py-4"
           >
             <SheetTrigger asChild>
-              <Button variant="ghost">
+              <Button
+                variant="outline"
+                className="rail-directory-btn justify-start shadow-none"
+              >
                 {directoryOpen ? <PanelLeftClose /> : <PanelLeftOpen />}
                 {directoryOpen ? "收起目录" : "展开目录"}
               </Button>
             </SheetTrigger>
             <Separator
               orientation="vertical"
-              className="mx-1 hidden h-5 sm:block"
+              className="mx-1 hidden h-5 sm:block lg:hidden"
             />
+            <span className="rail-group-label hidden lg:block">创作空间</span>
             <Button
               variant={page === "canvas" ? "secondary" : "ghost"}
               aria-pressed={page === "canvas"}
@@ -268,14 +272,9 @@ export default function ProjectWorkspace({
               <ChartNoAxesCombined data-icon="inline-start" />
               项目总览
             </Button>
-            <Button
-              variant={page === "members" ? "secondary" : "ghost"}
-              aria-pressed={page === "members"}
-              onClick={() => setPage("members")}
-            >
-              <Users />
-              创作伙伴
-            </Button>
+            <span className="rail-group-label hidden lg:block">
+              世界观与资产
+            </span>
             <Button
               variant={page === "story" ? "secondary" : "ghost"}
               aria-pressed={page === "story"}
@@ -292,6 +291,7 @@ export default function ProjectWorkspace({
               <Leaf data-icon="inline-start" />
               视觉资产
             </Button>
+            <span className="rail-group-label hidden lg:block">生产与交付</span>
             <Button
               variant={page === "tasks" ? "secondary" : "ghost"}
               aria-pressed={page === "tasks"}
@@ -315,6 +315,15 @@ export default function ProjectWorkspace({
             >
               <Film />
               成片版本
+            </Button>
+            <span className="rail-group-label hidden lg:block">协作与管理</span>
+            <Button
+              variant={page === "members" ? "secondary" : "ghost"}
+              aria-pressed={page === "members"}
+              onClick={() => setPage("members")}
+            >
+              <Users />
+              创作伙伴
             </Button>
             {owner && (
               <Button

@@ -68,9 +68,14 @@ export default function AudioPlayer({
   return (
     <section
       aria-label={`${labelPrefix}音频试听`}
-      className="flex min-w-0 flex-col gap-3"
+      className="flex min-w-0 flex-col gap-3 rounded-xl border bg-muted/40 p-4"
     >
-      <Button variant="outline" disabled={busy} onClick={() => void load()}>
+      <Button
+        variant="outline"
+        className="self-start"
+        disabled={busy}
+        onClick={() => void load()}
+      >
         {busy
           ? "正在读取音频…"
           : url

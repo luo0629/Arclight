@@ -56,6 +56,12 @@ for (const mobile of [false, true]) {
         .getByRole("button", { name: "查看详情", exact: true }),
     ).toHaveCount(6);
     const cards = page.locator("article.task");
+    await expect(cards).toHaveCount(1);
+    const historyToggle = page.locator("summary", {
+      hasText: "查看更早的历史任务（5 条）",
+    });
+    await expect(historyToggle).toBeVisible();
+    await historyToggle.click();
     await expect(cards).toHaveCount(6);
     await expect(cards.filter({ hasText: "画面连续性审查" })).toHaveCount(5);
     await expect(cards.filter({ hasText: "剧本与分镜创作" })).toHaveCount(1);

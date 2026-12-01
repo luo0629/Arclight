@@ -1,6 +1,12 @@
 "use client";
 
-import { FileText, Upload } from "lucide-react";
+import {
+  CheckCircle2,
+  FileText,
+  PenLine,
+  ShieldAlert,
+  Upload,
+} from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -16,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ChoiceSelect } from "@/components/choice-select";
 import { FormLabel, Notice, PagePanel } from "@/components/ui-kit";
 import { api, json, message } from "@/lib/api/client";
+import { formatLocalTime } from "@/lib/status";
 import ListPagination from "@/components/shared/list-pagination";
 import usePagedList from "@/hooks/use-paged-list";
 import type {
@@ -206,11 +213,6 @@ export default function StorySources({
       title="故事来源"
       description="保留这一集的原始文本、文件与修订记录。指定来源版本派生，历史内容和任务输入不会被覆盖。"
     >
-      <p className="text-sm text-muted-foreground">
-        支持 TXT、MD、Markdown，单文件最多 256 KiB。默认 UTF-8（含
-        BOM）；旧版中文文本可显式选择 GB18030。Markdown
-        按纯文本预览，导入不会调用模型或启动任务。
-      </p>
       {!writable && (
         <Notice tone="info">当前为只读模式，可查看已保存来源。</Notice>
       )}
@@ -220,165 +222,173 @@ export default function StorySources({
         </Notice>
       )}
       {error && !importOpen && <Notice tone="error">{error}</Notice>}
-      {writable && (
-        <div className="flex flex-wrap gap-2">
-          <SourceRevisionEditor episodeId={episodeId} onSaved={savedText} />
-        </div>
-      )}
-      {writable && (
-        <Sheet
-          open={importOpen}
-          onOpenChange={(open) => {
-            if (!saving.current) setImportOpen(open);
-          }}
-        >
-          <SheetTrigger asChild>
-            <Button
-              className="self-start"
-              onClick={() => {
-                setFileBase(null);
-                setChangeNote("");
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-background/70 px-4 py-3">
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          支持 TXT、MD、Markdown（最大 256 KiB，默认 UTF-8，可选
+          GB18030），按纯文本安全预览，导入不自动启动生成。
+        </p>
+        {writable && (
+          <div className="flex flex-wrap items-center gap-2">
+            <SourceRevisionEditor episodeId={episodeId} onSaved={savedText} />
+            <Sheet
+              open={importOpen}
+              onOpenChange={(open) => {
+                if (!saving.current) setImportOpen(open);
               }}
             >
-              <Upload className="size-4" />
-              导入故事文件
-            </Button>
-          </SheetTrigger>
-          <SheetContent
-            className="studio-import-sheet"
-            onCloseAutoFocus={(event) => {
-              if (detail) {
-                event.preventDefault();
-                preview.current?.focus();
-              }
-            }}
-            onInteractOutside={(event) => {
-              if (saving.current) event.preventDefault();
-            }}
-            onEscapeKeyDown={(event) => {
-              if (saving.current) event.preventDefault();
-            }}
-          >
-            <SheetTitle>
-              {fileBase ? "以文件保存来源修订" : "导入故事文件"}
-            </SheetTitle>
-            <SheetDescription>
-              保留原稿与授权记录，不自动启动生成。支持 TXT / Markdown，最大 256
-              KiB。
-            </SheetDescription>
-            <ScrollArea className="studio-import-scroll">
-              <form
-                onSubmit={upload}
-                aria-label="导入故事文件"
-                aria-busy={busy}
-                className="flex min-w-0 flex-col gap-5"
-              >
-                <FormLabel>
-                  故事文件
-                  <Input
-                    ref={fileInput}
-                    type="file"
-                    accept=".txt,.md,.markdown,text/plain,text/markdown"
-                    disabled={busy}
-                    onChange={(event) => {
-                      setFile(event.target.files?.[0] ?? null);
-                      setError("");
-                    }}
-                    required
-                  />
-                </FormLabel>
-                {file && (
-                  <p className="text-xs text-muted-foreground">
-                    已选择：{file.name} · {Math.ceil(file.size / 1024)} KiB
-                  </p>
-                )}
-                <FormLabel>
-                  文件编码
-                  <ChoiceSelect
-                    value={encoding}
-                    onValueChange={setEncoding}
-                    disabled={busy}
-                    aria-label="文件编码"
-                    options={[
-                      { value: "utf-8", label: "UTF-8（含 BOM）" },
-                      { value: "gb18030", label: "GB18030（旧版中文文本）" },
-                    ]}
-                  />
-                </FormLabel>
-                <FormLabel>
-                  来源说明
-                  <Input
-                    value={origin}
-                    onChange={(event) => setOrigin(event.target.value)}
-                    disabled={busy}
-                    maxLength={1000}
-                    required
-                    placeholder="例如：本人原创初稿，或来源链接与作者"
-                  />
-                </FormLabel>
-                <FormLabel>
-                  授权说明
-                  <Textarea
-                    aria-label="授权说明"
-                    value={rights}
-                    onChange={(event) => setRights(event.target.value)}
-                    disabled={busy}
-                    maxLength={1000}
-                    required
-                    placeholder="说明原创权利或已获得的使用许可"
-                  />
-                </FormLabel>
-                <FormLabel>
-                  使用权确认
-                  <ChoiceSelect
-                    value={confirmed}
-                    onValueChange={setConfirmed}
-                    disabled={busy}
-                    aria-label="使用权确认"
-                    options={[
-                      { value: "no", label: "请选择确认" },
-                      {
-                        value: "yes",
-                        label: "我确认拥有导入和使用此故事的权利",
-                      },
-                    ]}
-                  />
-                </FormLabel>
-                {fileBase && (
-                  <FormLabel>
-                    文件修订说明
-                    <Input
-                      value={changeNote}
-                      onChange={(event) => setChangeNote(event.target.value)}
-                      disabled={busy}
-                      required
-                      maxLength={1000}
-                    />
-                  </FormLabel>
-                )}
-                {error && (
-                  <Notice tone="error" role="alert">
-                    {error}
-                  </Notice>
-                )}
+              <SheetTrigger asChild>
                 <Button
-                  type="submit"
-                  disabled={
-                    busy ||
-                    !file ||
-                    !origin.trim() ||
-                    !rights.trim() ||
-                    (!!fileBase && !changeNote.trim()) ||
-                    confirmed !== "yes"
-                  }
+                  onClick={() => {
+                    setFileBase(null);
+                    setChangeNote("");
+                  }}
                 >
-                  {busy ? "正在导入…" : "保存故事来源"}
+                  <Upload className="size-4" />
+                  导入故事文件
                 </Button>
-              </form>
-            </ScrollArea>
-          </SheetContent>
-        </Sheet>
-      )}
+              </SheetTrigger>
+              <SheetContent
+                className="studio-import-sheet"
+                onCloseAutoFocus={(event) => {
+                  if (detail) {
+                    event.preventDefault();
+                    preview.current?.focus();
+                  }
+                }}
+                onInteractOutside={(event) => {
+                  if (saving.current) event.preventDefault();
+                }}
+                onEscapeKeyDown={(event) => {
+                  if (saving.current) event.preventDefault();
+                }}
+              >
+                <SheetTitle>
+                  {fileBase ? "以文件保存来源修订" : "导入故事文件"}
+                </SheetTitle>
+                <SheetDescription>
+                  保留原稿与授权记录，不自动启动生成。支持 TXT / Markdown，最大
+                  256 KiB。
+                </SheetDescription>
+                <ScrollArea className="studio-import-scroll">
+                  <form
+                    onSubmit={upload}
+                    aria-label="导入故事文件"
+                    aria-busy={busy}
+                    className="flex min-w-0 flex-col gap-5"
+                  >
+                    <FormLabel>
+                      故事文件
+                      <Input
+                        ref={fileInput}
+                        type="file"
+                        accept=".txt,.md,.markdown,text/plain,text/markdown"
+                        disabled={busy}
+                        onChange={(event) => {
+                          setFile(event.target.files?.[0] ?? null);
+                          setError("");
+                        }}
+                        required
+                      />
+                    </FormLabel>
+                    {file && (
+                      <p className="text-xs text-muted-foreground">
+                        已选择：{file.name} · {Math.ceil(file.size / 1024)} KiB
+                      </p>
+                    )}
+                    <FormLabel>
+                      文件编码
+                      <ChoiceSelect
+                        value={encoding}
+                        onValueChange={setEncoding}
+                        disabled={busy}
+                        aria-label="文件编码"
+                        options={[
+                          { value: "utf-8", label: "UTF-8（含 BOM）" },
+                          {
+                            value: "gb18030",
+                            label: "GB18030（旧版中文文本）",
+                          },
+                        ]}
+                      />
+                    </FormLabel>
+                    <FormLabel>
+                      来源说明
+                      <Input
+                        value={origin}
+                        onChange={(event) => setOrigin(event.target.value)}
+                        disabled={busy}
+                        maxLength={1000}
+                        required
+                        placeholder="例如：本人原创初稿，或来源链接与作者"
+                      />
+                    </FormLabel>
+                    <FormLabel>
+                      授权说明
+                      <Textarea
+                        aria-label="授权说明"
+                        value={rights}
+                        onChange={(event) => setRights(event.target.value)}
+                        disabled={busy}
+                        maxLength={1000}
+                        required
+                        placeholder="说明原创权利或已获得的使用许可"
+                      />
+                    </FormLabel>
+                    <FormLabel>
+                      使用权确认
+                      <ChoiceSelect
+                        value={confirmed}
+                        onValueChange={setConfirmed}
+                        disabled={busy}
+                        aria-label="使用权确认"
+                        options={[
+                          { value: "no", label: "请选择确认" },
+                          {
+                            value: "yes",
+                            label: "我确认拥有导入和使用此故事的权利",
+                          },
+                        ]}
+                      />
+                    </FormLabel>
+                    {fileBase && (
+                      <FormLabel>
+                        文件修订说明
+                        <Input
+                          value={changeNote}
+                          onChange={(event) =>
+                            setChangeNote(event.target.value)
+                          }
+                          disabled={busy}
+                          required
+                          maxLength={1000}
+                        />
+                      </FormLabel>
+                    )}
+                    {error && (
+                      <Notice tone="error" role="alert">
+                        {error}
+                      </Notice>
+                    )}
+                    <Button
+                      type="submit"
+                      disabled={
+                        busy ||
+                        !file ||
+                        !origin.trim() ||
+                        !rights.trim() ||
+                        (!!fileBase && !changeNote.trim()) ||
+                        confirmed !== "yes"
+                      }
+                    >
+                      {busy ? "正在导入…" : "保存故事来源"}
+                    </Button>
+                  </form>
+                </ScrollArea>
+              </SheetContent>
+            </Sheet>
+          </div>
+        )}
+      </div>
       <div className="studio-split">
         <aside aria-label="故事来源目录" className="studio-index">
           <div className="studio-index-heading">
@@ -386,7 +396,11 @@ export default function StorySources({
             <h3>原始故事</h3>
             <span>{list.rows.length}</span>
           </div>
-          {list.loaded && !list.rows.length && <p>尚未导入故事文件</p>}
+          {list.loaded && !list.rows.length && (
+            <p className="rounded-xl border border-dashed bg-muted/20 px-3 py-5 text-center text-xs text-muted-foreground">
+              尚未导入故事文件
+            </p>
+          )}
           <ScrollArea className="studio-index-scroll">
             <div className="studio-index-items">
               {list.rows.map((row) => (
@@ -395,13 +409,22 @@ export default function StorySources({
                   variant={selected?.id === row.id ? "secondary" : "ghost"}
                   aria-pressed={selected?.id === row.id}
                   disabled={busy}
-                  className="h-auto justify-start whitespace-normal break-all text-left"
+                  className="h-auto w-full justify-start gap-2 rounded-xl px-2.5 py-2 whitespace-normal break-all text-left"
                   onClick={() => void show(row)}
                 >
-                  导入 {row.import_no} · {row.original_name}
-                  {row.provenance.version_no > 1
-                    ? ` · 修订 v${row.provenance.version_no}`
-                    : ""}
+                  <span className="shrink-0 rounded-md bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-secondary-foreground">
+                    导入 {row.import_no}
+                  </span>
+                  <span className="sr-only">{" · "}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium">
+                    {row.original_name}
+                  </span>
+                  {row.provenance.version_no > 1 ? (
+                    <span className="shrink-0 rounded-md bg-primary/25 px-1.5 py-0.5 text-[11px] font-medium">
+                      <span className="sr-only">{" · "}</span>修订 v
+                      {row.provenance.version_no}
+                    </span>
+                  ) : null}
                 </Button>
               ))}
             </div>
@@ -419,10 +442,24 @@ export default function StorySources({
           tabIndex={-1}
           aria-label="故事来源预览"
           aria-busy={detailLoading}
-          className="studio-detail source-preview flex min-w-0 flex-col gap-3 focus-visible:outline-2"
+          className="studio-detail source-preview flex min-w-0 flex-col gap-5 focus-visible:outline-2"
         >
-          {!selected && <p>选择一个来源查看文本与授权记录。</p>}
-          {detailLoading && <p role="status">正在读取故事来源…</p>}
+          {!selected && (
+            <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed bg-muted/15 px-6 py-12 text-center">
+              <FileText className="size-8 text-muted-foreground/50" />
+              <p className="text-sm font-medium text-foreground/80">
+                选择一个来源查看文本与授权记录。
+              </p>
+              <p className="text-xs text-muted-foreground">
+                可在上方直接保存文本或导入 TXT / Markdown 原稿文件。
+              </p>
+            </div>
+          )}
+          {detailLoading && (
+            <p role="status" className="text-sm text-muted-foreground">
+              正在读取故事来源…
+            </p>
+          )}
           {detailError && (
             <Notice tone="error" role="alert">
               {detailError}
@@ -436,36 +473,108 @@ export default function StorySources({
           )}
           {detail && (
             <>
-              <h3 className="break-all">{detail.original_name}</h3>
-              <p className="text-sm break-all">
-                导入 {detail.import_no} · {detail.encoding} · {detail.byte_size}{" "}
-                字节 · {new Date(detail.created_at).toLocaleString()}
-              </p>
-              <p className="text-sm break-all">来源：{detail.source_note}</p>
-              <p className="text-sm break-all">
-                授权（
-                {detail.provenance.rights_status === "CONFIRMED"
-                  ? "已确认使用权"
-                  : "未单独声明"}
-                ）：{detail.rights_note}
-              </p>
-              <pre
-                className="max-h-96 overflow-y-auto whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]"
-                aria-label="原始故事文本"
-              >
-                {detail.text}
-              </pre>
-              <p className="text-sm">
-                来源版本 v{detail.provenance.version_no} ·{" "}
-                {detail.provenance.change_note}
-              </p>
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/20 text-foreground"
+                    aria-hidden="true"
+                  >
+                    <FileText className="size-4" />
+                  </span>
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <h3 className="break-all text-lg font-semibold tracking-tight">
+                      {detail.original_name}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                      <span>导入 {detail.import_no}</span>
+                      <span>·</span>
+                      <span className="uppercase">{detail.encoding}</span>
+                      <span>·</span>
+                      <span>
+                        {detail.byte_size >= 1024
+                          ? `${(detail.byte_size / 1024).toFixed(1)} KiB`
+                          : `${detail.byte_size} 字节`}
+                      </span>
+                      <span>·</span>
+                      <span>{formatLocalTime(detail.created_at)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={
+                      detail.provenance.rights_status === "CONFIRMED"
+                        ? "inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:text-emerald-200"
+                        : "inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-900 dark:text-amber-200"
+                    }
+                  >
+                    {detail.provenance.rights_status === "CONFIRMED" ? (
+                      <CheckCircle2 className="size-3.5" />
+                    ) : (
+                      <ShieldAlert className="size-3.5" />
+                    )}
+                    {detail.provenance.rights_status === "CONFIRMED"
+                      ? "已确认使用权"
+                      : "未单独声明"}
+                  </span>
+                  <span className="rounded-full bg-primary/25 px-2.5 py-1 text-xs font-semibold text-foreground">
+                    v{detail.provenance.version_no}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid min-w-0 gap-3 rounded-2xl border bg-muted/25 p-4 sm:grid-cols-2">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                    来源说明
+                  </span>
+                  <p className="text-sm break-all text-foreground">
+                    {detail.source_note || "未填写"}
+                  </p>
+                </div>
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                    授权说明
+                  </span>
+                  <p className="text-sm break-all text-foreground">
+                    {detail.rights_note || "未填写"}
+                  </p>
+                </div>
+                <div className="flex min-w-0 flex-wrap items-center gap-2 border-t pt-2.5 text-xs text-muted-foreground sm:col-span-2">
+                  <span>
+                    来源版本 v{detail.provenance.version_no} ·{" "}
+                    {detail.provenance.change_note}
+                  </span>
+                </div>
+              </div>
+
               {detail.provenance.rights_status === "UNDECLARED" && (
                 <Notice>
                   此文本随创作任务保存，未补录授权声明。确认权利后可另存来源修订；历史声明保持原样。
                 </Notice>
               )}
+
+              <div className="flex min-w-0 flex-col gap-2">
+                <span className="text-xs font-semibold text-muted-foreground">
+                  原始故事正文
+                </span>
+                <pre
+                  className="max-h-96 overflow-y-auto rounded-2xl border bg-background/95 p-4 font-sans text-sm leading-7 whitespace-pre-wrap break-words text-foreground [overflow-wrap:anywhere]"
+                  aria-label="原始故事文本"
+                >
+                  {detail.text}
+                </pre>
+              </div>
+
               {writable && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-2 border-t pt-4">
+                  <Button
+                    disabled={busy}
+                    onClick={() => void writeFromSource()}
+                  >
+                    <PenLine className="size-4" />
+                    从此版本编剧
+                  </Button>
                   <SourceRevisionEditor
                     key={detail.id}
                     episodeId={episodeId}
@@ -490,12 +599,6 @@ export default function StorySources({
                     }}
                   >
                     使用文件修订
-                  </Button>
-                  <Button
-                    disabled={busy}
-                    onClick={() => void writeFromSource()}
-                  >
-                    从此版本编剧
                   </Button>
                 </div>
               )}
