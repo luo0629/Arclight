@@ -332,6 +332,7 @@ function SnapshotLines({
                     <span className="rounded-md bg-background/80 px-1.5 py-0.5 tabular-nums text-foreground">
                       {index + 1}
                     </span>
+                    <span className="sr-only">{" · "}</span>
                     <span>
                       场景 {row.scene_no} · {row.speaker}
                     </span>

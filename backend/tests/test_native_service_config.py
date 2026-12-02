@@ -23,7 +23,7 @@ def test_named_provider_key_model_and_official_endpoint(client, settings, preset
     catalog = client.get("/api/v1/me/model-services").json()
     assert Counter(p["kind"] for p in catalog["suppliers"]) == {
         "text": 11,
-        "image": 5,
+        "image": 6,
         "video": 5,
         "speech": 3,
     }

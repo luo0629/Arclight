@@ -907,7 +907,7 @@ function OutlineEditor({
           <div className="flex flex-col gap-0.5">
             <h4 className="text-sm font-semibold">全剧／全季规划</h4>
             <p className="text-xs text-muted-foreground">
-              此版本未记录全剧规划，可按需补充跨集角色弧与主线。
+              此版本未记录全剧规划。
             </p>
           </div>
           <Button

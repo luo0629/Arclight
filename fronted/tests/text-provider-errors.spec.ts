@@ -1,9 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openWorkspacePanels } from "./workspace-helpers";
 
-test("TXT-08：余额不足、额度耗尽、限流和密钥错误分别提示", async ({
-  page,
-}) => {
+test("TXT-08：余额不足、额度耗尽、限流和密钥错误分别提示", async ({ page }) => {
   const registered = await page.request.post("/api/v1/auth/register", {
     data: {
       email: `text-quota-${crypto.randomUUID()}@example.com`,
@@ -52,8 +50,13 @@ test("TXT-08：余额不足、额度耗尽、限流和密钥错误分别提示",
   await page.goto("/");
   await openWorkspacePanels(page);
   await page.getByRole("radio", { name: "任务与审核", exact: true }).click();
-  const balanceError = page.getByRole("alert").filter({ hasText: "账户余额不足" });
+  const balanceError = page
+    .getByRole("alert")
+    .filter({ hasText: "账户余额不足" });
   await expect(balanceError).toBeVisible();
+  await page
+    .locator("summary", { hasText: "查看更早的历史任务（4 条）" })
+    .click();
   await expect(
     page.getByRole("alert").filter({ hasText: "使用额度已耗尽" }),
   ).toBeVisible();
