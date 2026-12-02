@@ -200,8 +200,7 @@ def complete_series(
         )
     )
     if any(
-        child.status not in {"SUCCEEDED", "FAILED", "REJECTED", "CANCELLED"}
-        for child in children
+        child.status not in {"SUCCEEDED", "FAILED", "REJECTED", "CANCELLED"} for child in children
     ):
         raise DomainError("PRODUCER_PREREQUISITE_PENDING", "活动子任务尚未闭环", 409)
     evidence = completion_evidence(db, scope, actor, payload)

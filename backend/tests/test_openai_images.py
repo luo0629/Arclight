@@ -270,9 +270,7 @@ def test_unsupported_capabilities_and_configuration_are_rejected_before_work(
         assert db.scalar(select(func.count()).select_from(GatewayCall)) == 0
 
 
-def test_disabled_or_missing_secret_blocks_work(
-    configured, client, episode
-):
+def test_disabled_or_missing_secret_blocks_work(configured, client, episode):
     for changes in (
         {"enabled": False},
         {"api_key": SecretStr("")},

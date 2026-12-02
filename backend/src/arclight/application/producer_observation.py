@@ -650,9 +650,7 @@ def _stable_research(result: InvestigateProjectResult) -> dict:
             # The project checksum captures planning inputs. Keep the timestamp in the saved read.
             read.pop("updated_at")
     stable["unknown"] = [
-        row
-        for row in stable["unknown"]
-        if row["code"] != "AGENT_LIMITS_UNAVAILABLE"
+        row for row in stable["unknown"] if row["code"] != "AGENT_LIMITS_UNAVAILABLE"
     ]
     return stable
 

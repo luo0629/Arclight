@@ -280,9 +280,7 @@ def test_legacy_budget_does_not_hide_a_project_from_the_fair_queue(client, episo
     assert fresh(client, jobs[0])["attempt_count"] == 1
 
 
-def test_duplicate_expiry_and_unknown_submit_once(
-    client, episode, monkeypatch
-):
+def test_duplicate_expiry_and_unknown_submit_once(client, episode, monkeypatch):
     from arclight.providers.media_submission import SubmissionReceipt
 
     project = episode["project_id"]
@@ -570,9 +568,7 @@ def test_reconciliation_remains_available_during_submission_bursts(client, episo
     assert all(send(client, message) == "SUCCEEDED" for message in dispatched)
 
 
-def test_paused_queue_keeps_work_until_resumed(
-    client, episode, monkeypatch
-):
+def test_paused_queue_keeps_work_until_resumed(client, episode, monkeypatch):
     job = new(client, episode["project_id"])
     configure(client, paused_providers={"mock"})
     advance(monkeypatch, 901)

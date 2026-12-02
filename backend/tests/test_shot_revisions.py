@@ -193,9 +193,7 @@ def test_same_key_replays_original_command_without_another_job_or_reservation(
 
 
 @pytest.mark.parametrize("change", ["version", "style", "target_lock", "board", "episode"])
-def test_preview_confirmation_rechecks_sources_locks_and_scope(
-    client, shot_revision_case, change
-):
+def test_preview_confirmation_rechecks_sources_locks_and_scope(client, shot_revision_case, change):
     case = shot_revision_case
     command, _ = preview_command(client, case)
     with client.app.state.session_factory.begin() as db:
@@ -206,9 +204,7 @@ def test_preview_confirmation_rechecks_sources_locks_and_scope(
                 "description": "新规范"
             }
         elif change == "target_lock":
-            db.get(
-                VisualAsset, UUID(case["candidate"]["version"]["asset_id"])
-            ).status = "LOCKED"
+            db.get(VisualAsset, UUID(case["candidate"]["version"]["asset_id"])).status = "LOCKED"
         elif change == "board":
             db.get(AssetVersion, UUID(case["board"]["id"])).stale = True
         elif change == "episode":
@@ -219,9 +215,7 @@ def test_preview_confirmation_rechecks_sources_locks_and_scope(
     assert row_counts(client) == before
 
 
-def test_revision_submits_without_a_project_budget_gate(
-    client, shot_revision_case
-):
+def test_revision_submits_without_a_project_budget_gate(client, shot_revision_case):
     case = shot_revision_case
     project_id = UUID(case["episode"]["project_id"])
     with client.app.state.session_factory.begin() as db:

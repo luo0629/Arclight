@@ -327,9 +327,7 @@ def test_producer_observation_shares_root_usage_and_replay_does_not_repeat_the_c
     assert observed(client, registry, root_call) == first
 
 
-def test_runtime_model_calls_count_without_invalidating_business_token(
-    client, episode, settings
-):
+def test_runtime_model_calls_count_without_invalidating_business_token(client, episode, settings):
     root, actor = bounded_run(client, episode)
     assert model_action(client, episode, root, actor) == "observed"
     registry = build_agent_tool_registry(settings=settings)

@@ -171,9 +171,7 @@ def test_revision_requires_real_comparison_and_cross_run_observation_is_forbidde
     assert observed.status == "FAILED" and observed.error.code == "NOT_FOUND"
 
 
-def test_original_generation_retry_retains_prior_attempt(
-    client, episode, settings, model_service
-):
+def test_original_generation_retry_retains_prior_attempt(client, episode, settings, model_service):
     run_id, _, original, _, _ = waiting(client, episode, settings, model_service)
     job_id = UUID(original["job_id"])
     with client.app.state.session_factory.begin() as db:

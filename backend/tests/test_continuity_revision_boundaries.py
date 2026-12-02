@@ -90,9 +90,7 @@ def observe_candidate(client, episode, settings, model_service, case, candidate)
     }
 
 
-def test_historical_budget_does_not_block_revision(
-    client, episode, revision_case
-):
+def test_historical_budget_does_not_block_revision(client, episode, revision_case):
     project_id = episode["project_id"]
     with client.app.state.session_factory.begin() as db:
         db.get(Project, UUID(project_id)).budget_limit = Decimal("0.01")
@@ -152,9 +150,7 @@ def test_batch_problem_item_retry_preserves_successful_siblings_and_original_inp
     assert len(candidates(client, episode["project_id"], job)) == 1
 
 
-def test_unknown_result_never_resends_before_reconciliation(
-    client, episode, revision_case
-):
+def test_unknown_result_never_resends_before_reconciliation(client, episode, revision_case):
     revision = checked_request(client, revision_case)
     job = revision_job(client, revision_case, revision)
     provider = Provider(

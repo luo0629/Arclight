@@ -338,9 +338,7 @@ def test_regeneration_ignores_retired_project_budget_and_preserves_original_audi
     )
 
 
-def test_unknown_regeneration_never_resubmits_on_replay(
-    client, settings, tts_case
-):
+def test_unknown_regeneration_never_resubmits_on_replay(client, settings, tts_case):
     source, _, _, _ = registered_audio(client, settings, tts_case)
     case = regeneration_case(tts_case, source)
     row, job = create_ok(client, case)

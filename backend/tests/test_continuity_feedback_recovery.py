@@ -137,9 +137,7 @@ def test_three_media_rounds_stop_via_qa05_without_a_fourth_job(
     assert len(sent) == 3
 
 
-def test_feedback_can_queue_revision(
-    client, episode, settings, model_service, feedback_case
-):
+def test_feedback_can_queue_revision(client, episode, settings, model_service, feedback_case):
     case = feedback_case
     sent, _, _, errors, _ = install_feedback_model(
         model_service, ["REVISE"], difference=("PROP", "MEDIUM")

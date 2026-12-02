@@ -785,9 +785,7 @@ def test_resume_beyond_old_budget_preserves_pending_cost_and_historical_control(
         return httpx.Response(200, json=final("HUMAN_REVIEW" if len(sent) == 1 else "COMPLETE"))
 
     model_service(respond)
-    waiting = start(
-        client, settings, model_request(run_id), registry, limits=AgentRunLimits()
-    )
+    waiting = start(client, settings, model_request(run_id), registry, limits=AgentRunLimits())
     with client.app.state.session_factory() as db:
         deadline = db.get(AgentRunLimit, run_id).deadline_at
     result = resume(client, settings, waiting.loop_id, actor, registry, decision=answer(waiting))

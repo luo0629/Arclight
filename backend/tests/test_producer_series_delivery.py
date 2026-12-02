@@ -113,9 +113,7 @@ def completion(client, run_id, case, **changes):
     )
 
 
-def test_actual_three_episode_delivery_remains_version_bound(
-    client, settings, delivered_series
-):
+def test_actual_three_episode_delivery_remains_version_bound(client, settings, delivered_series):
     case = delivered_series
     run_id, actor = begin(client, settings, case)
     payload = completion(client, run_id, case)
