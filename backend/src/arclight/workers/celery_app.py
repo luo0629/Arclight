@@ -14,10 +14,12 @@ celery_app.conf.update(
     task_default_queue="workflow",
     task_routes={
         "arclight.execute_generation": {"queue": "generation.interactive"},
+        "arclight.execute_preview": {"queue": "generation.batch"},
         "arclight.execute_render": {"queue": "generation.batch"},
         "arclight.dispatch_outbox": {"queue": "scheduler.control"},
         "arclight.coordinate_production": {"queue": "scheduler.control"},
         "arclight.recover_generation": {"queue": "generation.recovery"},
+        "arclight.import_generation_candidates": {"queue": "generation.recovery"},
     },
     broker_transport_options={"visibility_timeout": 7200},
     broker_connection_retry_on_startup=True,
