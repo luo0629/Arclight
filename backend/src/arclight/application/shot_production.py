@@ -23,7 +23,6 @@ from arclight.domain.shot_production import (
     ProductionVideoCandidate,
     StoryboardProduction,
 )
-from arclight.persistence.generation_budget import GenerationBudgetQuote
 from arclight.persistence.generation_candidates import GenerationCandidate
 from arclight.persistence.models import (
     AssetVersion,
@@ -405,11 +404,6 @@ def read_production(
                 code="SHOT_GENERATION_INPUT_INVALID",
                 message="镜头内容或引用超出当前媒体输入合同，请核对精确来源。",
             )
-        quote = (
-            db.scalar(select(GenerationBudgetQuote).where(GenerationBudgetQuote.job_id == job.id))
-            if job
-            else None
-        )
         selected_version_id = selected_image_version_id(db, project.id, episode_id, shot)
         candidates, truncated = read_candidates(
             db,
@@ -435,8 +429,6 @@ def read_production(
                     status=job.status,
                     revision=job.revision,
                     attempt_count=job.attempt_count,
-                    maximum_cost=str(quote.maximum_cost) if quote else None,
-                    currency=quote.currency if quote else None,
                 )
                 if job
                 else None,

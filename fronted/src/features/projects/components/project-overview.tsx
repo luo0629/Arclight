@@ -16,7 +16,6 @@ import type { Episode } from "@/types/api";
 import { statusText } from "@/lib/status";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import ProjectCosts, { CostSummary, type CostTotals } from "./project-costs";
 import ProjectSeriesOverview from "./project-series-overview";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -44,10 +43,6 @@ type Overview = {
     manual_storyboards: number;
     outline_confirmations: number;
     total: number;
-  };
-  cost: CostTotals & {
-    currency: "USD";
-    status: "AVAILABLE";
   };
   deliveries: { status: "UNAVAILABLE"; version_count: null };
   episodes: (Episode & { stage: string })[];
@@ -105,7 +100,6 @@ export default function ProjectOverview({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [opening, setOpening] = useState("");
-  const [showCosts, setShowCosts] = useState(false);
   const refresh = useRef<() => void>(() => {});
   useProjectEvents(() => refresh.current());
   const navigation = useRef<AbortController | null>(null);
@@ -347,19 +341,11 @@ export default function ProjectOverview({
               </div>
             </PagePanel>
             <PagePanel
-              title="成本与成片"
+              title="成片与交付"
               drawing="film"
-              description="查看调用费用与成片交付记录。"
+              description="查看各集成片版本与正式交付记录。"
             >
               <dl className="flex flex-col gap-3 text-sm">
-                <div className="rounded-xl border bg-muted/25 p-4">
-                  <dt className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground">
-                    调用成本
-                  </dt>
-                  <dd>
-                    <CostSummary value={data.cost} />
-                  </dd>
-                </div>
                 <div className="rounded-xl border bg-muted/25 p-4">
                   <dt className="text-xs font-semibold tracking-wide text-muted-foreground">
                     成片版本与正式交付
@@ -370,13 +356,6 @@ export default function ProjectOverview({
                 </div>
               </dl>
               <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  aria-expanded={showCosts}
-                  onClick={() => setShowCosts((value) => !value)}
-                >
-                  {showCosts ? "收起成本明细" : "查看成本明细"}
-                </Button>
                 <Button variant="outline" asChild>
                   <Link href={projectPath(projectId, "deliveries")}>
                     查看项目成片
@@ -385,7 +364,6 @@ export default function ProjectOverview({
               </div>
             </PagePanel>
           </div>
-          {showCosts && <ProjectCosts key={projectId} projectId={projectId} />}
           <PagePanel
             title="剧集生产目录"
             description={`共 ${data.episode_count} 集（含归档），当前第 ${data.episode_count ? offset + 1 : 0}–${Math.min(offset + data.episodes.length, data.episode_count)} 集；汇总数字覆盖全部剧集。`}

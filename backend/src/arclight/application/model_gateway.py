@@ -160,7 +160,7 @@ def admit(
         circuit_id=identity,
         route_json=route.model_dump(mode="json"),
         parameters_json=request.parameters,
-        maximum_cost=route.maximum_cost,
+        maximum_cost=None,
     )
     db.add(row)
     db.flush()

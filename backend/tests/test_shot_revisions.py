@@ -9,7 +9,6 @@ from sqlalchemy import func, select
 from test_concurrency import race, require_postgres
 from test_continuity_reviews import review_case
 from test_generation_attempts import fail, start
-from test_generation_budget import priced
 from test_generation_candidates import candidates, ingest
 from test_generation_delivery import Provider, deliver
 from test_generation_jobs import base
@@ -18,7 +17,6 @@ from test_storyboard_table import board_fixture
 
 from arclight.domain.shot_revisions import OPERATION_LABELS
 from arclight.persistence.generation import GenerationDispatch
-from arclight.persistence.generation_budget import GenerationBudgetQuote
 from arclight.persistence.models import (
     AssetVersion,
     DependencyManifest,
@@ -104,7 +102,6 @@ def row_counts(client):
                 GenerationJob,
                 DependencyManifest,
                 GenerationDispatch,
-                GenerationBudgetQuote,
                 AssetVersion,
             )
         )
@@ -119,7 +116,6 @@ def test_each_human_intent_preserves_source_and_creates_one_new_unreviewed_versi
     original = deepcopy(candidates(client, case["episode"]["project_id"], case["job"]))
     command, preview = preview_command(client, case, operation)
     assert row_counts(client) == before
-    assert Decimal(preview["quote"]["maximum_cost"]) == 0
     assert "整图重生成" in preview["mode_description"]
     assert preview["source"]["version_id"] == case["candidate"]["asset_version_id"]
     result = submit(client, case, command)
@@ -196,56 +192,44 @@ def test_same_key_replays_original_command_without_another_job_or_reservation(
     assert row_counts(client) == before
 
 
-@pytest.mark.parametrize("change", ["version", "quote", "style", "target_lock", "board", "episode"])
-def test_preview_confirmation_rechecks_sources_quote_locks_and_scope(
-    client, shot_revision_case, monkeypatch, change
+@pytest.mark.parametrize("change", ["version", "style", "target_lock", "board", "episode"])
+def test_preview_confirmation_rechecks_sources_locks_and_scope(
+    client, shot_revision_case, change
 ):
     case = shot_revision_case
     command, _ = preview_command(client, case)
-    if change == "quote":
-        priced(monkeypatch, "0.500001", "changed-price")
-    else:
-        with client.app.state.session_factory.begin() as db:
-            if change == "version":
-                db.get(AssetVersion, UUID(case["candidate"]["asset_version_id"])).revision += 1
-            elif change == "style":
-                db.get(Project, UUID(case["episode"]["project_id"])).style_guide = {
-                    "description": "新规范"
-                }
-            elif change == "target_lock":
-                db.get(
-                    VisualAsset, UUID(case["candidate"]["version"]["asset_id"])
-                ).status = "LOCKED"
-            elif change == "board":
-                db.get(AssetVersion, UUID(case["board"]["id"])).stale = True
-            elif change == "episode":
-                db.get(Episode, UUID(case["episode"]["id"])).status = "ARCHIVED"
+    with client.app.state.session_factory.begin() as db:
+        if change == "version":
+            db.get(AssetVersion, UUID(case["candidate"]["asset_version_id"])).revision += 1
+        elif change == "style":
+            db.get(Project, UUID(case["episode"]["project_id"])).style_guide = {
+                "description": "新规范"
+            }
+        elif change == "target_lock":
+            db.get(
+                VisualAsset, UUID(case["candidate"]["version"]["asset_id"])
+            ).status = "LOCKED"
+        elif change == "board":
+            db.get(AssetVersion, UUID(case["board"]["id"])).stale = True
+        elif change == "episode":
+            db.get(Episode, UUID(case["episode"]["id"])).status = "ARCHIVED"
     before = row_counts(client)
     response = submit(client, case, command)
     assert response.status_code == 409, response.text
     assert row_counts(client) == before
 
 
-@pytest.mark.parametrize("amount", [None, "2.000000"])
-def test_revision_records_optional_quote_without_a_project_budget_gate(
-    client, shot_revision_case, monkeypatch, amount
+def test_revision_submits_without_a_project_budget_gate(
+    client, shot_revision_case
 ):
     case = shot_revision_case
     project_id = UUID(case["episode"]["project_id"])
     with client.app.state.session_factory.begin() as db:
         db.get(Project, project_id).budget_limit = Decimal("0.01")
-    if amount is None:
-        monkeypatch.setattr("arclight.providers.media_pricing.quote", lambda *args: None)
-    else:
-        priced(monkeypatch, amount)
 
     before = row_counts(client)
     command, preview = preview_command(client, case)
-    quote = preview["quote"]
-    if amount is None:
-        assert quote is None
-    else:
-        assert Decimal(quote["maximum_cost"]) == Decimal(amount)
+    assert "quote" not in preview
     assert row_counts(client) == before
 
     response = submit(client, case, command)
@@ -253,16 +237,6 @@ def test_revision_records_optional_quote_without_a_project_budget_gate(
     after = row_counts(client)
     assert after[0] == before[0] + 1
     assert after[-1] == before[-1]
-    with client.app.state.session_factory() as db:
-        stored = db.scalar(
-            select(GenerationBudgetQuote).where(
-                GenerationBudgetQuote.job_id == UUID(response.json()["job_id"])
-            )
-        )
-        if amount is None:
-            assert stored is None
-        else:
-            assert stored.maximum_cost == Decimal(amount)
 
 
 @pytest.mark.parametrize("mode", ["MASK", "PIXEL_EDIT"])

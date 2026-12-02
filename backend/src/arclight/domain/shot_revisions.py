@@ -5,7 +5,6 @@ from uuid import UUID
 
 from pydantic import Field, model_validator
 
-from arclight.domain.generation_budget import CostQuote
 from arclight.domain.production_state import ProductionContract
 
 ShotRevisionOperation = Literal[
@@ -59,7 +58,6 @@ class ShotRevisionPreview(ProductionContract):
     intent: ShotRevisionIntent
     source: ShotRevisionSource
     mode_description: str = SHOT_REVISION_MODE
-    quote: CostQuote | None
     confirmation_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     preserved_constraints: list[str]
 

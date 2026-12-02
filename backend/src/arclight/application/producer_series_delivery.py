@@ -5,7 +5,7 @@ from uuid import UUID, uuid5
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from arclight.application.agent_limits import action_usage, validate_agent_execution
+from arclight.application.agent_limits import validate_agent_execution
 from arclight.application.agent_runtime_state import scope_for_run
 from arclight.application.commands import emit
 from arclight.application.human_reviews import require_review_actor
@@ -15,18 +15,11 @@ from arclight.application.producer_series import has_series_scope, read_scope
 from arclight.application.production_versions import bind, find_binding
 from arclight.core.errors import DomainError
 from arclight.domain.agent_state import transition_agent_step
-from arclight.domain.human_reviews import HumanDecision
-from arclight.domain.narrative_review import NARRATIVE_HUMAN_HANDLER
 from arclight.domain.producer_series import SeriesCompletion, SeriesControl
 from arclight.domain.versions import digest
 from arclight.persistence.agent_limits import AgentRunLimit
 from arclight.persistence.agent_loops import AgentLoop
 from arclight.persistence.base import utcnow
-from arclight.persistence.human_reviews import (
-    HumanReviewDecision,
-    HumanReviewRequest,
-    HumanReviewResume,
-)
 from arclight.persistence.models import OutboxEvent, WorkflowRun
 from arclight.persistence.versions import VersionBinding
 
@@ -135,57 +128,9 @@ def control_series(
     return run
 
 
-def _content_approval(db: Session, project_id: UUID, payload: SeriesCompletion):
-    from arclight.application.narrative_review import current_work, read_report
-    from arclight.application.narrative_review_human import check_decision
-
-    report = read_report(db, project_id, payload.narrative_report_id)
-    work = current_work(db, project_id, report.run_id)
-    run = db.get(WorkflowRun, report.run_id)
-    request = db.scalar(
-        select(HumanReviewRequest).where(
-            HumanReviewRequest.run_id == report.run_id,
-            HumanReviewRequest.handler == NARRATIVE_HUMAN_HANDLER,
-        )
-    )
-    if run is None or run.status != "SUCCEEDED" or request is None:
-        raise DomainError(
-            "PRODUCER_CONTENT_APPROVAL_REQUIRED", "叙事审查须先完成独立人工内容批准", 409
-        )
-    decision = db.scalar(
-        select(HumanReviewDecision).where(HumanReviewDecision.request_id == request.id)
-    )
-    resume = db.scalar(select(HumanReviewResume).where(HumanReviewResume.request_id == request.id))
-    if decision is None or resume is None:
-        raise DomainError("PRODUCER_CONTENT_APPROVAL_REQUIRED", "内容决定和恢复回执均不可缺少", 409)
-    answer = HumanDecision.model_validate(decision.decision_json)
-    if (
-        request.project_id != project_id
-        or request.snapshot_json.get("object_id") != str(report.report_id)
-        or request.snapshot_json.get("version_id") != str(report.report_id)
-        or request.snapshot_json.get("run_id") != str(run.id)
-        or request.snapshot_json.get("content_sha256") != digest(report.model_dump(mode="json"))
-        or request.snapshot_json.get("input_sha256") != report.input_sha256
-        or report.input_sha256 != digest(work.model_dump(mode="json"))
-        or request.request_sha256 != digest(request.snapshot_json)
-        or answer.request_sha256 != request.request_sha256
-        or answer.version_id != report.report_id
-        or answer.decision != "APPROVE"
-        or resume.decision_id != decision.id
-        or resume.result_json.get("status") != "APPROVED"
-        or resume.result_json.get("run_id") != str(run.id)
-        or resume.result_json.get("version_id") != str(report.report_id)
-    ):
-        raise DomainError("PRODUCER_CONTENT_APPROVAL_REQUIRED", "精确内容批准与原回执不匹配", 409)
-    check_decision(db, request, answer, decision.actor_id)
-    require_review_actor(db, project_id, resume.actor_id, owner=True)
-    return work, report, decision, resume
-
-
 def completion_evidence(db: Session, scope: dict, actor: str, payload: SeriesCompletion) -> dict:
     from arclight.application.render_deliveries import read_delivery, read_delivery_report
 
-    project_id = UUID(scope["project_id"])
     expected = {UUID(item["episode_id"]) for item in scope["episodes"]}
     ids = [item.episode_id for item in payload.deliveries]
     if set(ids) != expected or len(ids) != len(set(ids)):
@@ -196,15 +141,6 @@ def completion_evidence(db: Session, scope: dict, actor: str, payload: SeriesCom
         raise DomainError(
             "PRODUCER_DELIVERY_SCOPE", "部分集只能确认批次成果，不能宣称整剧完成", 409
         )
-    work, report, decision, resume = _content_approval(db, project_id, payload)
-    if (
-        str(work.request.baseline.series_plan_version_id)
-        != scope["request"]["series_plan_version_id"]
-    ):
-        raise DomainError("PRODUCER_DELIVERY_SCOPE", "内容审查不是本次批准规划", 409)
-    if payload.scope == "SERIES" and work.request.scope != "SERIES":
-        raise DomainError("PRODUCER_CONTENT_APPROVAL_REQUIRED", "整剧完成需要全剧范围内容审查", 409)
-    scripts = {item.script_version_id: item for item in work.request.targets}
     deliveries = []
     for item in payload.deliveries:
         delivery = read_delivery(db, item.episode_id, item.artifact_id, actor)
@@ -219,45 +155,6 @@ def completion_evidence(db: Session, scope: dict, actor: str, payload: SeriesCom
                 "需要当前有效的正式成片和机器报告，预览或旧稿不算完成",
                 409,
             )
-        script_ids = {
-            source.asset_version_id for source in delivery.sources if source.asset_type == "SCRIPT"
-        }
-        if len(script_ids) != 1 or not script_ids <= scripts.keys():
-            raise DomainError("PRODUCER_DELIVERY_SCOPE", "成片须引用内容批准的同一精确剧本", 409)
-        target = scripts[next(iter(script_ids))]
-        from arclight.persistence.models import GenerationCandidate, Script
-
-        script = db.get(Script, target.script_version_id)
-        if (
-            script is None
-            or script.episode_id != item.episode_id
-            or (
-                target.scene_ids
-                and set(target.scene_ids)
-                != {UUID(scene["scene_id"]) for scene in script.content_json["scenes"]}
-            )
-        ):
-            raise DomainError("PRODUCER_DELIVERY_SCOPE", "内容批准须覆盖成片同集完整剧本", 409)
-        if target.storyboard_version_id is None or target.storyboard_version_id not in {
-            source.asset_version_id for source in delivery.sources
-        }:
-            raise DomainError("PRODUCER_DELIVERY_SCOPE", "成片与叙事审查分镜不一致", 409)
-        reviewed_video_ids = {
-            candidate.asset_version_id
-            for identity in target.video_candidate_ids
-            if (candidate := db.get(GenerationCandidate, identity)) is not None
-        }
-        for kind, reviewed in (
-            ("VIDEO", reviewed_video_ids),
-            ("AUDIO", set(target.audio_version_ids)),
-        ):
-            actual = {
-                source.asset_version_id for source in delivery.sources if source.asset_type == kind
-            }
-            if not actual <= reviewed:
-                raise DomainError(
-                    "PRODUCER_DELIVERY_SCOPE", "成片实际视频／配音须属于同一内容批准范围", 409
-                )
         deliveries.append(
             {
                 "episode_id": str(item.episode_id),
@@ -272,10 +169,6 @@ def completion_evidence(db: Session, scope: dict, actor: str, payload: SeriesCom
         )
     return {
         "deliveries": deliveries,
-        "narrative_report_id": str(report.report_id),
-        "narrative_input_sha256": report.input_sha256,
-        "content_decision_id": str(decision.id),
-        "content_resume_id": str(resume.id),
         "whole_series_complete": payload.scope == "SERIES",
         "phase": "SERIES_COMPLETED" if payload.scope == "SERIES" else "BATCH_COMPLETED",
     }
@@ -306,14 +199,11 @@ def complete_series(
             WorkflowRun.id != run.id,
         )
     )
-    if (
-        any(
-            child.status not in {"SUCCEEDED", "FAILED", "REJECTED", "CANCELLED"}
-            for child in children
-        )
-        or action_usage(db, run.id)["unknown_cost"]
+    if any(
+        child.status not in {"SUCCEEDED", "FAILED", "REJECTED", "CANCELLED"}
+        for child in children
     ):
-        raise DomainError("PRODUCER_PREREQUISITE_PENDING", "活动子任务或未知费用尚未闭环", 409)
+        raise DomainError("PRODUCER_PREREQUISITE_PENDING", "活动子任务尚未闭环", 409)
     evidence = completion_evidence(db, scope, actor, payload)
     bind(
         db,

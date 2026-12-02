@@ -2,7 +2,6 @@
 
 import base64
 import json
-from decimal import Decimal
 from hashlib import sha256
 from uuid import UUID
 
@@ -148,9 +147,6 @@ def test_draft_first_frame_remains_scoped_and_video_uses_shared_temporal_review(
     image_policies = settings.service_model_policies
     video_service = configure_video(client, settings)
     settings.service_model_policies += image_policies
-    settings.model_gateway_policy = settings.model_gateway_policy.model_copy(
-        update={"text_maximum_cost": Decimal("1"), "pricing_version": "temporal-fixture/1"}
-    )
     project = create_project(client)
     episode = create_episode(client, project)
     script = save_script(client, episode)
@@ -163,7 +159,7 @@ def test_draft_first_frame_remains_scoped_and_video_uses_shared_temporal_review(
         actor=actor,
         generated_rights=True,
         output_profile={"width": 1280, "height": 720, "fps": 24},
-        agent_limits=AgentRunLimits(maximum_cost=Decimal(20)),
+        agent_limits=AgentRunLimits(),
     )
     factory = client.app.state.session_factory
     with factory.begin() as db:

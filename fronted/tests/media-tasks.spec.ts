@@ -65,13 +65,6 @@ test("UI-05 UI5-01/02/03/04/08：项目列表保留文字入口，历史尝试�
   await expect(attempts).toContainText("attempt-provider-1 / attempt-model-1");
   await expect(attempts.getByText("2345 毫秒", { exact: true })).toBeVisible();
   await expect(attempts).toContainText("供应商不可用");
-  const costs = detail.getByRole("region", {
-    name: "媒体任务费用",
-    exact: true,
-  });
-  await expect(costs).toContainText("0.250000 USD");
-  await expect(costs).toContainText("未知");
-  await expect(costs).toContainText("最终费用以供应商账单为准");
   await expect(detail).toContainText("ATTEMPT_LIMIT");
   await expect(page.locator("body")).not.toContainText(secret);
   await page.setViewportSize({ width: 1440, height: 1100 });
@@ -149,24 +142,6 @@ test("UI-05 UI5-02/04：attempt、调用和费用明细各自分页，历史快�
     outcome: `OUTCOME_${index + 1}`,
   }));
   env.calls.set(job.id, calls);
-  env.costEntries.set(
-    job.id,
-    Array.from({ length: 11 }, (_, index) => ({
-      id: crypto.randomUUID(),
-      task_id: job.id,
-      provider: `cost-provider-${index + 1}`,
-      model: "cost-frozen-model",
-      attempt_no: index + 1,
-      attempt_id: attempts[index].id,
-      call_id: calls[index].id,
-      input_manifest_id: job.input_manifest_id,
-      trace_id: `trace-${index + 1}`,
-      actual_cost: null,
-      estimated_cost: "0.250000",
-      pending_estimate: "0.250000",
-      cost_is_estimate: true,
-    })),
-  );
   await env.open();
   const detail = await env.select();
   await ready(detail);
@@ -188,14 +163,9 @@ test("UI-05 UI5-02/04：attempt、调用和费用明细各自分页，历史快�
   await expect(
     detail.getByRole("region", { name: "媒体供应商调用", exact: true }),
   ).toContainText("QUERY_21");
-  await byName(detail, "下一页任务费用").click();
-  await expect(
-    detail.getByRole("region", { name: "媒体任务费用", exact: true }),
-  ).toContainText("cost-provider-11");
   for (const [ending, offset, limit] of [
     ["/attempts", "20", "20"],
     ["/calls", "20", "20"],
-    ["/costs/entries", "10", "10"],
   ]) {
     expect(
       env.reads.some((value) => {
@@ -294,19 +264,15 @@ test("UI-05 UI5-03/05：retry返回200仍FAILED时展示阻塞，不误报已重
   expect(env.mutations[0].body).toEqual({ expected_revision: 7 });
 });
 
-test("UI-05 UI5-04/05：明确失败重试只排队并刷新权威费用", async ({ page }) => {
+test("UI-05 UI5-04/05：明确失败重试只排队并刷新状态", async ({ page }) => {
   const env = await mediaFixture(page);
   env.terminal();
   await env.open();
   const detail = await env.select();
   await ready(detail);
-  env.totals.pending_estimate = "0.500000";
   await byName(detail, "重试媒体任务").click();
   await expect(status(detail)).toHaveText("服务端状态 RETRY_WAIT");
   await expect(revision(detail)).toHaveText("修订 8");
-  await expect(
-    detail.getByRole("region", { name: "媒体任务费用", exact: true }),
-  ).toContainText("0.500000 USD");
   expect(env.mutations).toHaveLength(1);
   expect(env.mutations[0].key).toBeUndefined();
 });
@@ -412,9 +378,6 @@ for (const access of ["viewer", "archived"] as const) {
     const detail = await env.select();
     await ready(detail);
     await expect(panel).toContainText("当前为只读状态");
-    await expect(
-      detail.getByRole("region", { name: "媒体任务费用", exact: true }),
-    ).toContainText("0.250000 USD");
     for (const action of [
       "重试媒体任务",
       "请求取消媒体任务",
@@ -481,9 +444,7 @@ test("UI-05 UI5-06：Owner人工确认执行中须明确证据和确认，沿用
   expect(env.attempts.get(env.jobs[0].id)).toHaveLength(1);
 });
 
-test("UI-05 UI5-04/06：Owner成功回执提交精确输出及六位账单，费用以刷新结果为准", async ({
-  page,
-}) => {
+test("UI-05 UI5-04/06：Owner成功回执提交精确输出与耗时", async ({ page }) => {
   const env = await mediaFixture(page);
   env.terminal("MANUAL_REVIEW");
   await env.open();
@@ -497,16 +458,10 @@ test("UI-05 UI5-04/06：Owner成功回执提交精确输出及六位账单，费
   await detail
     .getByLabel("输出引用（每行一项）", { exact: true })
     .fill("artifact:confirmed-image");
-  await detail
-    .getByLabel("实际费用（USD，可选）", { exact: true })
-    .fill("0.123456");
   await detail.getByLabel("耗时（毫秒，可选）", { exact: true }).fill("2345");
   await detail.getByLabel(confirmResolve, { exact: true }).check();
   await byName(detail, "提交人工确认").click();
   await expect(status(detail)).toHaveText("服务端状态 SUCCEEDED");
-  await expect(
-    detail.getByRole("region", { name: "媒体任务费用", exact: true }),
-  ).toContainText("0.123456 USD");
   expect(env.mutations[0].body).toEqual({
     expected_revision: 7,
     evidence_reference: "ticket:confirmed-success",
@@ -514,7 +469,6 @@ test("UI-05 UI5-04/06：Owner成功回执提交精确输出及六位账单，费
     receipt: {
       status: "SUCCEEDED",
       result: { output_handles: ["artifact:confirmed-image"] },
-      cost: "0.123456",
       latency_ms: 2345,
     },
   });
@@ -847,28 +801,22 @@ test("UI-05 UI5-07：切集取消旧详情请求，迟到旧响应不能复活�
   expect(env.mutations).toHaveLength(0);
 });
 
-test("UI-05 UI5-04/08：费用暂无事实与局部读取失败不伪装成零，也不影响其他详情", async ({
+test("UI-05 UI5-04/08：队列局部读取失败不影响任务详情，可刷新恢复", async ({
   page,
 }) => {
   const env = await mediaFixture(page);
   env.terminal();
-  env.control.costStatus = 404;
   env.control.queueStatus = 503;
   const panel = await env.open();
   const detail = await env.select();
   await ready(detail);
   await expect(panel).toContainText("队列暂不可读");
   await expect(status(detail)).toHaveText("服务端状态 FAILED");
-  await expect(
-    detail.getByRole("region", { name: "媒体任务费用", exact: true }),
-  ).not.toContainText("0.000000 USD");
-  await expect(detail).toContainText(/费用|记录/);
-  env.control.costStatus = undefined;
   env.control.queueStatus = undefined;
   await byName(panel, "刷新媒体任务").click();
   await expect(
-    detail.getByRole("region", { name: "媒体任务费用", exact: true }),
-  ).toContainText("0.250000 USD");
+    panel.getByRole("region", { name: "媒体队列", exact: true }),
+  ).toBeVisible();
 });
 
 test("UI-05 UI5-07/08：详情权限撤销后保留错误提示且不能继续写入", async ({

@@ -25,7 +25,7 @@ from arclight.persistence.models import Review, Script, Storyboard, WorkflowRun
 
 
 def prepare(client, episode, settings, source=None):
-    settings.model_gateway_policy = GatewayPolicy(text_maximum_cost="0", pricing_version="plan:1")
+    settings.model_gateway_policy = GatewayPolicy()
     source = source or script(client, f"/api/v1/episodes/{episode['id']}")
     response = client.post(
         f"/api/v1/episodes/{episode['id']}/storyboard-runs",

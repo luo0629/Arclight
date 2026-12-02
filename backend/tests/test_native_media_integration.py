@@ -60,8 +60,6 @@ def configure(
             protocol=protocol,
             model=model,
             base_url=base_url,
-            maximum_cost_per_output=Decimal("1"),
-            pricing_version="test-native:1",
         )
     ]
     response = client.put(

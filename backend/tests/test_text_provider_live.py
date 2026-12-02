@@ -189,9 +189,4 @@ def test_authorized_deepseek_text_workflow(
     assert len(calls) == 3
     assert len(evidence["provider_responses"]) == 2
     assert [call["status"] for call in calls] == ["SUCCEEDED", "NOT_ACCEPTED", "SUCCEEDED"]
-    assert all(call["maximum_cost"] is None for call in calls)
-    evidence["cost_summary"] = client.get(f"/api/v1/projects/{episode['project_id']}/costs").json()[
-        "summary"
-    ]
-    assert evidence["cost_summary"]["unpriced_count"] == 2
     retain(state)

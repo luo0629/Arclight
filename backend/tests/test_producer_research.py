@@ -1,7 +1,7 @@
 from copy import deepcopy
 from datetime import datetime
 from decimal import Decimal
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from sqlalchemy import select
 from test_agent_limits import bounded_run, model_action, sibling_episode, usage_for
@@ -22,7 +22,6 @@ from arclight.application.gateway_accounting import reconcile
 from arclight.application.model_gateway import invoke
 from arclight.domain.agent_tools import AgentToolCall, AgentToolGrantRequest
 from arclight.domain.model_gateway import GatewayPolicy, GatewayUsage
-from arclight.persistence.agent_limits import AgentAction
 from arclight.persistence.agent_preferences import AgentPreference
 from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
 from arclight.persistence.models import (
@@ -267,7 +266,8 @@ def test_snapshot_token_is_stable_across_new_keys_and_rejects_changed_business(
     )
     assert fresh["evidence_sha256"] == first["evidence_sha256"]
     assert fresh["read_versions"] == first["read_versions"]
-    quoted_gateway_call(client, episode)
+    with client.app.state.session_factory.begin() as db:
+        db.get(Project, UUID(episode["project_id"])).name = "changed-business-project"
     expired = execute_producer(
         client,
         registry,
@@ -279,38 +279,12 @@ def test_snapshot_token_is_stable_across_new_keys_and_rejects_changed_business(
     assert observed(client, registry, first_call) == first
     current = observed(client, registry, producer_call(run_id, key="current"))
     assert current["evidence_sha256"] != first["evidence_sha256"]
-    assert current["budget"]["project_costs"]["pending_estimate"] == "2.000000"
     conflict = execute_producer(
         client,
         registry,
-        producer_call(run_id, key="first", query={"path": "budget"}),
+        producer_call(run_id, key="first", query={"path": "tasks"}),
     )
     assert conflict.status == "FAILED" and conflict.error.code == "IDEMPOTENCY_CONFLICT"
-
-
-def test_budget_retains_pending_unknown_and_exact_zero_without_duplicate_bill(
-    client, episode, settings
-):
-    call_id = quoted_gateway_call(client, episode)
-    registry, run_id, _ = prepare_producer(client, episode, settings)
-    query = {"path": "budget"}
-    pending = observed(client, registry, producer_call(run_id, query=query))["budget"]
-    assert "policy_revision" not in pending and "project_limit" not in pending
-    for name in ("project_costs", "episode_costs"):
-        assert pending[name]["entry_count"] == 1
-        assert pending[name]["actual_cost"] is None
-        assert pending[name]["estimated_count"] == 1
-        assert pending[name]["pending_estimate"] == "2.000000"
-    reconcile_call(client, call_id, "0")
-    zero = observed(client, registry, producer_call(run_id, key="zero", query=query))
-    for name in ("project_costs", "episode_costs"):
-        totals = zero["budget"][name]
-        assert totals["entry_count"] == 1
-        assert totals["actual_cost"] == "0.000000"
-        assert totals["confirmed_count"] == 1
-        assert totals["pending_estimate"] == "0.000000"
-        assert not totals["cost_is_estimate"]
-    assert "private-invoice-do-not-expose" not in str(zero)
 
 
 def test_producer_observation_shares_root_usage_and_replay_does_not_repeat_the_call(
@@ -322,7 +296,7 @@ def test_producer_observation_shares_root_usage_and_replay_does_not_repeat_the_c
     registry = build_agent_tool_registry(settings=settings)
     grant_producer(client, registry, root, actor)
     grant_producer(client, registry, child, actor)
-    root_call = producer_call(root, query={"path": "budget"})
+    root_call = producer_call(root, query={"path": "overview"})
     first = observed(client, registry, root_call)
     runtime = first["runtime_budget"]
     assert runtime["root_run_id"] == str(root)
@@ -330,11 +304,9 @@ def test_producer_observation_shares_root_usage_and_replay_does_not_repeat_the_c
     assert "deadline_at" not in runtime
     assert runtime["calls"] == runtime["tool_calls"] == 1
     assert runtime["model_calls"] == 0
-    assert runtime["actual_cost"] == runtime["pending_estimate"] == "0.000000"
-    assert runtime["unknown_cost"] is False
     assert observed(client, registry, root_call) == first
     assert len(usage_for(client, root)["actions"]) == 1
-    child_first = observed(client, registry, producer_call(child, query={"path": "budget"}))
+    child_first = observed(client, registry, producer_call(child, query={"path": "overview"}))
     assert child_first["runtime_budget"]["root_run_id"] == str(root)
     assert child_first["runtime_budget"]["tool_calls"] == 2
     child_next = observed(
@@ -343,7 +315,7 @@ def test_producer_observation_shares_root_usage_and_replay_does_not_repeat_the_c
         producer_call(
             child,
             key="same-business",
-            query={"path": "budget"},
+            query={"path": "overview"},
             expected_evidence_sha256=child_first["evidence_sha256"],
         ),
     )
@@ -355,10 +327,10 @@ def test_producer_observation_shares_root_usage_and_replay_does_not_repeat_the_c
     assert observed(client, registry, root_call) == first
 
 
-def test_historical_unknown_runtime_cost_is_explicit_without_invalidating_business_token(
+def test_runtime_model_calls_count_without_invalidating_business_token(
     client, episode, settings
 ):
-    root, actor = bounded_run(client, episode, maximum_cost=None)
+    root, actor = bounded_run(client, episode)
     assert model_action(client, episode, root, actor) == "observed"
     registry = build_agent_tool_registry(settings=settings)
     grant_producer(client, registry, root, actor)
@@ -367,49 +339,18 @@ def test_historical_unknown_runtime_cost_is_explicit_without_invalidating_busine
         selected_id = str(selected.id)
     query = {"path": "dependencies", "version_ids": [selected_id]}
     first = observed(client, registry, producer_call(root, query=query))
-    assert first["runtime_budget"]["unknown_cost"] is False
-    with client.app.state.session_factory.begin() as db:
-        original_action = db.scalar(
-            select(AgentAction).where(AgentAction.run_id == root, AgentAction.kind == "MODEL")
-        )
-        original = db.get(GatewayCall, original_action.gateway_call_id)
-        values = {
-            column.name: getattr(original, column.name) for column in GatewayCall.__table__.columns
-        }
-        # Append an imported pre-pricing observation; preserve all immutable rows.
-        values.update(id=uuid4(), operation_key=uuid4().hex, maximum_cost=None)
-        historical = GatewayCall(**values)
-        db.add(historical)
-        db.flush()
-        db.add(
-            AgentAction(
-                run_id=root,
-                root_run_id=root,
-                agent_name="producer",
-                stage="script",
-                step_key="historical-unquoted-call",
-                kind="MODEL",
-                gateway_call_id=historical.id,
-            )
-        )
+    assert first["runtime_budget"]["model_calls"] == 1
+    assert model_action(client, episode, root, actor, step="turn-2") == "observed"
     second = observed(
         client,
         registry,
         producer_call(
             root,
-            key="historical-unknown",
+            key="second-read",
             query=query,
             expected_evidence_sha256=first["evidence_sha256"],
         ),
     )
-    assert second["runtime_budget"]["unknown_cost"] is True
     assert second["runtime_budget"]["model_calls"] == 2
     assert second["runtime_budget"]["tool_calls"] == 2
     assert second["evidence_sha256"] == first["evidence_sha256"]
-    assert any(gap["code"] == "AGENT_COST_UNKNOWN" for gap in second["unknown"])
-    budget = observed(
-        client, registry, producer_call(root, key="unknown-budget", query={"path": "budget"})
-    )
-    assert budget["budget"]["project_costs"]["unpriced_count"] == 1
-    assert budget["budget"]["project_costs"]["projected_cost"] is None
-    assert any(gap["code"] == "UNPRICED_COST" for gap in budget["unknown"])

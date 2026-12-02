@@ -98,10 +98,7 @@ export async function audioFixture(page: Page) {
     model_config_version: "voice-config:1",
     parameters: { voice: "alloy", speed: 1 },
     output_spec: { format: "wav" },
-    provider_configuration: {
-      maximum_cost_per_output: "1.00",
-      pricing_version: "browser:1",
-    },
+    provider_configuration: {},
     created_at: now,
   }));
   const histories = new Map<string, AudioHistory[]>();

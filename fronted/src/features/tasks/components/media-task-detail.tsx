@@ -4,13 +4,8 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingState, Notice } from "@/components/ui-kit";
-import { CostSummary } from "@/features/projects/components/project-costs";
 import type useMediaTasks from "../hooks/use-media-tasks";
-import {
-  MEDIA_COST_PAGE_SIZE,
-  MEDIA_PAGE_SIZE,
-  MEDIA_UNKNOWN_STATUSES,
-} from "../media-types";
+import { MEDIA_PAGE_SIZE, MEDIA_UNKNOWN_STATUSES } from "../media-types";
 import type { MediaJob, MediaStatus } from "../media-types";
 import MediaTaskRecovery from "./media-task-recovery";
 
@@ -53,8 +48,6 @@ const categoryLabels: Record<string, string> = {
 };
 export const mediaTime = (value: string | null) =>
   value ? new Date(value).toLocaleString("zh-CN") : "未知";
-const money = (value: string | null) =>
-  value === null ? "未知" : `${value} USD`;
 const category = (value: string | null) =>
   value ? (categoryLabels[value] ?? value) : "未分类";
 
@@ -195,8 +188,6 @@ export default function MediaTaskDetail({
     deadLetter: "死信信息",
     lane: "所属队列",
     calls: "供应商调用",
-    costs: "费用汇总",
-    costEntries: "费用明细",
   };
 
   return (
@@ -279,9 +270,7 @@ export default function MediaTaskDetail({
         </Notice>
       )}
       {unknown && (
-        <Notice>
-          供应商结果尚未确认。请先核验结果，避免重复提交和重复计费。
-        </Notice>
+        <Notice>供应商结果尚未确认。请先核验结果，避免重复提交。</Notice>
       )}
       {state.pendingReplay && owner && (
         <Notice>
@@ -485,62 +474,6 @@ export default function MediaTaskDetail({
           disabled={readingDisabled}
           onChange={state.setCallOffset}
         />
-      </section>
-      <section
-        aria-label="媒体任务费用"
-        className="flex min-w-0 flex-col gap-4 border-t pt-4"
-      >
-        <h4 className="font-semibold">任务费用</h4>
-        {detail.costs ? (
-          <CostSummary value={detail.costs} />
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            尚无可用的费用汇总；未取得账单不代表费用为零。
-          </p>
-        )}
-        {detail.costEntries && (
-          <>
-            <p className="text-xs text-muted-foreground">
-              费用明细共 {detail.costEntries.total}{" "}
-              条。金额来自费用账本，预留与实际费用分别展示。
-            </p>
-            <ol className="flex min-w-0 flex-col divide-y">
-              {detail.costEntries.items.map((entry) => (
-                <li
-                  key={entry.id}
-                  className="flex min-w-0 flex-col gap-3 py-4 first:pt-0"
-                >
-                  <strong className="break-words text-sm [overflow-wrap:anywhere]">
-                    第 {entry.attempt_no} 次尝试 · {entry.provider} /{" "}
-                    {entry.model}
-                  </strong>
-                  <dl className="grid min-w-0 gap-3 text-sm sm:grid-cols-3">
-                    <Data label="实际费用">{money(entry.actual_cost)}</Data>
-                    <Data label="报价估算">{money(entry.estimated_cost)}</Data>
-                    <Data label="待核账预留">
-                      {money(entry.pending_estimate)}
-                    </Data>
-                    <Data label="核账状态">
-                      {entry.cost_is_estimate ? "估算 / 待核账" : "已核账"}
-                    </Data>
-                  </dl>
-                </li>
-              ))}
-            </ol>
-            <Pages
-              label="任务费用"
-              offset={state.costOffset}
-              count={detail.costEntries.items.length}
-              more={
-                state.costOffset + MEDIA_COST_PAGE_SIZE <
-                detail.costEntries.total
-              }
-              disabled={readingDisabled}
-              onChange={state.setCostOffset}
-              size={MEDIA_COST_PAGE_SIZE}
-            />
-          </>
-        )}
       </section>
     </section>
   );

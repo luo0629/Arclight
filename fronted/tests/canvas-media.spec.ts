@@ -710,7 +710,7 @@ test("素材库与镜头详情：只读可预览本集精确素材，并区分�
       viewer.getByRole("button", { name, exact: true }),
     ).toBeDisabled();
   await expect(
-    viewer.getByRole("button", { name: /预览数量与费用|确认逐项提交/ }),
+    viewer.getByRole("button", { name: /预览批量提交|确认逐项提交/ }),
   ).toHaveCount(0);
 
   mismatchImagePath = true;

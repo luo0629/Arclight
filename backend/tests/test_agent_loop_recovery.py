@@ -786,13 +786,13 @@ def test_resume_beyond_old_budget_preserves_pending_cost_and_historical_control(
 
     model_service(respond)
     waiting = start(
-        client, settings, model_request(run_id), registry, limits=AgentRunLimits(maximum_cost="1")
+        client, settings, model_request(run_id), registry, limits=AgentRunLimits()
     )
     with client.app.state.session_factory() as db:
         deadline = db.get(AgentRunLimit, run_id).deadline_at
     result = resume(client, settings, waiting.loop_id, actor, registry, decision=answer(waiting))
     assert result.status == "COMPLETED" and len(sent) == 2
-    assert rows_for(client, run_id)["pending"] == 2
+    assert len(rows_for(client, run_id)["actions"]) == 2
     with client.app.state.session_factory() as db:
         assert db.get(AgentRunLimit, run_id).deadline_at == deadline
 

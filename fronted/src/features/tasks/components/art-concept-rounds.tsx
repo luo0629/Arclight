@@ -7,8 +7,6 @@ export type ConceptRound = {
   round_no: number;
   status: string;
   rationale: string;
-  actual_cost: string | null;
-  reserved_cost: string;
   outcome_uncertain: boolean;
   candidates: {
     ordinal: number;
@@ -47,15 +45,8 @@ export default function ArtConceptRounds({
           <p className="whitespace-pre-wrap break-words text-sm">
             依据：{round.rationale}
           </p>
-          <p className="text-sm text-muted-foreground">
-            实际费用：
-            {round.actual_cost === null ? "未知" : `USD ${round.actual_cost}`} ·
-            预留：USD {round.reserved_cost}
-          </p>
           {round.outcome_uncertain && (
-            <Notice>
-              原生成结果待核验，保留预留费用。请先处理原任务的对账结果。
-            </Notice>
+            <Notice>原生成结果待核验。请先处理原任务的对账结果。</Notice>
           )}
           <div className="grid min-w-0 gap-3 sm:grid-cols-2">
             {round.candidates.map((candidate) => (

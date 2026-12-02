@@ -3,7 +3,6 @@
 import hashlib
 import json
 import os
-from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -25,15 +24,11 @@ def test_one_authorized_synthetic_image(settings, client, episode, monkeypatch, 
         "Live acceptance requires isolated SQLite"
     )
     key_file = Path(os.environ["ARCLIGHT_LIVE_IMAGE_KEY_FILE"])
-    quote = Decimal(os.environ["ARCLIGHT_LIVE_IMAGE_MAX_USD"])
-    assert quote.is_finite() and Decimal("0") < quote <= Decimal("10")
     settings.image_service = OpenAIImageSettings(
         enabled=True,
         base_url=os.getenv("ARCLIGHT_LIVE_IMAGE_BASE_URL", "https://api.openai.com/v1"),
         model=os.getenv("ARCLIGHT_LIVE_IMAGE_MODEL", OPENAI_IMAGE_MODEL),
         api_key_file=key_file,
-        maximum_cost_per_image=quote,
-        pricing_version=os.environ["ARCLIGHT_LIVE_IMAGE_PRICING_VERSION"],
         timeout_seconds=180,
     )
     settings.image_service.require_ready()
@@ -72,11 +67,8 @@ def test_one_authorized_synthetic_image(settings, client, episode, monkeypatch, 
         "status": status,
         "provider_request_id": attempt.provider_request_id,
         "usage": attempt.result_json["usage"] if attempt.result_json else None,
-        "actual_cost": None,
-        "reserved_usd": str(quote),
         "model": settings.image_service.model,
         "base_url": settings.image_service.base_url,
-        "pricing_version": settings.image_service.pricing_version,
     }
     evidence_file = tmp_path / "live-image-evidence.json"
     evidence_file.write_text(json.dumps(evidence, indent=2), encoding="utf-8")
@@ -96,7 +88,6 @@ def test_one_authorized_synthetic_image(settings, client, episode, monkeypatch, 
         {key: row[key] for key in ("id", "asset_version_id", "error_code", "required_review")}
         for row in rows
     ]
-    evidence["cost_summary"] = client.get(f"/api/v1/projects/{project_id}/costs").json()["summary"]
     evidence_file.write_text(json.dumps(evidence, indent=2), encoding="utf-8")
     assert len(rows) == 1 and rows[0]["error_code"] is None
     assert rows[0]["required_review"] == "CONTINUITY"

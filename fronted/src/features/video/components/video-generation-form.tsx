@@ -30,7 +30,6 @@ function Fields(props: Props) {
   const [width, setWidth] = useState(1280),
     [height, setHeight] = useState(720),
     [seconds, setSeconds] = useState(6);
-  const [confirmed, setConfirmed] = useState(false);
   const config = state.configuration,
     caps = config?.capabilities;
   const disabled = !props.writable || state.busy || state.blocked;
@@ -62,7 +61,7 @@ function Fields(props: Props) {
         {config?.configuration_version ?? "—"}
       </p>
       {config && !config.enabled && (
-        <Notice>{config.message ?? "请先配置有可信报价的视频服务。"}</Notice>
+        <Notice>{config.message ?? "请先配置可用的视频服务。"}</Notice>
       )}
       <Button
         variant="outline"
@@ -163,19 +162,14 @@ function Fields(props: Props) {
             void state.prepare({ frameId, prompt, width, height, seconds })
           }
         >
-          估算此镜头视频费用
+          预览视频生成请求
         </Button>
       ) : (
         <section
-          aria-label="视频费用确认与提交结果"
+          aria-label="视频生成确认与提交结果"
           className="flex min-w-0 flex-col gap-2 break-all"
         >
-          <p>
-            冻结模型：{state.pending.request.spec.model} · 费用估算{" "}
-            {state.pending.maximum_cost === null
-              ? "待供应商账单确认"
-              : `${state.pending.maximum_cost} USD`}
-          </p>
+          <p>冻结模型：{state.pending.request.spec.model}</p>
           <p>
             精确首帧：
             {
@@ -187,27 +181,11 @@ function Fields(props: Props) {
           <p className="whitespace-pre-wrap">
             冻结提示词：{state.pending.request.spec.prompt}
           </p>
-          {state.pending.phase === "PREPARED" && (
-            <label className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                checked={confirmed}
-                disabled={disabled}
-                onChange={(event) => setConfirmed(event.target.checked)}
-              />
-              确认使用当前供应商生成视频
-            </label>
-          )}
           {state.pending.phase !== "ACCEPTED" ? (
-            <Button
-              disabled={
-                disabled || (state.pending.phase === "PREPARED" && !confirmed)
-              }
-              onClick={() => void state.submit()}
-            >
+            <Button disabled={disabled} onClick={() => void state.submit()}>
               {state.pending.phase === "UNKNOWN"
                 ? "核验原视频生成提交"
-                : "确认费用并生成镜头视频"}
+                : "确认生成镜头视频"}
             </Button>
           ) : (
             <p role="status">
@@ -215,9 +193,7 @@ function Fields(props: Props) {
             </p>
           )}
           {state.pending.phase === "UNKNOWN" && (
-            <Notice>
-              提交结果待确认，继续时沿用同一任务标识、冻结请求和费用。
-            </Notice>
+            <Notice>提交结果待确认，继续时沿用同一任务标识与冻结请求。</Notice>
           )}
           {(state.pending.phase === "PREPARED" ||
             ["SUCCEEDED", "FAILED", "CANCELLED"].includes(state.jobStatus)) && (
@@ -226,7 +202,6 @@ function Fields(props: Props) {
               disabled={disabled}
               onClick={() => {
                 state.reset();
-                setConfirmed(false);
               }}
             >
               {state.pending.phase === "PREPARED"

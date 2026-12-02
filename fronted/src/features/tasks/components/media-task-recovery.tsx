@@ -53,7 +53,6 @@ export default function MediaTaskRecovery({
   const [status, setStatus] = useState<ReceiptStatus>("RUNNING");
   const [handles, setHandles] = useState("");
   const [errorCode, setErrorCode] = useState("PROVIDER_FAILED");
-  const [cost, setCost] = useState("");
   const [latency, setLatency] = useState("");
   const [reason, setReason] = useState(pendingReplay?.reason ?? "");
   const [confirmed, setConfirmed] = useState(false);
@@ -103,14 +102,6 @@ export default function MediaTaskRecovery({
     }
     if (
       settles &&
-      cost &&
-      (!/^\d+(\.\d{1,6})?$/.test(cost) || Number(cost) >= 1e12)
-    ) {
-      setError("实际费用须为小于一万亿美元的非负金额，最多六位小数。");
-      return;
-    }
-    if (
-      settles &&
       latency &&
       (!/^\d+$/.test(latency) || Number(latency) > 2147483647)
     ) {
@@ -123,7 +114,6 @@ export default function MediaTaskRecovery({
         ? { result: { output_handles: outputs } }
         : {}),
       ...(status === "FAILED" ? { error_code: errorCode } : {}),
-      ...(settles && cost ? { cost } : {}),
       ...(settles && latency ? { latency_ms: Number(latency) } : {}),
     };
     if (
@@ -159,7 +149,7 @@ export default function MediaTaskRecovery({
       {mode === "replay" ? (
         <>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            新任务沿用原业务输入，费用单独记录。
+            新任务沿用原业务输入。
           </p>
           {pendingReplay && (
             <Notice>
@@ -253,41 +243,24 @@ export default function MediaTaskRecovery({
             </FormLabel>
           )}
           {settles && (
-            <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-              <FormLabel>
-                实际费用（USD，可选）
-                <Input
-                  aria-label="实际费用（USD，可选）"
-                  inputMode="decimal"
-                  value={cost}
-                  maxLength={20}
-                  disabled={disabled}
-                  onChange={(event) => {
-                    setCost(event.target.value);
-                    setConfirmed(false);
-                  }}
-                  placeholder="未取得账单时留空"
-                />
-              </FormLabel>
-              <FormLabel>
-                耗时（毫秒，可选）
-                <Input
-                  aria-label="耗时（毫秒，可选）"
-                  inputMode="numeric"
-                  value={latency}
-                  maxLength={10}
-                  disabled={disabled}
-                  onChange={(event) => {
-                    setLatency(event.target.value);
-                    setConfirmed(false);
-                  }}
-                  placeholder="未知时留空"
-                />
-              </FormLabel>
-            </div>
+            <FormLabel>
+              耗时（毫秒，可选）
+              <Input
+                aria-label="耗时（毫秒，可选）"
+                inputMode="numeric"
+                value={latency}
+                maxLength={10}
+                disabled={disabled}
+                onChange={(event) => {
+                  setLatency(event.target.value);
+                  setConfirmed(false);
+                }}
+                placeholder="未知时留空"
+              />
+            </FormLabel>
           )}
           <p className="text-xs leading-relaxed text-muted-foreground">
-            未提供实际账单时费用仍可能待核账；明确未接收不填写费用或耗时。确认后仍可能按原策略进入安全重试，以刷新后的任务状态为准。
+            明确未接收不填写耗时。确认后仍可能按原策略进入安全重试，以刷新后的任务状态为准。
           </p>
         </>
       )}

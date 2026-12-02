@@ -110,7 +110,7 @@ export default function ArtConceptFields({
       }>(`/projects/${projectId}/generation-jobs/services/image/configuration`);
       if (!config.enabled)
         throw new Error(
-          config.message || "图像服务尚未启用，请先配置图像服务与可信报价。",
+          config.message || "图像服务尚未启用，请先配置图像服务。",
         );
       if (!config.capabilities)
         throw new Error("图像服务没有声明批量生成能力。");

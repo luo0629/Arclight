@@ -1,6 +1,5 @@
-"""Deployment-owned exact model declarations; personal forms never supply prices."""
+"""Deployment-owned exact model declarations."""
 
-from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -16,10 +15,6 @@ class ServiceModelPolicy(BaseModel):
     model: str = Field(min_length=1, max_length=160)
     protocol: str = Field(min_length=1, max_length=40)
     agent_capabilities: AgentModelCapabilities | None = None
-    maximum_cost_per_output: Decimal | None = Field(
-        default=None, gt=0, le=1000000, decimal_places=6
-    )
-    pricing_version: str = Field(default="", max_length=100)
 
 
 def matching_policy(

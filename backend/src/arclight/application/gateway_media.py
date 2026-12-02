@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 
+from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 
 from arclight.application.model_gateway import invoke, route_id
@@ -18,7 +19,6 @@ from arclight.domain.model_gateway import (
 )
 from arclight.domain.versions import digest
 from arclight.persistence.generation import GenerationJob
-from arclight.persistence.generation_budget import GenerationBudgetQuote
 from arclight.providers.media_capabilities import credential_source, resolve_parameters
 from arclight.providers.media_submission import (
     MediaSubmission,
@@ -36,14 +36,9 @@ def submit(
     *,
     execution: AgentExecutionContext | None = None,
 ) -> SubmissionReceipt:
-    from sqlalchemy import select
-
     with factory() as db:
         job = db.get(GenerationJob, request.job_id)
         assert job is not None
-        quote = db.scalar(
-            select(GenerationBudgetQuote).where(GenerationBudgetQuote.job_id == job.id)
-        )
         spec = request.snapshot["context"]["generation"]
         from arclight.application.media_services import selection_for_job
 
@@ -62,8 +57,6 @@ def submit(
                 parameters=resolve_parameters(job.provider, job.model),
                 media=provider.capabilities,
             ),
-            maximum_cost=quote.maximum_cost if quote else None,
-            pricing_version=quote.pricing_version if quote else "unconfigured",
         )
         call = GatewayRequest(
             project_id=job.project_id,

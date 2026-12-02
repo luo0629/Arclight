@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from arclight.application.commands import require_episode
 from arclight.application.dependencies import exact_version
-from arclight.application.generation_accounting import costs
 from arclight.application.production_event_handlers import HANDLERS, StageHandler, StagePlan
 from arclight.application.production_event_sources import StageSource, current_text, read_source
 from arclight.application.production_state import read_production_state
@@ -138,20 +137,7 @@ def _check_inputs(db: Session, event: StageEvent, source: StageSource) -> None:
             raise DomainError("STAGE_INPUT_STALE", "阶段精确资产未批准或已失效", 409)
 
 
-def _budget(db: Session, event: StageEvent) -> dict[str, str]:
-    actual, held = costs(db, event.project_id)
-    episode_actual, episode_held = costs(db, event.project_id, episode_id=event.episode_id)
-    return {
-        "actual": str(actual),
-        "reserved": str(held),
-        "episode_actual": str(episode_actual),
-        "episode_reserved": str(episode_held),
-    }
-
-
 def _check_plan(plan: StagePlan, state: EpisodeProductionState) -> None:
-    if not plan.maximum_cost.is_finite() or plan.maximum_cost < 0:
-        raise DomainError("STAGE_COST_INVALID", "阶段报价无效", 409)
     satisfied = {row.condition for row in state.conditions if row.satisfied}
     if not set(plan.required_conditions) <= satisfied:
         raise DomainError("STAGE_DEPENDENCY_BLOCKED", "阶段依赖或审核尚未满足", 409)
@@ -261,14 +247,12 @@ def _consume_stage_event(
             return StageReceipt.model_validate(latest.result_json)
         key = evaluation_key or event_id
         state = None
-        budget: dict[str, str] = {}
         try:
             require_episode(db, event.episode_id, event.actor_id, write=True)
             if source_error is not None:
                 raise source_error
             _check_inputs(db, event, source)
             state = read_production_state(db, event.episode_id, event.actor_id)
-            budget = _budget(db, event)
             handler = handlers.get(event.source_kind)
             if handler is None:
                 raise DomainError("STAGE_HANDLER_UNAVAILABLE", "阶段处理器尚未接入", 409)
@@ -285,7 +269,6 @@ def _consume_stage_event(
                 reason=error.code,
                 action="OBSERVED",
                 state=state,
-                budget=budget,
             )
         else:
             # Handler writes and the receipt commit together. Exceptions roll back both;
@@ -299,7 +282,6 @@ def _consume_stage_event(
                 reason="RECONCILED",
                 action=plan.action,
                 state=state,
-                budget=budget,
             )
         db.add(
             ProductionEventReceipt(

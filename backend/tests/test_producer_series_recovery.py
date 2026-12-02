@@ -216,7 +216,6 @@ def test_second_episode_preserves_settled_cost_and_can_use_an_unquoted_route(
     )
     with client.app.state.session_factory.begin() as db:
         usage = action_usage(db, run_id)
-        assert usage["pending_estimate"] == Decimal("0.02")
         for index, action in enumerate(row for row in usage["actions"] if row.kind == "MODEL"):
             reconcile(
                 db,
@@ -226,9 +225,7 @@ def test_second_episode_preserves_settled_cost_and_can_use_an_unquoted_route(
                 GatewayUsage(actual_cost=Decimal("0.01")),
                 f"series-invoice-{index}",
             )
-    policy = GatewayPolicy(
-        text_maximum_cost=quote, pricing_version="series-child:1" if quote else "unconfigured"
-    )
+    policy = GatewayPolicy()
     settings.model_gateway_policy = policy
     receipt = dispatched(client, settings, delegation_call(run_id, reference, task_key="second"))
     sent, errors = install_series(series_transport, settings)
@@ -237,9 +234,11 @@ def test_second_episode_preserves_settled_cost_and_can_use_an_unquoted_route(
     assert child["status"] == "WAITING_REVIEW" and sent and not errors, (child, errors)
     with client.app.state.session_factory() as db:
         usage = action_usage(db, run_id)
-        assert usage["actual_cost"] == Decimal("0.02")
+        assert {row.run_id for row in usage["actions"] if row.kind == "MODEL"} == {
+            run_id,
+            UUID(receipt["child_run_id"]),
+        }
         assert db.get(WorkflowRun, run_id).status == "RUNNING"
-        assert bool(usage["unknown_cost"]) == (quote is None)
 
 
 def test_standalone_work_cannot_enter_reserved_non_anchor_episode(client, settings, series_case):

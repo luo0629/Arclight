@@ -17,8 +17,6 @@ class ProductionJob(BaseModel):
     status: str
     revision: int
     attempt_count: int
-    maximum_cost: str | None
-    currency: str | None
 
 
 class ProductionCandidate(BaseModel):

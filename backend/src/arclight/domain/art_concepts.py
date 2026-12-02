@@ -1,6 +1,5 @@
 """Opt-in concept exploration; old art seeds and final-result schemas stay frozen."""
 
-from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
@@ -55,7 +54,6 @@ class ArtConceptRequested(AgentToolContract):
     job_id: UUID
     round_no: int
     input_manifest_id: UUID
-    maximum_cost: Decimal | None
     candidate_count: int
     rationale: str
 
@@ -70,7 +68,5 @@ class ArtConceptObserved(RetrieveEvidenceResult):
     status: str
     candidate_version_ids: list[UUID] = Field(max_length=8)
     materials: list[ArtResearchMaterial] = Field(max_length=8)
-    actual_cost: Decimal | None
-    reserved_cost: Decimal
     outcome_uncertain: bool
     errors: list[str] = Field(default_factory=list, max_length=16)

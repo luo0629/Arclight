@@ -227,7 +227,6 @@ export default function useShotProduction(
           shot_id: shot.id,
           shot_no: shot.shot_no,
           key: crypto.randomUUID(),
-          cost: null,
           phase: "ready",
           attempted: false,
           result: "等待确认提交",
@@ -246,13 +245,6 @@ export default function useShotProduction(
               ...shot.request,
               spec: { ...shot.request.spec, ...config },
             };
-            const estimate = await api<{
-              estimate: { maximum_cost: string; currency: string } | null;
-            }>(
-              projectPath + "/generation-costs/estimate",
-              json("POST", item.request),
-            );
-            item.cost = estimate.estimate?.maximum_cost ?? null;
           } else if (action === "retry") {
             if (!shot.job || shot.job.status !== "FAILED")
               throw new Error(
@@ -261,7 +253,6 @@ export default function useShotProduction(
                   : "只允许重试明确失败的任务；未知结果须先在任务中心对账",
               );
             item.job = shot.job;
-            item.cost = shot.job.maximum_cost;
           } else {
             const candidate = shot.candidates.find(
               (row) => row.id === candidates[shot.id],
@@ -282,7 +273,6 @@ export default function useShotProduction(
                   "候选当前状态、权限或锁定不允许此操作。",
               );
             item.candidate = candidate;
-            item.cost = "0";
           }
         } catch (cause) {
           if (

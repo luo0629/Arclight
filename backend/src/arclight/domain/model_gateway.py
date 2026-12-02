@@ -25,8 +25,6 @@ class GatewayPolicy(GatewayValue):
     failure_threshold: int = Field(default=3, ge=1, le=100)
     cooldown_seconds: int = Field(default=60, ge=1, le=3600)
     timeout_seconds: float = Field(default=60, gt=0, le=600)
-    text_maximum_cost: Decimal | None = Field(default=None, ge=0, le=10000, decimal_places=6)
-    pricing_version: str = Field(default="unconfigured", min_length=1, max_length=100)
 
 
 class GatewayCapabilities(GatewayValue):
@@ -57,8 +55,6 @@ class GatewayRoute(GatewayValue):
     config_version: str = Field(min_length=1, max_length=100)
     credential_source: Literal["SERVER", "ACCOUNT_SNAPSHOT", "NONE"]
     capabilities: GatewayCapabilities
-    maximum_cost: Decimal | None = Field(default=None, ge=0, lt=10**12, decimal_places=6)
-    pricing_version: str = Field(min_length=1, max_length=100)
 
     @model_validator(mode="after")
     def safe_route(self):

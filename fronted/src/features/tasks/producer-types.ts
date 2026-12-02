@@ -34,7 +34,6 @@ export type ProducerSeriesProgress = {
     payload: {
       scope: "BATCH" | "SERIES";
       deliveries: { episode_id: string; artifact_id: string }[];
-      narrative_report_id: string;
     };
   } | null;
 };
@@ -123,9 +122,6 @@ export type ProducerProgress = {
   plans: ProducerPlan[];
   operations: ProducerOperation[];
   budget: {
-    actual_cost: string;
-    pending_estimate: string;
-    unknown_cost: boolean;
     model_calls: number;
     tool_calls: number;
     delegations: number;

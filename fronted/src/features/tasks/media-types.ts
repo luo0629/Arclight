@@ -1,5 +1,3 @@
-import type { CostTotals } from "@/features/projects/components/project-costs";
-
 export type MediaStatus =
   | "CREATED"
   | "SUBMITTING"
@@ -105,22 +103,6 @@ export type MediaCall = {
   released_at: string | null;
   outcome: string | null;
 };
-export type MediaCostEntry = {
-  id: string;
-  task_id: string;
-  provider: string;
-  model: string;
-  attempt_no: number;
-  attempt_id: string | null;
-  call_id: string | null;
-  input_manifest_id: string | null;
-  trace_id: string | null;
-  actual_cost: string | null;
-  estimated_cost: string | null;
-  pending_estimate: string;
-  cost_is_estimate: boolean;
-};
-export type MediaCostEntries = { items: MediaCostEntry[]; total: number };
 export type MediaDetail = {
   job: MediaJob;
   attempts: MediaAttempt[];
@@ -130,8 +112,6 @@ export type MediaDetail = {
   deadLetter: MediaDeadLetter | null;
   lane: MediaLane | null;
   calls: MediaCall[];
-  costs: CostTotals | null;
-  costEntries: MediaCostEntries | null;
   errors: Record<string, string>;
 };
 
@@ -143,7 +123,6 @@ export type ResolvePayload = {
     result?: { output_handles: string[] };
     error_code?: string;
     latency_ms?: number;
-    cost?: string;
   };
 };
 export type MediaAction =
@@ -151,7 +130,6 @@ export type MediaAction =
 export type MediaActionPayload = ResolvePayload | { reason: string };
 
 export const MEDIA_PAGE_SIZE = 20;
-export const MEDIA_COST_PAGE_SIZE = 10;
 export const MEDIA_UNKNOWN_STATUSES: MediaStatus[] = [
   "RESULT_UNKNOWN",
   "RECONCILING",

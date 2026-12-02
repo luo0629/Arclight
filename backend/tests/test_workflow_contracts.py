@@ -198,7 +198,7 @@ def test_unresolved_gateway_usage_cannot_claim_zero_or_final_cost():
 
 def test_run_contract_reads_latest_reconciliation_once_without_disclosing_evidence(client, episode):
     run_id = UUID(start(client, episode).json()["run_id"])
-    selected = route(maximum_cost=None)
+    selected = route()
     call_request = request(episode, selected, task="script", workflow_id=run_id)
     factory = client.app.state.session_factory
 
@@ -247,7 +247,7 @@ def test_run_exposes_usage_without_a_budget(client, episode):
 
 def test_call_without_receipt_keeps_outcome_and_actual_usage_unknown(client, episode):
     run_id = UUID(start(client, episode).json()["run_id"])
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     call_request = request(episode, selected, task="script", workflow_id=run_id)
     with client.app.state.session_factory.begin() as db:
         admit(db, call_request, selected, GatewayPolicy())

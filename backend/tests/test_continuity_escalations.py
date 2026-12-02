@@ -223,9 +223,7 @@ def test_quoted_review_can_complete_and_preserves_the_original_usage_scope(
     with client.app.state.session_factory.begin() as db:
         db.get(WorkflowRun, reviewer_case["run_id"]).status = "SUCCEEDED"
     # Pricing is frozen at run creation; changing current settings must not alter it.
-    settings.model_gateway_policy = GatewayPolicy(
-        text_maximum_cost="1", pricing_version="qa06-budget:1"
-    )
+    settings.model_gateway_policy = GatewayPolicy()
     created = client.post(
         f"/api/v1/episodes/{episode['id']}/storyboard-runs",
         headers={"Idempotency-Key": uuid4().hex},

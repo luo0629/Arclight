@@ -25,8 +25,6 @@ from test_continuity_revisions import (
 )
 from test_continuity_routing import new_review_run, route
 from test_continuity_rules import rules_storage as rules_storage
-from test_generation_accounting import ledger, usage
-from test_generation_budget import priced
 from test_generation_candidates import candidates, generate, ingest
 from test_generation_delivery import Provider, deliver, event_for, retry_due
 from test_generation_reconciliation import QueryFake, query
@@ -92,10 +90,9 @@ def observe_candidate(client, episode, settings, model_service, case, candidate)
     }
 
 
-def test_historical_budget_does_not_block_revision_or_duplicate_its_quote(
-    client, episode, revision_case, monkeypatch
+def test_historical_budget_does_not_block_revision(
+    client, episode, revision_case
 ):
-    priced(monkeypatch)
     project_id = episode["project_id"]
     with client.app.state.session_factory.begin() as db:
         db.get(Project, UUID(project_id)).budget_limit = Decimal("0.01")
@@ -105,13 +102,8 @@ def test_historical_budget_does_not_block_revision_or_duplicate_its_quote(
     after = execution_counts(client)
     assert after["generation_jobs"] == before["generation_jobs"] + 1
     assert after["generation_attempts"] == before["generation_attempts"]
-    assert usage(client, project_id)[1] == 2
-    entries = ledger(client, project_id)
-    revision_entries = [row for row in entries if row["job_id"] == response.json()["job_id"]]
-    assert len(revision_entries) == 1 and Decimal(revision_entries[0]["reserved"]) == 2
     replay = request_revision(client, revision_case, key="budget-command")
     assert replay.status_code == 200 and replay.json() == response.json()
-    assert ledger(client, project_id) == entries
     assert execution_counts(client) == after
 
 
@@ -160,10 +152,9 @@ def test_batch_problem_item_retry_preserves_successful_siblings_and_original_inp
     assert len(candidates(client, episode["project_id"], job)) == 1
 
 
-def test_unknown_result_keeps_reservation_and_never_resends_before_reconciliation(
-    client, episode, revision_case, monkeypatch
+def test_unknown_result_never_resends_before_reconciliation(
+    client, episode, revision_case
 ):
-    priced(monkeypatch)
     revision = checked_request(client, revision_case)
     job = revision_job(client, revision_case, revision)
     provider = Provider(
@@ -179,7 +170,6 @@ def test_unknown_result_keeps_reservation_and_never_resends_before_reconciliatio
     assert request_revision(client, revision_case).status_code == 409
     assert deliver(client, job, provider, event) == "RESULT_UNKNOWN"
     assert len(provider.requests) == 1 and execution_counts(client) == before
-    assert usage(client, episode["project_id"])[1] == 2
     with client.app.state.session_factory() as db:
         attempt_id = db.scalar(
             select(GenerationAttempt.id).where(GenerationAttempt.job_id == UUID(job["id"]))
@@ -198,7 +188,6 @@ def test_unknown_result_keeps_reservation_and_never_resends_before_reconciliatio
     assert reconciled.status_code == 200 and reconciled.json()["status"] == "SUCCEEDED", (
         reconciled.text
     )
-    assert usage(client, episode["project_id"]) == (1, 0)
     with client.app.state.session_factory() as db:
         attempt_id = db.scalar(
             select(GenerationAttempt.id).where(GenerationAttempt.job_id == UUID(job["id"]))

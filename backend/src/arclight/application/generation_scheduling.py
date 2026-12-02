@@ -154,10 +154,10 @@ def retry_after_failure(
         schedule_for(db, job).blocked_code = "ATTEMPT_LIMIT"
         diagnose(db, job, "ATTEMPT_LIMIT", error)
         return False
-    from arclight.application.generation_budget import reserve_execution
+    from arclight.application.generation_attempts import validate_execution_scope
 
     try:
-        reserve_execution(db, job)
+        validate_execution_scope(db, job)
     except DomainError as exc:
         if not automatic:
             raise

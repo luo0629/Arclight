@@ -243,12 +243,10 @@ test("Producer answers the exact saved question by keyboard after refresh and re
   );
   expect(conflicting.status()).toBe(409);
   const budget = panel.getByRole("region", {
-    name: "Producer 费用与用量",
+    name: "Producer 执行统计",
     exact: true,
   });
-  await expect(
-    budget.getByText("按已知用量记录", { exact: true }),
-  ).toBeVisible();
+  await expect(budget.getByText("模型调用", { exact: true })).toBeVisible();
   await budget.scrollIntoViewIfNeeded();
   await expect(budget).toBeInViewport();
   await budget.screenshot({
@@ -601,9 +599,9 @@ test("Producer displays unknown costs and sends recovery for the exact pending c
     can_replan: false,
     budget: {
       ...saved.budget,
-      actual_cost: "0.125000",
-      pending_estimate: "0.250000",
-      unknown_cost: true,
+      model_calls: 2,
+      tool_calls: 1,
+      delegations: 1,
     },
   };
   const writes: unknown[] = [];
@@ -624,14 +622,12 @@ test("Producer displays unknown costs and sends recovery for the exact pending c
   await page.reload();
   await closeDirectory(page);
   const panel = progress(page);
-  await expect(panel.getByText("有费用待核账", { exact: true })).toBeVisible();
-  await expect(panel.getByText("0.125000 USD", { exact: true })).toBeVisible();
-  await expect(panel.getByText("0.250000 USD", { exact: true })).toBeVisible();
   await expect(panel.getByText(/外部结果尚未确认/)).toBeVisible();
   const budget = panel.getByRole("region", {
-    name: "Producer 费用与用量",
+    name: "Producer 执行统计",
     exact: true,
   });
+  await expect(budget.getByText("模型调用", { exact: true })).toBeVisible();
   await budget.scrollIntoViewIfNeeded();
   await expect(budget).toBeInViewport();
   await budget.screenshot({
@@ -664,9 +660,9 @@ test("Producer displays unknown costs and sends recovery for the exact pending c
   expect(projection.revision).toBe(saved.revision);
   expect(projection.budget).toEqual({
     ...saved.budget,
-    actual_cost: "0.125000",
-    pending_estimate: "0.250000",
-    unknown_cost: true,
+    model_calls: 2,
+    tool_calls: 1,
+    delegations: 1,
   });
 });
 

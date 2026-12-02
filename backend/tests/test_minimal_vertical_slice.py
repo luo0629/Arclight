@@ -29,7 +29,6 @@ from test_continuity_selection import approve, target_rows
 from test_continuity_workflow import BatchImages, make_job, work_for
 from test_continuity_workflow_recovery import run_work
 from test_director_creation import install as install_director
-from test_generation_budget import priced
 from test_generation_candidates import candidates, ingest
 from test_generation_delivery import deliver
 from test_human_reviews import decide, resume
@@ -147,7 +146,6 @@ def test_short_story_review_revision_human_selection_default_timeline_and_real_m
     )
     assert created.status_code == 201, created.text
     episode = created.json()
-    priced(monkeypatch, "1", "test16-offline-quote:1")
     settings.llm_agent_capabilities = settings.llm_agent_capabilities.model_copy(
         update={"max_input_images": 8}
     )

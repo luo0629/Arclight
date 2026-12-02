@@ -198,7 +198,7 @@ export default function MediaTasks({
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            查看每次尝试、历史供应商、排队和费用，再根据任务状态恢复执行。进行中的任务会自动刷新。
+            查看每次尝试、历史供应商与排队情况，再根据任务状态恢复执行。进行中的任务会自动刷新。
           </p>
           <Button
             variant="outline"
@@ -211,7 +211,7 @@ export default function MediaTasks({
         </div>
         {!writable && (
           <p className="text-sm text-muted-foreground">
-            当前为只读状态，可查看任务与费用。
+            当前为只读状态，可查看任务记录。
           </p>
         )}
         {state.notice && <Notice>{state.notice}</Notice>}
@@ -233,7 +233,7 @@ export default function MediaTasks({
             </h3>
             <p>
               {state.offset === 0
-                ? "从项目现有的画面、配音或素材生成入口发起任务后，可在这里查看执行与费用。"
+                ? "从项目现有的画面、配音或素材生成入口发起任务后，可在这里查看执行记录。"
                 : "返回上一页查看已有任务，或刷新项目媒体任务。"}
             </p>
           </EmptyState>

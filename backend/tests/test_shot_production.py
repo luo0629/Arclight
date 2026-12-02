@@ -111,7 +111,6 @@ def test_independent_shots_partial_failure_and_same_key_replay_keep_success(clie
     assert create_shot(client, episode["project_id"], second).status_code == 201
     _, latest = production(client, episode, board)
     assert latest["shots"][0]["job"]["id"] == original["id"]
-    assert latest["shots"][0]["job"]["maximum_cost"] == "0.000000"
     with client.app.state.session_factory() as db:
         assert db.scalar(select(func.count()).select_from(GenerationJob)) == 2
 

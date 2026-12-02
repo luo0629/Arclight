@@ -8,7 +8,6 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from arclight.application.commands import require_project
-from arclight.application.generation_budget import quote_job
 from arclight.application.generation_targets import require_available_shot
 from arclight.application.media_services import selection_for_job
 from arclight.application.production_versions import check_media
@@ -221,20 +220,17 @@ def prepare_shot_revision(
     )
     service = selection_for_job(db, found.job)
     frozen_service = service.private_snapshot() if service else None
-    quote = quote_job(db, payload, actor=actor, frozen_service=frozen_service)
     confirmation = digest(
         {
             "intent": intent.model_dump(mode="json"),
             "source": found.source.model_dump(mode="json"),
             "payload": payload.model_dump(mode="json"),
-            "quote": quote.model_dump(mode="json") if quote is not None else None,
             "capability": capability.model_dump(mode="json"),
         }
     )
     preview = ShotRevisionPreview(
         intent=intent,
         source=found.source,
-        quote=quote,
         confirmation_digest=confirmation,
         preserved_constraints=found.constraints,
     )

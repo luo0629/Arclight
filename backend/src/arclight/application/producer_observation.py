@@ -12,7 +12,6 @@ from arclight.application.agent_runtime_state import scope_for_run
 from arclight.application.agent_tools import AgentToolContext, available_agent_tools
 from arclight.application.art_concept_jobs import concept_jobs, concept_origin
 from arclight.application.commands import require_run
-from arclight.application.costs import cost_facts
 from arclight.application.gateway_accounting import latest_receipt
 from arclight.application.gateway_text import execution_actor
 from arclight.application.human_reviews import require_review_actor, review_blocker
@@ -37,7 +36,6 @@ from arclight.core.errors import DomainError
 from arclight.domain.agent_model import AgentModelRequest, AgentUserMessage
 from arclight.domain.agent_runtime import AgentHumanDecision, HumanDecisionRequest
 from arclight.domain.agent_tools import IdempotencyKey
-from arclight.domain.costs import CostEntry
 from arclight.domain.human_reviews import HumanDecision, ReviewSnapshot
 from arclight.domain.producer_observation import (
     ObservedProducerTask,
@@ -643,19 +641,6 @@ def _tasks(
     return observed, [task.task_key for task in record.plan.tasks if task.task_key in affected]
 
 
-def _external_costs(db: Session, root: WorkflowRun, project_id: UUID) -> list[dict]:
-    facts = cost_facts(project_id)
-    rows = db.execute(
-        select(facts)
-        .where(~((facts.c.source == "TEXT") & (facts.c.task_id == root.id)))
-        .order_by(facts.c.source, facts.c.id)
-    ).mappings()
-    return [
-        CostEntry(**row, cost_is_estimate=row["actual_cost"] is None).model_dump(mode="json")
-        for row in rows
-    ]
-
-
 def _stable_research(result: InvestigateProjectResult) -> dict:
     stable = result.model_dump(
         mode="json", exclude={"read_at", "evidence_sha256", "runtime_budget"}
@@ -664,19 +649,10 @@ def _stable_research(result: InvestigateProjectResult) -> dict:
         if read["kind"] == "project":
             # The project checksum captures planning inputs. Keep the timestamp in the saved read.
             read.pop("updated_at")
-    if stable["budget"] is not None:
-        stable["budget"].pop("project_costs")
-        stable["budget"].pop("episode_costs")
     stable["unknown"] = [
         row
         for row in stable["unknown"]
-        if row["code"]
-        not in {
-            "AGENT_LIMITS_UNAVAILABLE",
-            "AGENT_COST_UNKNOWN",
-            "UNPRICED_COST",
-            "UNCONFIRMED_COST",
-        }
+        if row["code"] != "AGENT_LIMITS_UNAVAILABLE"
     ]
     return stable
 
@@ -711,22 +687,19 @@ class FrozenProducerObservation:
 def _observation_view(value: dict) -> ProducerObservation:
     # Verify the original JSON separately. Only retire policy fields in the read view.
     retired = {
-        "budget": {
-            "project_limit",
-            "policy_revision",
-            "task_limit",
-            "episode_limit",
-            "batch_limit",
-            "warning_percent",
-            "max_candidates_per_target",
+        "runtime_budget": {
+            "limits",
+            "deadline_at",
+            "actual_cost",
+            "pending_estimate",
+            "unknown_cost",
         },
-        "runtime_budget": {"limits", "deadline_at"},
     }
     projected = dict(value)
     for name in ("overview", "reviews"):
-        research = dict(value[name])
+        research = {key: val for key, val in value[name].items() if key != "budget"}
         for field, fields in retired.items():
-            if research[field] is not None:
+            if research.get(field) is not None:
                 research[field] = {
                     key: val for key, val in research[field].items() if key not in fields
                 }
@@ -774,7 +747,6 @@ def _collect(
             "overview": _stable_research(overview),
             "reviews": _stable_research(reviews),
             "tasks": [task.model_dump(mode="json") for task in tasks],
-            "external_costs": _external_costs(db, root, control.project_id),
             "human": human.model_dump(mode="json") if human else None,
         }
     )

@@ -78,9 +78,6 @@ const eventText: Record<string, string> = {
   "continuity_revision.requested": "已请求画面修订",
   "continuity_feedback.decided": "连续性反馈已确认",
   "video_review.routed": "视频时序审查已路由",
-  "narrative_review.started": "开始叙事审查",
-  "narrative_review.approved": "叙事审查通过",
-  "narrative_review.rejected": "叙事审查驳回",
   "producer.observed": "制片已更新进度观察",
   "production.coordinate": "制片正在协调专业任务",
   "production.reconciled": "生产状态已对账",
@@ -128,9 +125,6 @@ const eventText: Record<string, string> = {
   "render.cancel_requested": "已请求取消渲染",
   "render.version_registered": "成片版本已登记",
   "context.evidence_appended": "已补充任务上下文证据",
-  "budget.reserved": "已预估任务费用",
-  "budget.settled": "费用已结算",
-  "budget.billing_pending": "费用待供应商核账",
 };
 
 export function eventTypeText(type: string): string {

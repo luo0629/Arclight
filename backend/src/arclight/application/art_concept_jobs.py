@@ -1,12 +1,10 @@
-"""Authoritative links from a frozen art plan to original generation jobs and fees."""
+"""Authoritative links from a frozen art plan to original generation jobs."""
 
-from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from arclight.application.generation_accounting import costs
 from arclight.core.errors import DomainError
 from arclight.domain.art_concepts import CONCEPT_WORKFLOW_VERSION, ArtConceptPlan
 from arclight.domain.versions import digest
@@ -96,19 +94,7 @@ def validate_concept_execution(db: Session, job: GenerationJob) -> None:
         raise DomainError("USER_NOT_AUTHORIZED", "原概念图生成授权已撤销", 403)
 
 
-def concept_costs(db: Session, root_run_id: UUID, *, exclude_jobs=frozenset()):
-    actual = pending = Decimal("0")
-    for job in concept_jobs(db, root_run_id=root_run_id):
-        if job.id in exclude_jobs:
-            continue
-        spent, held = costs(db, job.project_id, job_id=job.id)
-        actual += spent
-        pending += held
-    return actual, pending
-
-
 def concept_round(db: Session, job: GenerationJob) -> dict:
-    actual, reserved = costs(db, job.project_id, job_id=job.id)
     uncertain = job.status in {"RESULT_UNKNOWN", "RECONCILING", "MANUAL_REVIEW"}
     candidates = []
     for candidate in db.scalars(
@@ -132,8 +118,6 @@ def concept_round(db: Session, job: GenerationJob) -> dict:
         "job_id": str(job.id),
         "status": job.status,
         **(concept_origin(db, job) or {}),
-        "actual_cost": None if reserved or uncertain else str(actual),
-        "reserved_cost": str(reserved),
         "outcome_uncertain": uncertain,
         "candidates": candidates,
     }

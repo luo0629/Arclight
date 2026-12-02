@@ -120,7 +120,6 @@ export async function mediaFixture(page: Page) {
     [jobs[0].id, [createAttempt(jobs[0])]],
   ]);
   const calls = new Map<string, Record<string, unknown>[]>();
-  const costEntries = new Map<string, Record<string, unknown>[]>();
   const deadLetters = new Map<string, Record<string, unknown>>();
   const schedules = new Map<string, Record<string, unknown>>();
   const mutations: Mutation[] = [];
@@ -131,7 +130,6 @@ export async function mediaFixture(page: Page) {
     archived: boolean;
     listStatus?: number;
     detailStatus?: number;
-    costStatus?: number;
     attemptStatus?: number;
     queueStatus?: number;
     retryUnchanged?: boolean;
@@ -140,17 +138,6 @@ export async function mediaFixture(page: Page) {
     replayDropOnce?: boolean;
     jobRead?: ReadHandler;
   } = { role: "owner", archived: false };
-  const totals = {
-    estimated_cost: "0.250000" as string | null,
-    actual_cost: null as string | null,
-    pending_estimate: "0.250000",
-    projected_cost: null as string | null,
-    entry_count: 1,
-    confirmed_count: 0,
-    estimated_count: 1,
-    unpriced_count: 1,
-    cost_is_estimate: true,
-  };
   const queue = {
     observed_at: now,
     scheduler_heartbeat_at: now,
@@ -174,7 +161,6 @@ export async function mediaFixture(page: Page) {
     })),
   };
   const base = `/api/v1/projects/${project.id}/generation-jobs`;
-  const costsBase = `/api/v1/projects/${project.id}/costs`;
   const fail = (route: Route, status: number, code: string, message: string) =>
     route.fulfill({
       status,
@@ -214,49 +200,6 @@ export async function mediaFixture(page: Page) {
         json: Array.isArray(original)
           ? original.map(archive)
           : archive(original),
-      });
-    }
-    if (path === costsBase || path === costsBase + "/entries") {
-      reads.push(request.url());
-      if (control.costStatus)
-        return fail(
-          route,
-          control.costStatus,
-          "COSTS_UNAVAILABLE",
-          "费用记录暂不可读",
-        );
-      const jobId = url.searchParams.get("task_id")!;
-      if (path === costsBase)
-        return route.fulfill({
-          json: {
-            summary: totals,
-            groups: [],
-            total_groups: 0,
-            generated_at: now,
-          },
-        });
-      const items = costEntries.get(jobId) ?? [
-        {
-          id: id(),
-          source: "MEDIA",
-          task_id: jobId,
-          task_type: "IMAGE",
-          provider: "billed-provider",
-          model: "billed-model",
-          attempt_no: 1,
-          attempt_id: attempts.get(jobId)?.[0]?.id ?? null,
-          call_id: null,
-          input_manifest_id: jobs.find((row) => row.id === jobId)
-            ?.input_manifest_id,
-          trace_id: "ui05-cost-trace",
-          actual_cost: null,
-          estimated_cost: "0.250000",
-          pending_estimate: "0.250000",
-          cost_is_estimate: true,
-        },
-      ];
-      return route.fulfill({
-        json: { items: slice(items, url, 10), total: items.length },
       });
     }
     if (!path.startsWith(base)) return route.fallback();
@@ -381,19 +324,10 @@ export async function mediaFixture(page: Page) {
     } else if (command === "resolve") {
       const receipt = body.receipt as {
         status: MediaStatus | "NOT_ACCEPTED";
-        cost?: string;
       };
       job.status =
         receipt.status === "NOT_ACCEPTED" ? "RETRY_WAIT" : receipt.status;
       job.status_label = `服务端状态 ${job.status}`;
-      if (receipt.cost) {
-        totals.actual_cost = receipt.cost;
-        totals.projected_cost = receipt.cost;
-        totals.pending_estimate = "0.000000";
-        totals.cost_is_estimate = false;
-        totals.confirmed_count = 1;
-        totals.estimated_count = 0;
-      }
     } else if (command === "replay") {
       if (!key) return fail(route, 422, "MISSING_KEY", "缺少幂等键");
       const createdJob = createJob("CREATED", job.episode_id);
@@ -456,11 +390,9 @@ export async function mediaFixture(page: Page) {
     jobs,
     attempts,
     calls,
-    costEntries,
     deadLetters,
     schedules,
     control,
-    totals,
     queue,
     mutations,
     reads,

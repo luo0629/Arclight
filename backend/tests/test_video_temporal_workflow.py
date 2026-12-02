@@ -3,7 +3,6 @@
 import base64
 import io
 import json
-from decimal import Decimal
 from uuid import UUID, uuid4
 
 import av
@@ -76,9 +75,6 @@ def test_real_temporal_pixels_locate_midclip_defects_then_fresh_revision_runs_sa
     model_service,
 ):
     case = formal_video_case
-    settings.model_gateway_policy = settings.model_gateway_policy.model_copy(
-        update={"text_maximum_cost": Decimal("1"), "pricing_version": "temporal-fixture/1"}
-    )
     seen = []
 
     def review_response(request):

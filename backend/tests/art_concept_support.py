@@ -29,9 +29,7 @@ def start_concepts(
     spec_patch=None,
     minimum=None,
 ):
-    settings.model_gateway_policy = GatewayPolicy(
-        text_maximum_cost="0", pricing_version="concept-test:1"
-    )
+    settings.model_gateway_policy = GatewayPolicy()
     source = script(client, f"/api/v1/episodes/{episode['id']}")
     spec = payload()["spec"] | {
         "context": {},

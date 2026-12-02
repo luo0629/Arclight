@@ -21,7 +21,6 @@ import ShotImageCandidates from "./shot-image-candidates";
 import ShotVideoCandidates from "@/features/video/components/shot-video-candidates";
 import {
   batchActions,
-  budgetTotal,
   type BatchAction,
   type ImageConfiguration,
   type ProductionShot,
@@ -119,8 +118,7 @@ export function ProductionBody({
         message?: string;
         capabilities?: { max_batch_size: number };
       }>(`/projects/${projectId}/generation-jobs/services/image/configuration`);
-      if (!next.enabled)
-        throw new Error(next.message ?? "图像服务未启用或缺少可信报价。");
+      if (!next.enabled) throw new Error(next.message ?? "图像服务未启用。");
       if (!next.capabilities) throw new Error("图像服务没有声明批量生成能力。");
       const maximum = next.capabilities.max_batch_size;
       setMaximumBatch(maximum);
@@ -162,7 +160,6 @@ export function ProductionBody({
     ).length ?? 0;
   const accepted =
     batch?.items.filter((item) => item.phase === "accepted").length ?? 0;
-  const total = batch ? budgetTotal(batch.items) : null;
   const exactShot = shotId ? data.shots[0] : undefined;
   const exactCandidate =
     exactShot &&
@@ -493,7 +490,7 @@ export function ProductionBody({
               )
             }
           >
-            预览数量与费用
+            预览批量提交
           </Button>
         </fieldset>
       )}
@@ -511,13 +508,6 @@ export function ProductionBody({
             {batch.items.filter((item) => item.phase !== "blocked").length} 项 ·
             未提交{" "}
             {batch.items.filter((item) => item.phase === "blocked").length} 项
-          </p>
-          <p>
-            预计费用：
-            {total === null ? "部分项目暂无报价" : `${total} USD`}
-          </p>
-          <p className="text-sm text-muted-foreground">
-            估算对应本次请求。失败任务重试可能产生供应商费用。
           </p>
           {batch.comment && (
             <p className="whitespace-pre-wrap">审核意见：{batch.comment}</p>
@@ -541,8 +531,7 @@ export function ProductionBody({
                         ? "提交失败"
                         : item.phase === "unknown"
                           ? "结果待确认"
-                          : "等待确认"}{" "}
-                  · {item.cost === null ? "无可用报价" : `${item.cost} USD`}
+                          : "等待确认"}
                 </span>
                 <p className="break-all text-sm">{item.result}</p>
                 {item.candidate && (
@@ -560,7 +549,7 @@ export function ProductionBody({
             {batch.items.filter((item) => item.phase === "unknown").length} 项
           </p>
           <Button
-            disabled={disabled || !data.writable || !ready || total === null}
+            disabled={disabled || !data.writable || !ready}
             onClick={() => void execute().then(() => onChanged?.())}
           >
             {batch.items.some((item) => item.attempted)

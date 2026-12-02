@@ -1,7 +1,6 @@
 """Media envelopes and private downloads have no project byte ceiling."""
 
 import base64
-from decimal import Decimal
 from io import BytesIO
 from uuid import uuid4
 
@@ -39,8 +38,6 @@ def test_openai_accepts_large_inline_image_and_preserves_exact_private_bytes(
     settings.image_service = OpenAIImageSettings(
         enabled=True,
         api_key=SecretStr("synthetic-provider-key"),
-        maximum_cost_per_image=Decimal("0.5"),
-        pricing_version="synthetic-price:1",
     )
     spec = image_request(settings)["spec"]
     spec["output_spec"]["format"] = "png"

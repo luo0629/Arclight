@@ -15,19 +15,16 @@ from test_agent_model import model_service as model_service
 from test_art_review_workflow import decide
 from test_art_workflow import drive, progress, proposal
 from test_concurrency import require_postgres
-from test_generation_budget import priced
 from test_generation_candidates import ingest
 from test_generation_delivery import deliver
 from test_generation_jobs import capture, payload
 
 from arclight.application.agent_external_waits import queue_ready_external
-from arclight.application.agent_limits import action_usage
 from arclight.application.agent_tools import execute_agent_tool
 from arclight.application.art_concept_jobs import concept_jobs, concept_origin
 from arclight.application.art_direction import art_direction_registry
 from arclight.application.art_research_assets import read_reference
 from arclight.application.asset_objects import object_path
-from arclight.application.generation_accounting import costs
 from arclight.application.generation_attempts import finish_attempt, start_attempt
 from arclight.application.generation_candidates import require_candidate_review
 from arclight.core.errors import DomainError
@@ -39,7 +36,6 @@ from arclight.persistence.agent_loops import AgentLoop
 from arclight.persistence.art_proposals import ArtApprovedVersion
 from arclight.persistence.base import utcnow
 from arclight.persistence.generation import GenerationAttempt, GenerationJob
-from arclight.persistence.generation_accounting import GenerationBudgetReservation
 from arclight.persistence.generation_candidates import GenerationCandidate
 from arclight.persistence.generation_scheduling import GenerationSchedule
 from arclight.persistence.models import (
@@ -146,7 +142,6 @@ def test_round_replay_uses_original_job_quote_and_reservation_and_rejects_change
     assert skipped.error.code == "ART_CONCEPT_ROUND_INVALID"
     with client.app.state.session_factory() as db:
         assert len(concept_jobs(db, run_id=UUID(run_id))) == 1
-        assert db.scalar(select(func.count()).select_from(GenerationBudgetReservation)) == 1
 
 
 def test_revision_requires_real_comparison_and_cross_run_observation_is_forbidden(
@@ -176,21 +171,9 @@ def test_revision_requires_real_comparison_and_cross_run_observation_is_forbidde
     assert observed.status == "FAILED" and observed.error.code == "NOT_FOUND"
 
 
-def test_root_records_concept_estimate_without_a_budget_gate(
-    client, episode, settings, model_service, monkeypatch
+def test_original_generation_retry_retains_prior_attempt(
+    client, episode, settings, model_service
 ):
-    priced(monkeypatch, "1")
-    run_id, _, _, sent, _ = waiting(client, episode, settings, model_service, count=5)
-    assert len(sent) == 3
-    with client.app.state.session_factory() as db:
-        assert len(concept_jobs(db, run_id=UUID(run_id))) == 1
-        assert action_usage(db, UUID(run_id))["pending_estimate"] == Decimal("5")
-
-
-def test_original_generation_retry_retains_prior_concept_charges(
-    client, episode, settings, model_service, monkeypatch
-):
-    priced(monkeypatch, "1")
     run_id, _, original, _, _ = waiting(client, episode, settings, model_service)
     job_id = UUID(original["job_id"])
     with client.app.state.session_factory.begin() as db:
@@ -204,7 +187,6 @@ def test_original_generation_retry_retains_prior_concept_charges(
             error_code="PROVIDER_FAILED",
             cost=Decimal("1"),
         )
-        assert action_usage(db, UUID(run_id))["actual_cost"] == Decimal("1")
         revision = job.revision
     retry = client.post(
         f"/api/v1/projects/{episode['project_id']}/generation-jobs/{job_id}/retry",
@@ -213,13 +195,11 @@ def test_original_generation_retry_retains_prior_concept_charges(
     assert retry.status_code == 200 and retry.json()["status"] == "RETRY_WAIT", retry.text
     with client.app.state.session_factory() as db:
         assert db.get(GenerationJob, job_id).attempt_count == 1
-        assert costs(db, UUID(episode["project_id"]), job_id=job_id) == (Decimal("1"), Decimal("2"))
 
 
-def test_cancelling_external_wait_before_submission_releases_only_original_unspent_reservation(
-    client, episode, settings, model_service, monkeypatch
+def test_cancelling_external_wait_before_submission_cancels_original_job(
+    client, episode, settings, model_service
 ):
-    priced(monkeypatch, "1")
     run_id, _, original, sent, _ = waiting(client, episode, settings, model_service)
     response = client.post(f"/api/v1/runs/{run_id}/cancel")
     assert response.status_code == 200, response.text
@@ -228,15 +208,13 @@ def test_cancelling_external_wait_before_submission_releases_only_original_unspe
     with client.app.state.session_factory() as db:
         job = db.get(GenerationJob, UUID(original["job_id"]))
         assert job.status == "CANCELLED" and job.attempt_count == 0
-        assert costs(db, job.project_id, job_id=job.id) == (Decimal("0"), Decimal("0"))
         assert db.scalar(select(func.count()).select_from(GenerationCandidate)) == 0
         assert db.scalar(select(func.count()).select_from(ArtApprovedVersion)) == 0
 
 
-def test_unknown_result_is_observed_once_never_retried_or_shown_as_zero_and_cancel_keeps_hold(
-    client, episode, settings, model_service, monkeypatch
+def test_unknown_result_is_observed_once_never_retried_and_cancel_keeps_unknown(
+    client, episode, settings, model_service
 ):
-    priced(monkeypatch, "1")
     run_id, _, original, sent, _ = waiting(client, episode, settings, model_service)
 
     class Unknown(MockMediaSubmissionProvider):
@@ -251,7 +229,7 @@ def test_unknown_result_is_observed_once_never_retried_or_shown_as_zero_and_canc
     assert deliver(client, {"id": original["job_id"]}, provider) == "RESULT_UNKNOWN"
     assert provider.calls == 1
     detail = progress(client, run_id)["concept_rounds"][0]
-    assert detail["actual_cost"] is None and Decimal(detail["reserved_cost"]) == 2
+    assert detail["outcome_uncertain"] is True
     assert queue_ready_external(client.app.state.session_factory, settings) == 1
     drive(client, settings, run_id)
     assert progress(client, run_id)["operations"][0]["status"] == "WAITING_HUMAN"
@@ -269,7 +247,6 @@ def test_unknown_result_is_observed_once_never_retried_or_shown_as_zero_and_canc
         job = db.get(GenerationJob, UUID(original["job_id"]))
         assert job.status == "RESULT_UNKNOWN" and job.attempt_count == 1
         assert job.cancel_requested_at is not None
-        assert costs(db, job.project_id, job_id=job.id) == (Decimal("0"), Decimal("2"))
         assert not progress(client, run_id)["delivery"]
 
 
@@ -570,7 +547,6 @@ def test_postgres_competing_concept_transactions_preserve_one_effect(
     with client.app.state.session_factory() as db:
         assert len(concept_jobs(db, run_id=UUID(run_id))) == 1
         assert db.scalar(select(func.count()).select_from(AgentLoop)) == 1
-        assert db.scalar(select(func.count()).select_from(GenerationBudgetReservation)) == 1
         assert db.scalar(select(func.count()).select_from(ArtApprovedVersion)) == (
             3 if phase == "approve" else 0
         )

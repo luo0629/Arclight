@@ -103,9 +103,7 @@ def install(
         install_revision(writer.append, monkeypatch, settings)
     else:
         install_writer(writer.append, monkeypatch, settings)
-    settings.model_gateway_policy = GatewayPolicy(
-        text_maximum_cost="0", pricing_version="direct02:1"
-    )
+    settings.model_gateway_policy = GatewayPolicy()
     sent, errors = [], []
 
     def respond(request):

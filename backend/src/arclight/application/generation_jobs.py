@@ -12,7 +12,6 @@ from sqlalchemy.orm import Session
 from arclight.application.audit import audit
 from arclight.application.commands import require_project
 from arclight.application.dependencies import exact_version, lock_dependency_graph
-from arclight.application.generation_budget import quote_job
 from arclight.application.generation_events import enqueue_dispatch
 from arclight.application.generation_scheduling import schedule_for
 from arclight.application.generation_targets import require_available_target
@@ -146,7 +145,6 @@ def create_job(
     service = select_for_spec(db, actor, payload.spec, payload.task_type, frozen_service)
     if service is not None:
         require_project(db, project_id, service.created_by, write=True)
-    budget_quote = quote_job(db, payload, actor=actor, frozen_service=frozen_service)
     require_available_target(db, payload.target_asset_id)
     inputs = []
     prompt_sources = []
@@ -318,7 +316,6 @@ def create_job(
                     else {}
                 ),
                 "provider_capabilities": capabilities.model_dump(mode="json"),
-                "budget_quote": budget_quote.model_dump(mode="json") if budget_quote else None,
                 **(
                     {"prompt_composition": prompt_composition}
                     if prompt_composition is not None
@@ -348,26 +345,11 @@ def create_job(
     db.add(job)
     db.flush()
     bind_selection(db, job, service)
-    from arclight.persistence.generation_budget import GenerationBudgetQuote
-
-    if budget_quote is not None:
-        db.add(
-            GenerationBudgetQuote(
-                job_id=job.id,
-                maximum_cost=budget_quote.maximum_cost,
-                currency=budget_quote.currency,
-                pricing_version=budget_quote.pricing_version,
-                candidate_count=payload.spec.batch_size,
-            )
-        )
-    from arclight.application.generation_accounting import reserve_next
-
     db.flush()
     if short_drama_run_id is not None:
         from arclight.application.short_drama_budget import bind_media_job
 
         bind_media_job(db, short_drama_run_id, job)
-    reserve_next(db, job, budget_quote.maximum_cost if budget_quote else None)
     from arclight.application.production_versions import capture_media
 
     capture_media(

@@ -39,7 +39,7 @@ from arclight.persistence.models import Episode, OutboxEvent, Project, WorkflowR
 
 
 def begin(client, episode, settings, *, key="start-producer", **payload):
-    settings.model_gateway_policy = GatewayPolicy(text_maximum_cost="0", pricing_version="prod04:1")
+    settings.model_gateway_policy = GatewayPolicy()
     factory = client.app.state.session_factory
     with factory.begin() as db:
         actor = db.get(Project, UUID(episode["project_id"])).owner_id

@@ -16,14 +16,13 @@ from test_asset_selection import approved
 from test_assets import create
 from test_collaboration import register
 from test_concurrency import require_postgres
-from test_generation_budget import priced
 from test_generation_delivery import Provider, deliver
 from test_generation_jobs import capture_ok, payload
 from test_model_gateway import request, route
 
 from arclight.application import production_events
 from arclight.application.model_gateway import invoke
-from arclight.application.production_event_handlers import MediaStageHandler, StagePlan
+from arclight.application.production_event_handlers import MediaStageHandler
 from arclight.application.production_event_sources import read_source
 from arclight.application.production_events import (
     consume_stage_event,
@@ -417,14 +416,6 @@ def test_dispatch_republishes_broker_failure_lost_message_and_crash_before_ack(c
         assert message.published_at is not None and message.attempt_count == 2
 
 
-class QuotedMedia(MediaStageHandler):
-    def __init__(self, maximum_cost="2"):
-        self.maximum_cost = Decimal(maximum_cost)
-
-    def prepare(self, db, event, state):
-        return StagePlan("WAIT_MEDIA", maximum_cost=self.maximum_cost)
-
-
 @pytest.mark.parametrize("scope", ["project", "episode", "task"])
 def test_stage_events_ignore_historical_budget_thresholds(client, episode, scope):
     from arclight.persistence.generation_budget import GenerationBudgetPolicy
@@ -436,43 +427,14 @@ def test_stage_events_ignore_historical_budget_thresholds(client, episode, scope
             project.budget_limit = Decimal(1)
         else:
             db.add(GenerationBudgetPolicy(project_id=project.id, **{f"{scope}_limit": Decimal(1)}))
-    handlers = {"MEDIA": QuotedMedia()}
-    applied = consume(client, identity, handlers=handlers)
+    applied = consume(client, identity)
     assert applied.disposition == "APPLIED" and applied.reason == "RECONCILED"
-    assert consume(client, identity, handlers=handlers) == applied
+    assert consume(client, identity) == applied
     assert count(client, ProductionEventReceipt) == 1 and count(client, GenerationAttempt) == 0
 
 
-def test_budget_reads_actual_and_outstanding_shared_ledger(client, episode, monkeypatch):
-    priced(monkeypatch, "3")
-    job, identity = media(client, episode)
-    reserved = consume(client, identity)
-    assert Decimal(reserved.budget["reserved"]) == 3
-    assert deliver(client, job) == "SUCCEEDED"
+def test_unknown_text_cost_does_not_block_stage_handler(client, episode):
     selected = route()
-    call = request(episode, selected, task="script", workflow_id=None)
-    invoke(
-        client.app.state.session_factory,
-        call,
-        selected,
-        lambda: "mock",
-        policy=GatewayPolicy(),
-        usage=lambda _: GatewayUsage(actual_cost=Decimal("1")),
-    )
-    result = consume(client, record(client, job["id"]))
-    assert Decimal(result.budget["actual"]) == 1
-    # The provider returned no media bill: the original reservation remains held.
-    assert Decimal(result.budget["reserved"]) == 3
-    # The next zero-cost job retains the same outstanding shared ledger.
-    priced(monkeypatch, "0")
-    _, identity = media(client, episode)
-    applied = consume(client, identity, handlers={"MEDIA": QuotedMedia()})
-    assert applied.disposition == "APPLIED" and count(client, GenerationAttempt) == 1
-    assert Decimal(applied.budget["reserved"]) == 3
-
-
-def test_unknown_text_cost_is_preserved_without_blocking_quoted_handler(client, episode):
-    selected = route(maximum_cost=None, pricing_version="unpriced:1")
     call = request(
         episode, selected, task="script", workflow_id=UUID(start(client, episode).json()["run_id"])
     )
@@ -485,7 +447,7 @@ def test_unknown_text_cost_is_preserved_without_blocking_quoted_handler(client, 
         usage=lambda _: GatewayUsage(),
     )
     _, identity = media(client, episode)
-    applied = consume(client, identity, handlers={"MEDIA": QuotedMedia()})
+    applied = consume(client, identity)
     assert applied.disposition == "APPLIED" and applied.reason == "RECONCILED"
     assert count(client, GenerationAttempt) == 0
 
@@ -558,13 +520,6 @@ def test_consumer_rechecks_saved_notification_against_actual_source(client, epis
     else:
         assert consume(client, identity).reason == code
     assert count(client, GenerationAttempt) == 0
-
-
-@pytest.mark.parametrize("cost", ["-1", "NaN", "Infinity"])
-def test_invalid_handler_cost_cannot_advance(client, episode, cost):
-    _, identity = media(client, episode)
-    result = consume(client, identity, handlers={"MEDIA": QuotedMedia(cost)})
-    assert result.disposition == "BLOCKED" and result.reason == "STAGE_COST_INVALID"
 
 
 def test_missing_handler_remains_blocked_until_explicit_recheck(client, episode):

@@ -97,11 +97,6 @@ export async function shotRevisionFixture(page: Page) {
         .digest("hex"),
       mode_description:
         "按修订要求整图重生成；原图仅供比较，不保证其他像素保持不变。",
-      quote: {
-        maximum_cost: "0.050000",
-        currency: "USD",
-        pricing_version: "ui04-browser-contract/1",
-      },
       preserved_constraints: [
         "原角色身份、已批准参考和负面约束保留；新图必须独立审查。",
       ],

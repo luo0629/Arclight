@@ -7,7 +7,6 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
-from test_generation_accounting import usage as project_costs
 
 from arclight.application.model_gateway import admit, finish, invoke, route_id
 from arclight.application.runtime import execute_run
@@ -39,8 +38,6 @@ def route(**patch):
                     tasks=frozenset({"IMAGE", "script"}),
                     parameters=frozenset({"seed"}),
                 ),
-                maximum_cost=Decimal("2"),
-                pricing_version="trusted:1",
             )
             | patch
         )
@@ -77,7 +74,7 @@ def test_existing_text_entry_uses_gateway(client, episode, settings):
     assert client.get(f"/api/v1/runs/{identity}").json()["status"] == "WAITING_REVIEW"
     with client.app.state.session_factory() as db:
         call = db.scalar(select(GatewayCall).where(GatewayCall.workflow_id == identity))
-        assert call.task == "script" and call.maximum_cost == 0
+        assert call.task == "script" and call.maximum_cost is None
         receipt = db.scalar(select(GatewayReceipt).where(GatewayReceipt.call_id == call.id))
         assert receipt.status == "SUCCEEDED" and receipt.actual_cost == 0
 
@@ -102,10 +99,9 @@ def test_gateway_success_and_idempotent_refusal(client, episode):
         invoke(
             factory, call, selected, lambda: pytest.fail("duplicate billed"), policy=GatewayPolicy()
         )
-    assert project_costs(client, episode["project_id"]) == (1, 0)
 
 
-def test_unknown_call_retains_budget_and_cannot_fallback(client, episode):
+def test_unknown_call_cannot_fallback(client, episode):
 
     selected = route()
     call = request(episode, selected)
@@ -129,7 +125,6 @@ def test_unknown_call_retains_budget_and_cannot_fallback(client, episode):
         receipt = db.scalar(select(GatewayReceipt).where(GatewayReceipt.call_id == row.id))
         assert receipt.status == "RESULT_UNKNOWN" and receipt.actual_cost is None
         assert "secret" not in str(receipt.usage_json)
-    assert project_costs(client, episode["project_id"]) == (0, 2)
 
 
 def api(episode):
@@ -147,7 +142,7 @@ def api(episode):
     ],
 )
 def test_rejection_happens_before_network_or_budget(client, episode, change, code):
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     with pytest.raises(DomainError) as caught:
         invoke(
             client.app.state.session_factory,
@@ -182,7 +177,6 @@ def test_historical_budget_scopes_allow_new_model_calls(client, episode, scope):
         )
         == "result"
     )
-    assert project_costs(client, episode["project_id"]) == (0, 2)
 
 
 def test_unaccepted_call_cannot_be_rebound_to_another_route(client, episode):
@@ -263,7 +257,7 @@ def test_input_rejection_preserves_the_exact_model_receipt(
 
 
 def test_safe_nonacceptance_can_retry_in_another_invocation(client, episode):
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     current = request(episode, selected)
     seen = []
 
@@ -304,7 +298,7 @@ def test_gateway_rejects_obsolete_rate_settings_and_accepts_successive_calls(
 
     with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
         GatewayPolicy(**{f"{scope}_per_minute": 1})
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     for operation in ("first", "next"):
         assert (
             invoke(
@@ -321,7 +315,7 @@ def test_gateway_rejects_obsolete_rate_settings_and_accepts_successive_calls(
 def test_circuit_open_single_probe_recovery_pause_and_cas(client, episode, monkeypatch):
     from arclight.application import model_gateway
 
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     policy = GatewayPolicy(failure_threshold=1, cooldown_seconds=10)
 
     def reject():
@@ -438,21 +432,18 @@ def test_reconcile_is_evidence_based_append_only_and_idempotent(client, episode)
         )
         == "retry"
     )
-    assert project_costs(client, episode["project_id"]) == (3, 0)
     with client.app.state.session_factory() as db:
         assert db.scalar(select(func.count()).select_from(GatewayReceipt)) == 3
 
 
-def test_fake_media_enters_same_gateway_without_double_reservation(client, episode, monkeypatch):
-    from test_generation_budget import priced
+def test_fake_media_enters_same_gateway(client, episode):
     from test_generation_delivery import Provider, deliver
     from test_generation_jobs import capture, capture_ok
 
     from arclight.domain.generation_requests import GenerationResult
     from arclight.providers.media_submission import SubmissionReceipt
 
-    priced(monkeypatch, "2")
-    selected = route(maximum_cost=Decimal("1"))
+    selected = route()
     invoke(
         client.app.state.session_factory,
         request(episode, selected),
@@ -474,12 +465,11 @@ def test_fake_media_enters_same_gateway_without_double_reservation(client, episo
     rows = client.get(api(episode) + "/calls").json()
     assert len(rows) == 2 and rows[1]["generation_attempt_id"]
     assert rows[1]["route"]["capabilities"]["media"]["execution_mode"] == "BOTH"
-    assert project_costs(client, episode["project_id"]) == (3, 2)
 
 
 @pytest.mark.parametrize("action", ["update", "delete", "replace", "truncate"])
 def test_database_enforces_immutable_calls_and_receipts(client, episode, action):
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     invoke(
         client.app.state.session_factory,
         request(episode, selected),
@@ -512,7 +502,7 @@ def test_database_enforces_immutable_calls_and_receipts(client, episode, action)
 def test_downgrade_refuses_to_discard_usage_history(client, episode, migrated):
     from alembic import command
 
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     invoke(
         client.app.state.session_factory,
         request(episode, selected),
@@ -538,9 +528,7 @@ def test_real_text_transport_uses_frozen_connection_and_records_sanitized_usage(
     from arclight.providers.text import MockTextProvider
 
     settings.service_encryption_key = SecretStr(Fernet.generate_key().decode())
-    settings.model_gateway_policy = GatewayPolicy(
-        text_maximum_cost=Decimal("2"), pricing_version="reviewed:1"
-    )
+    settings.model_gateway_policy = GatewayPolicy()
     account(client)
     secret = "gateway-frozen-test-key"
     assert (
@@ -591,12 +579,8 @@ def test_real_text_transport_uses_frozen_connection_and_records_sanitized_usage(
     assert captured == [("https://api.openai.com/v1/chat/completions", "text-model")]
     rows = client.get(api(episode) + "/calls").json()
     assert len(rows) == 1 and rows[0]["route"]["credential_source"] == "ACCOUNT_SNAPSHOT"
-    assert (
-        rows[0]["route"]["pricing_version"] == "reviewed:1"
-        and Decimal(rows[0]["maximum_cost"]) == 2
-    )
     assert rows[0]["usage"]["input_tokens"] == 17 and rows[0]["usage"]["output_tokens"] == 23
-    assert rows[0]["usage"]["actual_cost"] is None and rows[0]["cost_is_estimate"]
+    assert rows[0]["usage"]["actual_cost"] is None
     public = str(rows) + client.get(f"/api/v1/runs/{identity}").text + caplog.text
     assert secret not in public and "changed-test-key" not in public
     assert "encrypted_key" not in str(rows) and "base_url" not in str(rows)
@@ -621,7 +605,7 @@ def test_execution_rechecks_actor_scope_and_read_isolation(client, episode, role
             )
         if role == "disabled":
             db.get(User, identity).disabled = True
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     with pytest.raises(DomainError) as caught:
         invoke(
             client.app.state.session_factory,
@@ -641,7 +625,7 @@ def test_viewer_cannot_pause_or_reconcile_and_cross_project_is_hidden(client, ep
 
     from arclight.persistence.models import ProjectMember
 
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     invoke(
         client.app.state.session_factory,
         request(episode, selected),
@@ -710,20 +694,18 @@ def test_postgres_concurrent_admission_prevents_double_dispatch(
 
 
 def test_postgres_text_and_media_admit_concurrently_despite_a_historical_budget(
-    client, episode, settings, monkeypatch
+    client, episode, settings
 ):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
 
     from test_concurrency import require_postgres
-    from test_generation_budget import priced
     from test_generation_jobs import payload
 
     from arclight.application.generation_jobs import create_job
     from arclight.domain.generation_requests import GenerationCreate
 
     require_postgres(settings)
-    priced(monkeypatch, "2")
     with client.app.state.session_factory.begin() as db:
         db.get(Project, UUID(episode["project_id"])).budget_limit = Decimal(1)
     selected = route()
@@ -750,13 +732,12 @@ def test_postgres_text_and_media_admit_concurrently_despite_a_historical_budget(
     with ThreadPoolExecutor(max_workers=2) as executor:
         outcomes = list(executor.map(run, ("text", "media")))
     assert outcomes == ["admitted", "admitted"]
-    assert project_costs(client, episode["project_id"]) == (0, 4)
 
 
 def test_real_deadline_preserves_uncertainty_and_disallows_fallback(client, episode):
     from threading import Event
 
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     release = Event()
     entered = Event()
 

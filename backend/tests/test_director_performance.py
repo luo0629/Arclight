@@ -212,9 +212,7 @@ def test_actual_creation_waits_for_capability_decision_and_replays_exact_v3(
         "arclight.application.director_performance.resolve_capabilities",
         lambda *_: SimpleNamespace(model_dump=lambda **_: declaration),
     )
-    settings.model_gateway_policy = GatewayPolicy(
-        text_maximum_cost="0", pricing_version="series04:1"
-    )
+    settings.model_gateway_policy = GatewayPolicy()
     run_id, _ = start(
         client, writing_case["episode"], source, performance=True, director_revision_rounds=3
     )

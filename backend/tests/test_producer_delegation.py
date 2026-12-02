@@ -328,7 +328,7 @@ def test_delegated_reviewer_executes_real_checked_candidate_without_approval(
 def test_real_child_records_calls_past_a_historical_root_limit(
     client, episode, settings, model_service, monkeypatch
 ):
-    limits = AgentRunLimits(max_model_calls=2, maximum_cost=Decimal("0"), max_duration_seconds=3600)
+    limits = AgentRunLimits(max_model_calls=2, max_duration_seconds=3600)
     run_id, _, _, reference, _ = completed_plan(
         client, episode, settings, model_service, limits=limits
     )
@@ -350,14 +350,13 @@ def test_real_child_records_calls_past_a_historical_root_limit(
 def test_real_child_records_cost_without_a_root_budget(
     client, episode, settings, model_service, monkeypatch, quote
 ):
-    limits = AgentRunLimits(maximum_cost=Decimal("0.03"), max_duration_seconds=3600)
+    limits = AgentRunLimits(max_duration_seconds=3600)
     run_id, actor, _, reference, root_sent = completed_plan(
         client, episode, settings, model_service, limits=limits, quote="0.01", cost="0.01"
     )
     assert len(root_sent) == 2
     with client.app.state.session_factory.begin() as db:
         usage = action_usage(db, run_id)
-        assert usage["actual_cost"] == 0 and usage["pending_estimate"] == Decimal("0.02")
         # Supplier token usage carries no trusted amount; the owner confirms each invoice.
         calls = [row for row in usage["actions"] if row.kind == "MODEL"]
         assert len(calls) == 2
@@ -371,10 +370,7 @@ def test_real_child_records_cost_without_a_root_budget(
                 f"producer-invoice-{index}",
             )
     sent, errors, ordinary_errors = install_writer(model_service, monkeypatch, settings)
-    settings.model_gateway_policy = GatewayPolicy(
-        text_maximum_cost=quote,
-        pricing_version="prod02-child:1" if quote is not None else "unconfigured",
-    )
+    settings.model_gateway_policy = GatewayPolicy()
     receipt = dispatched(client, settings, delegation_call(run_id, reference))
     child_id = UUID(receipt["child_run_id"])
     finished = run_once(client, settings, child_id)
@@ -382,9 +378,6 @@ def test_real_child_records_cost_without_a_root_budget(
     assert sent and not errors and not ordinary_errors
     with client.app.state.session_factory() as db:
         usage = action_usage(db, run_id)
-        assert usage["actual_cost"] == Decimal("0.02")
-        assert usage["unknown_cost"] is (quote is None)
-        assert (usage["pending_estimate"] > 0) is (quote is not None)
         assert {row.run_id for row in usage["actions"] if row.kind == "MODEL"} == {run_id, child_id}
         assert db.get(WorkflowRun, run_id).status == "RUNNING"
 
@@ -396,7 +389,7 @@ def test_real_child_records_cost_without_a_root_budget(
 def test_historical_zero_delegation_limits_allow_authorized_child_and_outbox(
     client, episode, settings, model_service, policy
 ):
-    limits = AgentRunLimits(maximum_cost=Decimal("0"), max_duration_seconds=3600, **policy)
+    limits = AgentRunLimits(max_duration_seconds=3600, **policy)
     run_id, _, _, reference, _ = completed_plan(
         client, episode, settings, model_service, limits=limits
     )

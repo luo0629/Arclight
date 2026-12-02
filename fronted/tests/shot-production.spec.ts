@@ -58,7 +58,7 @@ test("单镜头报价和提交只绑定当前镜头，丢失回执后沿用原�
     name: "镜头 01",
     exact: true,
   });
-  await firstViewer.getByRole("button", { name: "预览数量与费用" }).click();
+  await firstViewer.getByRole("button", { name: "预览批量提交" }).click();
   const preview = firstViewer.getByRole("region", {
     name: "批量提交预览与结果",
   });
@@ -66,7 +66,6 @@ test("单镜头报价和提交只绑定当前镜头，丢失回执后沿用原�
     "data-batch-shot",
     first.id,
   );
-  await expect(preview).toContainText("0.000000 USD");
   expect(await env.jobs()).toHaveLength(0);
   await preview.getByRole("button", { name: "确认逐项提交" }).click();
   await expect(
@@ -80,7 +79,7 @@ test("单镜头报价和提交只绑定当前镜头，丢失回执后沿用原�
   });
   await expect(secondViewer.getByText(/其他镜头的提交待确认/)).toBeVisible();
   await expect(
-    secondViewer.getByRole("button", { name: "预览数量与费用" }),
+    secondViewer.getByRole("button", { name: "预览批量提交" }),
   ).toBeDisabled();
   await expect(
     secondViewer.getByRole("button", { name: "继续未完成提交" }),
@@ -98,7 +97,7 @@ test("单镜头报价和提交只绑定当前镜头，丢失回执后沿用原�
   ).toBeNull();
 
   await firstViewer.getByRole("button", { name: "下一个镜头" }).click();
-  await secondViewer.getByRole("button", { name: "预览数量与费用" }).click();
+  await secondViewer.getByRole("button", { name: "预览批量提交" }).click();
   await secondViewer.getByRole("button", { name: "确认逐项提交" }).click();
   await expect.poll(() => submissions.length).toBe(3);
   await secondViewer.getByRole("button", { name: "下一个镜头" }).click();
@@ -123,7 +122,7 @@ test("单镜头报价和提交只绑定当前镜头，丢失回执后沿用原�
   await thirdViewer.getByRole("button", { name: "刷新生产状态" }).click();
   await expect(thirdViewer.getByText(/其他镜头的提交待确认/)).toHaveCount(0);
   await expect(
-    thirdViewer.getByRole("button", { name: "预览数量与费用" }),
+    thirdViewer.getByRole("button", { name: "预览批量提交" }),
   ).toBeEnabled();
   expect(submissions.map((row) => row.shotId)).toEqual([
     first.id,
@@ -169,7 +168,7 @@ test("UI-03：关闭工作区后停止后续项，重新打开只继续原批次
     .getByRole("checkbox", { name: "选择生产镜头 2", exact: true })
     .check();
   await dialog
-    .getByRole("button", { name: "预览数量与费用", exact: true })
+    .getByRole("button", { name: "预览批量提交", exact: true })
     .click();
   await dialog
     .getByRole("button", { name: "确认逐项提交", exact: true })
@@ -221,11 +220,10 @@ test("UI-03：真实列表多选、提交前报价、逐项生成与成功镜头
     .getByRole("checkbox", { name: "选择生产镜头 3", exact: true })
     .check();
   await dialog
-    .getByRole("button", { name: "预览数量与费用", exact: true })
+    .getByRole("button", { name: "预览批量提交", exact: true })
     .click();
   const preview = dialog.getByRole("region", { name: "批量提交预览与结果" });
   await expect(preview).toContainText("生成新镜头 · 2 个镜头");
-  await expect(preview).toContainText("0.000000 USD");
   expect(await env.jobs()).toHaveLength(0);
   await preview.scrollIntoViewIfNeeded();
   await page.screenshot({
@@ -248,7 +246,7 @@ test("UI-03：真实列表多选、提交前报价、逐项生成与成功镜头
     .getByRole("checkbox", { name: "选择本页全部生产镜头", exact: true })
     .check();
   await dialog
-    .getByRole("button", { name: "预览数量与费用", exact: true })
+    .getByRole("button", { name: "预览批量提交", exact: true })
     .click();
   await expect(preview).toContainText("本次可提交 1 项 · 未提交 2 项");
   await preview
@@ -285,7 +283,7 @@ test("UI-03：部分提交失败只补失败项，沿用原幂等键且不重提
     .getByRole("checkbox", { name: "选择本页全部生产镜头", exact: true })
     .check();
   await dialog
-    .getByRole("button", { name: "预览数量与费用", exact: true })
+    .getByRole("button", { name: "预览批量提交", exact: true })
     .click();
   const preview = dialog.getByRole("region", { name: "批量提交预览与结果" });
   await preview
@@ -342,7 +340,7 @@ test("UI-03：服务端已接受但响应丢失，刷新后重放原请求不重
     .getByRole("checkbox", { name: "选择生产镜头 1", exact: true })
     .check();
   await dialog
-    .getByRole("button", { name: "预览数量与费用", exact: true })
+    .getByRole("button", { name: "预览批量提交", exact: true })
     .click();
   await dialog
     .getByRole("button", { name: "确认逐项提交", exact: true })
@@ -383,8 +381,6 @@ test("UI-03：失败重试保留成功项，未知任务不重提，丢失的重
       status: ["SUCCEEDED", "FAILED", "RESULT_UNKNOWN"][index],
       revision: 4,
       attempt_count: 1,
-      maximum_cost: "0.010000",
-      currency: "USD",
     };
   });
   let status = "FAILED",
@@ -417,11 +413,10 @@ test("UI-03：失败重试保留成功项，未知任务不重提，丢失的重
     .getByRole("combobox", { name: "生产操作", exact: true })
     .selectOption("retry");
   await dialog
-    .getByRole("button", { name: "预览数量与费用", exact: true })
+    .getByRole("button", { name: "预览批量提交", exact: true })
     .click();
   const preview = dialog.getByRole("region", { name: "批量提交预览与结果" });
   await expect(preview).toContainText("本次可提交 1 项 · 未提交 2 项");
-  await expect(preview).toContainText("0.010000 USD");
   await expect(preview).toContainText("已生成成功，保留原结果");
   await preview
     .getByRole("button", { name: "确认逐项提交", exact: true })
@@ -511,13 +506,13 @@ test("UI-03：精确候选多选批准、必填意见及逐项CAS冲突", async 
     .getByRole("combobox", { name: "生产操作", exact: true })
     .selectOption("approve");
   await expect(
-    dialog.getByRole("button", { name: "预览数量与费用", exact: true }),
+    dialog.getByRole("button", { name: "预览批量提交", exact: true }),
   ).toBeDisabled();
   await dialog
     .getByRole("textbox", { name: "批量审核意见（必填）", exact: true })
     .fill("已逐图查看，接受各镜头的精确候选。");
   await dialog
-    .getByRole("button", { name: "预览数量与费用", exact: true })
+    .getByRole("button", { name: "预览批量提交", exact: true })
     .click();
   const preview = dialog.getByRole("region", { name: "批量提交预览与结果" });
   await preview
@@ -543,48 +538,6 @@ test("UI-03：精确候选多选批准、必填意见及逐项CAS冲突", async 
   expect(patches.map((row) => row.index)).toEqual([0, 1, 2, 1]);
 });
 
-test("UI-03：无报价的镜头仍可提交且已知报价保留精度", async ({ page }) => {
-  const env = await shotProductionFixture(page);
-  const model = await env.state();
-  await page.route(
-    `**/api/v1/projects/${env.project.id}/generation-costs/estimate`,
-    async (route) => {
-      const shotId = route.request().postDataJSON().review_target.shot_id;
-      const index = model.shots.findIndex((shot) => shot.id === shotId);
-      if (index === 2)
-        return route.fulfill({
-          json: {
-            estimate: null,
-          },
-        });
-      await route.fulfill({
-        json: {
-          estimate: {
-            maximum_cost: index === 0 ? "0.100001" : "0.200002",
-            currency: "USD",
-          },
-        },
-      });
-    },
-  );
-  const dialog = await env.open();
-  await dialog
-    .getByRole("checkbox", { name: "选择本页全部生产镜头", exact: true })
-    .check();
-  await dialog
-    .getByRole("button", { name: "预览数量与费用", exact: true })
-    .click();
-  const preview = dialog.getByRole("region", { name: "批量提交预览与结果" });
-  await expect(preview).toContainText("预计费用：部分项目暂无报价");
-  await expect(preview).toContainText("0.100001 USD");
-  await expect(preview).toContainText("0.200002 USD");
-  await expect(preview).toContainText("本次可提交 3 项 · 未提交 0 项");
-  await expect(
-    preview.locator(`[data-batch-shot="${model.shots[2].id}"]`),
-  ).toContainText("无可用报价");
-  expect(await env.jobs()).toHaveLength(0);
-});
-
 test("UI-03：撤权后清空旧镜头、候选和批次，Viewer仍可只读打开", async ({
   page,
 }) => {
@@ -601,7 +554,7 @@ test("UI-03：撤权后清空旧镜头、候选和批次，Viewer仍可只读打
   const dialog = await env.open();
   await expect(dialog).toContainText("当前项目角色或归档状态只允许查看");
   await expect(
-    dialog.getByRole("button", { name: "预览数量与费用", exact: true }),
+    dialog.getByRole("button", { name: "预览批量提交", exact: true }),
   ).toBeDisabled();
   denied = true;
   await dialog
@@ -630,7 +583,7 @@ test("UI-03：手机列表键盘多选与预算预览，横向滚动局限于列
   await page.keyboard.press("Space");
   await expect(check).toBeChecked();
   await dialog
-    .getByRole("button", { name: "预览数量与费用", exact: true })
+    .getByRole("button", { name: "预览批量提交", exact: true })
     .click();
   const preview = dialog.getByRole("region", { name: "批量提交预览与结果" });
   await expect(preview).toContainText("生成新镜头 · 1 个镜头");

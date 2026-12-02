@@ -2,9 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, json, message } from "@/lib/api/client";
-import type { CostTotals } from "@/features/projects/components/project-costs";
 import {
-  MEDIA_COST_PAGE_SIZE,
   MEDIA_PAGE_SIZE,
   MEDIA_TERMINAL_STATUSES,
   MEDIA_UNKNOWN_STATUSES,
@@ -12,7 +10,6 @@ import {
   type MediaActionPayload,
   type MediaAttempt,
   type MediaCall,
-  type MediaCostEntries,
   type MediaDeadLetter,
   type MediaDetail,
   type MediaJob,
@@ -138,7 +135,6 @@ export default function useMediaTasks({
   const [detailFresh, setDetailFresh] = useState(false);
   const [attemptOffset, updateAttemptOffset] = useState(0);
   const [callOffset, updateCallOffset] = useState(0);
-  const [costOffset, updateCostOffset] = useState(0);
   const [mutating, setMutating] = useState(false);
   const [notice, setNotice] = useState("");
   const [pendingReplay, setPendingReplay] = useState<PendingReplay | null>(
@@ -182,7 +178,6 @@ export default function useMediaTasks({
     updateOffset(0);
     updateAttemptOffset(0);
     updateCallOffset(0);
-    updateCostOffset(0);
     setNotice("");
     setPendingReplay(null);
     setMutating(false);
@@ -339,54 +334,38 @@ export default function useMediaTasks({
           return fallback;
         }
       };
-      const [
-        attemptRows,
-        latestRows,
-        scheduleRaw,
-        deadRaw,
-        lane,
-        calls,
-        costReport,
-        costEntries,
-      ] = await Promise.all([
-        part<RawAttempt[]>(
-          "attempts",
-          `${base}/attempts?limit=20&offset=${attemptOffset}`,
-          [],
-        ),
-        job.attempt_count > 0
-          ? part<RawAttempt[]>(
-              "latestAttempt",
-              `${base}/attempts?limit=1&offset=${Math.max(0, job.attempt_count - 1)}`,
-              [],
-            )
-          : Promise.resolve([] as RawAttempt[]),
-        part<
-          | (Omit<MediaSchedule, "policy"> & {
-              policy_json: Record<string, unknown>;
-            })
-          | null
-        >("schedule", `${base}/schedule`, null),
-        part<MediaDeadLetter | null>("deadLetter", `${base}/dead-letter`, null),
-        part<MediaLane | null>("lane", `${base}/queue`, null),
-        part<MediaCall[]>(
-          "calls",
-          `${base}/calls?limit=20&offset=${callOffset}`,
-          [],
-        ),
-        part<{ summary: CostTotals } | null>(
-          "costs",
-          `/projects/${projectId}/costs?group_by=task&task_id=${selectedId}`,
-          null,
-          true,
-        ),
-        part<MediaCostEntries | null>(
-          "costEntries",
-          `/projects/${projectId}/costs/entries?task_id=${selectedId}&limit=10&offset=${costOffset}`,
-          null,
-          true,
-        ),
-      ]);
+      const [attemptRows, latestRows, scheduleRaw, deadRaw, lane, calls] =
+        await Promise.all([
+          part<RawAttempt[]>(
+            "attempts",
+            `${base}/attempts?limit=20&offset=${attemptOffset}`,
+            [],
+          ),
+          job.attempt_count > 0
+            ? part<RawAttempt[]>(
+                "latestAttempt",
+                `${base}/attempts?limit=1&offset=${Math.max(0, job.attempt_count - 1)}`,
+                [],
+              )
+            : Promise.resolve([] as RawAttempt[]),
+          part<
+            | (Omit<MediaSchedule, "policy"> & {
+                policy_json: Record<string, unknown>;
+              })
+            | null
+          >("schedule", `${base}/schedule`, null),
+          part<MediaDeadLetter | null>(
+            "deadLetter",
+            `${base}/dead-letter`,
+            null,
+          ),
+          part<MediaLane | null>("lane", `${base}/queue`, null),
+          part<MediaCall[]>(
+            "calls",
+            `${base}/calls?limit=20&offset=${callOffset}`,
+            [],
+          ),
+        ]);
       const after = await read<MediaJob>(base);
       if (!valid()) return false;
       const known = remember(after);
@@ -441,8 +420,6 @@ export default function useMediaTasks({
             }
           : null,
         calls,
-        costs: costReport?.summary ?? null,
-        costEntries,
         errors,
       };
       setDetail(next);
@@ -471,15 +448,7 @@ export default function useMediaTasks({
           setDetailLoading(false);
       }
     }
-  }, [
-    projectId,
-    scope,
-    selectedId,
-    attemptOffset,
-    callOffset,
-    costOffset,
-    remember,
-  ]);
+  }, [projectId, scope, selectedId, attemptOffset, callOffset, remember]);
 
   useEffect(() => {
     let stopped = false;
@@ -518,7 +487,6 @@ export default function useMediaTasks({
       setNotice("");
       updateAttemptOffset(0);
       updateCallOffset(0);
-      updateCostOffset(0);
       try {
         setPendingReplay(id ? readReplay(projectId, id) : null);
       } catch {
@@ -652,7 +620,7 @@ export default function useMediaTasks({
         const status = result.status_label || result.status;
         setNotice(
           action === "replay"
-            ? `已创建新任务，状态：${status}。原任务与费用历史保留，新任务单独记录费用。`
+            ? `已创建新任务，状态：${status}。原任务历史保留。`
             : action === "cancel"
               ? result.status === "CANCELLED"
                 ? "任务已取消。"
@@ -671,7 +639,6 @@ export default function useMediaTasks({
           updateOffset(0);
           updateAttemptOffset(0);
           updateCallOffset(0);
-          updateCostOffset(0);
         } else {
           setJobs((rows) =>
             rows.map((row) => (row.id === result.id ? result : row)),
@@ -766,12 +733,6 @@ export default function useMediaTasks({
       setDetailFresh(false);
       fresh.current = false;
       updateCallOffset(boundedOffset(value, MEDIA_PAGE_SIZE));
-    },
-    costOffset,
-    setCostOffset: (value: number) => {
-      setDetailFresh(false);
-      fresh.current = false;
-      updateCostOffset(boundedOffset(value, MEDIA_COST_PAGE_SIZE));
     },
   };
 }

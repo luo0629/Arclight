@@ -531,9 +531,7 @@ def install(credential_id: UUID):
         if service.get("credential_id") == str(credential_id):
             settings = settings.model_copy(
                 update={
-                    "model_gateway_policy": GatewayPolicy(
-                        text_maximum_cost="0", pricing_version="offline:1"
-                    ),
+                    "model_gateway_policy": GatewayPolicy(),
                 }
             )
         return original_capture(db, project_id, run, settings, actor=actor)

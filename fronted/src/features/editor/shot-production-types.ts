@@ -7,8 +7,6 @@ export type ProductionJob = {
   status: string;
   revision: number;
   attempt_count: number;
-  maximum_cost: string | null;
-  currency: string | null;
 };
 export type ProductionCandidate = {
   id: string;
@@ -98,7 +96,6 @@ export type BatchItem = {
   request?: GenerationRequest;
   job?: ProductionJob;
   candidate?: ProductionCandidate;
-  cost: string | null;
   phase: "ready" | "blocked" | "unknown" | "accepted" | "failed";
   attempted: boolean;
   result: string;
@@ -113,13 +110,3 @@ export type ShotBatch = {
   comment: string;
   items: BatchItem[];
 };
-
-export function budgetTotal(items: BatchItem[]): string | null {
-  let sum = 0n;
-  for (const item of items.filter((row) => row.phase !== "blocked")) {
-    if (!item.cost || !/^\d+(\.\d{1,6})?$/.test(item.cost)) return null;
-    const [whole, fraction = ""] = item.cost.split(".");
-    sum += BigInt(whole) * 1000000n + BigInt(fraction.padEnd(6, "0"));
-  }
-  return `${sum / 1000000n}.${String(sum % 1000000n).padStart(6, "0")}`;
-}

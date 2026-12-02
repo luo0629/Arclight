@@ -2,7 +2,6 @@
 
 import json
 from copy import deepcopy
-from decimal import Decimal
 from uuid import UUID, uuid4
 
 import httpx
@@ -294,7 +293,7 @@ def test_replan_reauthorizes_begin_completed_replay_and_human_resume_before_side
 def test_new_replan_continues_after_historical_call_cap_and_preserves_old_plan(
     client, episode, settings, model_service
 ):
-    limits = AgentRunLimits(max_model_calls=3, maximum_cost=Decimal("0"), max_duration_seconds=3600)
+    limits = AgentRunLimits(max_model_calls=3, max_duration_seconds=3600)
     run_id, actor, _, original, first_sent = completed_plan(
         client, episode, settings, model_service, limits=limits
     )
@@ -330,12 +329,10 @@ def test_real_unknown_child_result_is_observable_but_never_replaced_or_resent(
         episode,
         settings,
         model_service,
-        limits=AgentRunLimits(maximum_cost=Decimal("1"), max_duration_seconds=3600),
+        limits=AgentRunLimits(max_duration_seconds=3600),
         tasks=[anchor, writer_task()],
     )
-    settings.model_gateway_policy = GatewayPolicy(
-        text_maximum_cost=Decimal("0.1"), pricing_version="prod03-unknown-child:1"
-    )
+    settings.model_gateway_policy = GatewayPolicy()
     receipt = dispatch(client, settings, delegation_call(run_id, original))
     assert receipt.status == "SUCCEEDED"
     child_id = UUID(receipt.result["child_run_id"])
@@ -355,8 +352,7 @@ def test_real_unknown_child_result_is_observable_but_never_replaced_or_resent(
         outcome = latest_receipt(db, call.id)
         assert outcome.status == "RESULT_UNKNOWN" and outcome.actual_cost is None
         preserved = (call.id, outcome.id, outcome.status, outcome.actual_cost, call.maximum_cost)
-        assert call.maximum_cost == Decimal("0.1")
-        assert action_usage(db, run_id)["pending_estimate"] == Decimal("0.1")
+        assert call.maximum_cost is None
         original_outbox = {
             (row.id, row.run_id, row.production_event_id, row.event_type, row.revision)
             for row in db.scalars(select(OutboxEvent))
@@ -392,7 +388,6 @@ def test_real_unknown_child_result_is_observable_but_never_replaced_or_resent(
             outcome.actual_cost,
             call.maximum_cost,
         ) == preserved
-        assert action_usage(db, run_id)["pending_estimate"] == Decimal("0.1")
         assert db.scalar(select(func.count()).select_from(WorkflowRun)) == 2
         assert {
             (row.id, row.run_id, row.production_event_id, row.event_type, row.revision)

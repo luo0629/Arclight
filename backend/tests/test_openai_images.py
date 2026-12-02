@@ -19,7 +19,6 @@ from test_asset_selection import approved, current
 from test_asset_versions import image_bytes, private_objects  # noqa: F401
 from test_assets import create
 from test_concurrency import require_postgres
-from test_generation_budget import budget
 from test_generation_candidates import candidates
 from test_generation_delivery import deliver, event_for
 from test_generation_jobs import base, capture, capture_ok, payload
@@ -36,7 +35,7 @@ from arclight.domain.generation_requests import GenerationCreate, GenerationSpec
 from arclight.domain.versions import digest
 from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
 from arclight.persistence.models import DependencyManifest, GenerationAttempt, GenerationJob
-from arclight.providers import media_pricing
+from arclight.providers import openai_images
 from arclight.providers.media_io import JSON_RESPONSE_LIMIT
 from arclight.providers.media_outputs import get_media_output_provider
 from arclight.providers.media_query import QueryReceipt
@@ -51,8 +50,6 @@ def configured(settings):
     settings.image_service = OpenAIImageSettings(
         enabled=True,
         api_key=SecretStr(CANARY),
-        maximum_cost_per_image=Decimal("0.5"),
-        pricing_version="verified-test-price:1",
     )
     settings.media_execution_policy = settings.media_execution_policy.model_copy(
         update={"automatic_retry_errors": frozenset()}
@@ -78,17 +75,23 @@ def image_request(settings, target=None, count=1):
 def historical_image_admission(settings):
     """Seed pre-retirement media jobs without changing the production admission path."""
     select_for_spec = media_services.select_for_spec
-    provider_quote = media_pricing.quote
 
     def historical_selection(db, actor, spec, task_type, frozen=None):
         if spec.provider == "openai":
+            settings.image_service.require_ready()
+            openai_images.validate_spec(spec)
+            configuration = settings.image_service.public_configuration()
+            if (
+                spec.model != settings.image_service.model
+                or spec.model_config_version != configuration["configuration_version"]
+            ):
+                raise DomainError(
+                    "IMAGE_SERVICE_CONFIG_CHANGED",
+                    "图像服务配置版本不匹配，请重新读取配置",
+                    409,
+                )
             return None
         return select_for_spec(db, actor, spec, task_type, frozen)
-
-    def historical_quote(spec, task_type):
-        if spec.provider == "openai":
-            return provider_quote(spec, task_type, settings.image_service)
-        return provider_quote(spec, task_type)
 
     def freeze_configuration(_mapper, _connection, manifest):
         context = manifest.snapshot_json.get("context", {})
@@ -97,10 +100,7 @@ def historical_image_admission(settings):
 
     event.listen(DependencyManifest, "before_insert", freeze_configuration)
     try:
-        with (
-            patch.object(media_services, "select_for_spec", historical_selection),
-            patch.object(media_pricing, "quote", historical_quote),
-        ):
+        with patch.object(media_services, "select_for_spec", historical_selection):
             yield
     finally:
         event.remove(DependencyManifest, "before_insert", freeze_configuration)
@@ -141,9 +141,6 @@ def test_server_image_is_rejected_for_new_jobs_and_quotes(configured, client, ep
     rejected = capture(client, project_id, body)
     assert rejected.status_code == 422
     assert rejected.json()["error"]["code"] == "SERVICE_INCOMPLETE"
-    estimate = client.post(budget(project_id) + "/estimate", json=body)
-    assert estimate.status_code == 422
-    assert estimate.json()["error"]["code"] == "SERVICE_INCOMPLETE"
     with client.app.state.session_factory() as db:
         assert db.scalar(select(func.count()).select_from(GenerationJob)) == 0
         assert db.scalar(select(func.count()).select_from(GatewayCall)) == 0
@@ -229,9 +226,6 @@ def test_http_adapter_through_gateway_ledger_and_real_candidate_import(
             configured.image_service.public_configuration()
         )
         assert CANARY not in str(manifest.snapshot_json)
-    costs = client.get(f"/api/v1/projects/{project_id}/costs").json()["summary"]
-    assert costs["entry_count"] == 1 and costs["pending_estimate"] == "1.000000"
-    assert costs["actual_cost"] is None and costs["cost_is_estimate"]
     factory = client.app.state.session_factory
     assert import_attempt(factory, configured, attempt.id, provider) == 2
     assert import_attempt(factory, configured, attempt.id, provider) == 0
@@ -276,7 +270,7 @@ def test_unsupported_capabilities_and_configuration_are_rejected_before_work(
         assert db.scalar(select(func.count()).select_from(GatewayCall)) == 0
 
 
-def test_disabled_or_missing_secret_blocks_work_but_missing_quote_does_not(
+def test_disabled_or_missing_secret_blocks_work(
     configured, client, episode
 ):
     for changes in (
@@ -293,21 +287,11 @@ def test_disabled_or_missing_secret_blocks_work_but_missing_quote_does_not(
         configured.image_service = original
     with client.app.state.session_factory() as db:
         assert db.scalar(select(func.count()).select_from(GenerationJob)) == 0
-    configured.image_service = configured.image_service.model_copy(
-        update={"maximum_cost_per_image": None}
-    )
-    response = capture_historical_image(client, episode["project_id"], image_request(configured))
-    assert response.status_code == 201, response.text
-    job_id = response.json()["id"]
-    detail = client.get(f"/api/v1/projects/{episode['project_id']}/generation-costs/jobs/{job_id}")
-    assert detail.status_code == 200, detail.text
-    assert detail.json()["estimate"] is None
 
 
 @pytest.mark.parametrize(
     "changes",
     [
-        {"pricing_version": "next:2"},
         {"base_url": "https://other-provider.example/v1"},
         {"model": "gpt-image-2.5-sunburst"},
     ],
@@ -357,8 +341,6 @@ def test_definite_http_rejection_releases_reservation_and_never_retries_inline(
     attempt = attempt_for(client, job)
     assert attempt.cost == 0 and CANARY not in str(attempt.result_json)
     assert error_body.closed
-    costs = client.get(f"/api/v1/projects/{episode['project_id']}/costs").json()["summary"]
-    assert costs["actual_cost"] == "0.000000" and costs["pending_estimate"] == "0.000000"
 
 
 @pytest.mark.parametrize(
@@ -408,8 +390,6 @@ def test_uncertain_response_holds_budget_and_goes_to_manual_without_resubmit(
     assert len(requests) == 1
     attempt = attempt_for(client, job)
     assert attempt.cost is None and attempt.result_json is None
-    costs = client.get(f"/api/v1/projects/{project_id}/costs").json()["summary"]
-    assert costs["pending_estimate"] == "0.500000" and costs["actual_cost"] is None
     current_job = client.get(base(project_id) + f"/{job['id']}").json()
     outcome = query(client, current_job, QueryFake(QueryReceipt(status="UNSUPPORTED")))
     assert outcome.status_code == 200 and outcome.json()["status"] == "MANUAL_REVIEW"
@@ -621,8 +601,6 @@ def test_postgres_real_provider_quotes_can_reserve_concurrently(settings, client
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         assert list(pool.map(create_one, range(2))) == ["CREATED", "CREATED"]
-    costs = client.get(f"/api/v1/projects/{project_id}/costs").json()["summary"]
-    assert costs["pending_estimate"] == "2.000000" and costs["entry_count"] == 2
 
 
 def test_live_acceptance_harness_with_mock_http_only(
@@ -751,6 +729,3 @@ def test_provider_output_variants_keep_actual_metadata_and_cost_evidence(
     else:
         assert rows[0]["asset_version_id"] is None and rows[0]["version"] is None
     assert current(client, target)["current_version_id"] is None
-    costs = client.get(f"/api/v1/projects/{project_id}/costs").json()["summary"]
-    assert costs["entry_count"] == 1 and costs["pending_estimate"] == "0.500000"
-    assert costs["actual_cost"] is None and costs["cost_is_estimate"]

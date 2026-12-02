@@ -2,7 +2,6 @@
 
 from copy import deepcopy
 from dataclasses import dataclass
-from decimal import Decimal
 from uuid import UUID, uuid4
 
 import pytest
@@ -286,13 +285,11 @@ def test_parent_exclusion_requires_same_episode_and_original_actor(
     assert_retry_blocked(client, case, code)
 
 
-@pytest.mark.parametrize("constraint", ["model_calls", "budget"])
-def test_explicit_retry_keeps_call_and_cost_history_past_retired_limits(
-    client, episode, settings, model_service, monkeypatch, constraint
+def test_explicit_retry_keeps_call_history_past_retired_limits(
+    client, episode, settings, model_service, monkeypatch
 ):
     limits = AgentRunLimits(
-        maximum_cost=Decimal("0.07") if constraint == "budget" else Decimal("0"),
-        max_model_calls=7 if constraint == "model_calls" else 32,
+        max_model_calls=7,
         max_duration_seconds=3600,
     )
     case = failed_child(
@@ -302,15 +299,12 @@ def test_explicit_retry_keeps_call_and_cost_history_past_retired_limits(
         model_service,
         monkeypatch,
         limits=limits,
-        quote="0.01" if constraint == "budget" else "0",
     )
     with client.app.state.session_factory() as db:
         usage = action_usage(db, case.root_id)
         original_actions = {row.id for row in usage["actions"]}
         deadline = db.get(AgentRunLimit, case.root_id).deadline_at
     assert sum(row.kind == "MODEL" for row in usage["actions"]) == 7
-    if constraint == "budget":
-        assert usage["actual_cost"] + usage["pending_estimate"] == Decimal("0.07")
     sent = len(case.sent)
     response = client.post(f"/api/v1/runs/{case.child_id}/retry")
     assert response.status_code == 202, response.text
@@ -320,7 +314,6 @@ def test_explicit_retry_keeps_call_and_cost_history_past_retired_limits(
     with client.app.state.session_factory() as db:
         current = action_usage(db, case.root_id)
         assert original_actions < {row.id for row in current["actions"]}
-        assert current["actual_cost"] >= usage["actual_cost"]
         assert db.get(AgentRunLimit, case.root_id).deadline_at == deadline
         assert db.get(AgentRunLimit, case.child_id).deadline_at is None
         assert db.get(WorkflowRun, case.root_id).status == "RUNNING"

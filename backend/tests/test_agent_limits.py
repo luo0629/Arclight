@@ -27,7 +27,6 @@ from test_agent_tools import activate_run, create_entry, create_run, grant, regi
 from test_collaboration import create_episode, create_project, register
 from test_concurrency import require_postgres
 from test_context_trace import evidence
-from test_generation_budget import priced
 from test_generation_delivery import Provider, deliver
 from test_generation_jobs import capture_ok
 from test_model_gateway import request, route
@@ -35,7 +34,6 @@ from test_model_gateway import request, route
 from arclight.application import agent_limits, gateway_media, model_gateway
 from arclight.application.agent_limits import action_usage, configure_agent_run
 from arclight.application.agent_tools import build_agent_tool_registry, execute_agent_tool
-from arclight.application.gateway_accounting import reconcile
 from arclight.application.gateway_agent import invoke_agent
 from arclight.application.model_gateway import admit, invoke, utc
 from arclight.core.errors import DomainError
@@ -44,7 +42,6 @@ from arclight.domain.agent_tools import AgentToolCall
 from arclight.domain.model_gateway import GatewayFailure, GatewayPolicy, GatewayUsage
 from arclight.persistence.agent_limits import AgentRunLimit
 from arclight.persistence.base import utcnow
-from arclight.persistence.generation_accounting import GenerationBudgetReservation
 from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
 from arclight.persistence.models import (
     AgentToolGrant,
@@ -111,7 +108,7 @@ def gateway_request(episode, run_id, actor, selected, *, step="turn-1", **patch)
 
 
 def model_action(client, episode, run_id, actor, *, step="turn-1", selected=None, usage=None):
-    selected = selected or route(maximum_cost=Decimal("0"))
+    selected = selected or route()
     return invoke(
         client.app.state.session_factory,
         gateway_request(episode, run_id, actor, selected, step=step),
@@ -233,7 +230,7 @@ def test_control_binds_actor_input_and_cannot_be_installed_late(client, episode,
     other_episode = sibling_episode(client, episode, 2)
     other_run = create_run(client, other_episode)
     other_actor = activate_run(client, other_run, other_episode["id"])
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     invoke(
         factory,
         request(other_episode, selected, workflow_id=other_run, actor=other_actor, task="script"),
@@ -309,83 +306,10 @@ def test_failed_tool_consumes_once_rolls_back_domain_write_and_replays_without_n
     assert len(usage_for(client, run_id)["actions"]) == 2
 
 
-@pytest.mark.parametrize("missing", [None, "unconfigured"])
-@pytest.mark.parametrize("kind", ["MODEL", "TOOL"])
-def test_paid_call_can_execute_without_a_verified_quote(client, episode, missing, kind):
-    run_id, actor = bounded_run(client, episode, maximum_cost="10")
-    if kind == "TOOL":
-        tool_setup(client, episode, run_id, actor)
-    selected = route(
-        maximum_cost=None if missing is None else Decimal("2"),
-        pricing_version="trusted:1" if missing is None else missing,
-    )
-    assert (
-        invoke(
-            client.app.state.session_factory,
-            gateway_request(episode, run_id, actor, selected).model_copy(
-                update={"execution": execution(run_id, kind=kind)}
-            ),
-            selected,
-            lambda: "observed",
-            policy=GatewayPolicy(),
-        )
-        == "observed"
-    )
-    assert [row.kind for row in usage_for(client, run_id)["actions"]] == [kind]
-
-
-def test_unknown_money_reserves_until_existing_owner_reconciliation_then_releases_difference(
-    client,
-    episode,
-):
-    run_id, actor = bounded_run(client, episode, maximum_cost="3")
-    selected = route()
-    assert (
-        model_action(
-            client, episode, run_id, actor, selected=selected, usage=GatewayUsage(input_tokens=11)
-        )
-        == "observed"
-    )
-    pending = usage_for(client, run_id)
-    assert pending["actual_cost"] == 0 and pending["pending_estimate"] == 2
-    assert (
-        model_action(
-            client,
-            episode,
-            run_id,
-            actor,
-            step="turn-2",
-            selected=selected,
-            usage=GatewayUsage(actual_cost=Decimal("2")),
-        )
-        == "observed"
-    )
-    with client.app.state.session_factory.begin() as db:
-        call = db.get(GatewayCall, pending["actions"][0].gateway_call_id)
-        reconcile(db, call, actor, "SUCCEEDED", GatewayUsage(actual_cost=Decimal("1")), "invoice-1")
-    settled = usage_for(client, run_id)
-    assert settled["actual_cost"] == 3 and settled["pending_estimate"] == 0
-    assert (
-        model_action(
-            client,
-            episode,
-            run_id,
-            actor,
-            step="turn-3",
-            selected=selected,
-            usage=GatewayUsage(actual_cost=Decimal("2")),
-        )
-        == "observed"
-    )
-    assert model_action(client, episode, run_id, actor, step="free") == "observed"
-    final = usage_for(client, run_id)
-    assert final["actual_cost"] == 5 and final["pending_estimate"] == 0
-
-
 @pytest.mark.parametrize("maximum", [1, 2])
 def test_each_safe_retry_is_recorded_despite_historical_call_limits(client, episode, maximum):
     run_id, actor = bounded_run(client, episode, max_model_calls=maximum, max_steps=1)
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     calls = []
 
     def safe_failure():
@@ -405,7 +329,7 @@ def test_each_safe_retry_is_recorded_despite_historical_call_limits(client, epis
         assert caught.value.code == "GATEWAY_NOT_ACCEPTED"
     assert len(calls) == 2
     records = usage_for(client, run_id)
-    assert len(records["actions"]) == 2 and records["pending_estimate"] == 0
+    assert len(records["actions"]) == 2
     assert {row.step_key for row in records["actions"]} == {"turn-1"}
 
 
@@ -413,7 +337,6 @@ def test_nested_delegates_share_action_accounting_and_run_lineage(client, episod
     root, actor = bounded_run(
         client,
         episode,
-        maximum_cost="3",
         max_steps=2,
         max_agent_calls=2,
         max_delegation_depth=2,
@@ -503,7 +426,7 @@ def test_delegation_rejects_cross_project_and_parent_rebinding(client, episode):
 )
 def test_each_admission_rechecks_live_run_and_scope(client, episode, monkeypatch, change, code):
     run_id, actor = bounded_run(client, episode)
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     call = gateway_request(episode, run_id, actor, selected)
     with client.app.state.session_factory.begin() as db:
         run = db.get(WorkflowRun, run_id)
@@ -584,7 +507,7 @@ def test_current_user_permission_is_rechecked_for_root_and_delegates(client, dis
 
 def test_bounded_run_cannot_omit_or_change_executor_context(client, episode):
     run_id, actor = bounded_run(client, episode)
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     call = gateway_request(episode, run_id, actor, selected)
     for context, code in (
         (None, "AGENT_CONTEXT_REQUIRED"),
@@ -603,7 +526,7 @@ def test_dispatch_rechecks_after_admission_and_records_safe_zero_without_sending
     change,
 ):
     run_id, actor = bounded_run(client, episode)
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     registry, _, _ = tool_setup(client, episode, run_id, actor)
     call = gateway_request(episode, run_id, actor, selected)
     if change == "tool_grant":
@@ -635,12 +558,11 @@ def test_dispatch_rechecks_after_admission_and_records_safe_zero_without_sending
         receipt = db.scalar(select(GatewayReceipt))
         assert receipt.status == "NOT_ACCEPTED" and receipt.actual_cost == 0
     assert len(usage_for(client, run_id)["actions"]) == 1
-    assert usage_for(client, run_id)["pending_estimate"] == 0
 
 
 def test_external_io_has_no_business_locks_and_next_call_sees_cancellation(client, episode):
     run_id, actor = bounded_run(client, episode)
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     factory = client.app.state.session_factory
 
     def provider():
@@ -669,8 +591,8 @@ def test_external_io_has_no_business_locks_and_next_call_sees_cancellation(clien
     assert caught.value.code == "AGENT_CANCELLED"
 
 
-def test_single_request_timeout_keeps_unknown_result_reservation_without_retry(client, episode):
-    run_id, actor = bounded_run(client, episode, maximum_cost="2")
+def test_single_request_timeout_keeps_unknown_result_without_retry(client, episode):
+    run_id, actor = bounded_run(client, episode)
     entered, release = Event(), Event()
     calls = []
 
@@ -703,30 +625,21 @@ def test_single_request_timeout_keeps_unknown_result_reservation_without_retry(c
         assert repeated.value.code == "GATEWAY_RECONCILIATION_REQUIRED" and calls == [1]
     finally:
         release.set()
-    pending = usage_for(client, run_id)
-    assert pending["actual_cost"] == 0 and pending["pending_estimate"] == 2
     with client.app.state.session_factory() as db:
         receipt = db.scalar(select(GatewayReceipt))
         assert receipt.status == "RESULT_UNKNOWN" and receipt.actual_cost is None
 
 
 @pytest.mark.parametrize("vision", [False, True])
-@pytest.mark.parametrize("quoted", [False, True])
-def test_real_text_and_vision_record_unknown_money_with_or_without_a_quote(
+def test_real_text_and_vision_record_usage(
     client,
     episode,
     settings,
     model_service,
     vision,
-    quoted,
 ):
     images = [add_image(client, episode), add_image(client, episode)] if vision else []
-    if quoted:
-        # The production version freezes this policy when the run is created.
-        settings.model_gateway_policy = GatewayPolicy(
-            text_maximum_cost=Decimal("2"), pricing_version="trusted-test:1"
-        )
-    run_id, _ = bounded_run(client, episode, maximum_cost="2")
+    run_id, _ = bounded_run(client, episode)
     patch = {}
     if images:
         added = evidence(client, str(run_id), asset_version_ids=[row["id"] for row in images])
@@ -771,7 +684,6 @@ def test_real_text_and_vision_record_unknown_money_with_or_without_a_quote(
     )
     assert another.status == "FINAL" and len(seen) == 2
     current = usage_for(client, run_id)
-    assert current["actual_cost"] == 0 and current["pending_estimate"] == (4 if quoted else 0)
     assert len(current["actions"]) == 2
     with client.app.state.session_factory() as db:
         call_row = db.get(GatewayCall, current["actions"][0].gateway_call_id)
@@ -781,14 +693,13 @@ def test_real_text_and_vision_record_unknown_money_with_or_without_a_quote(
 
 
 @pytest.mark.parametrize("actual", [None, Decimal("1")])
-def test_paid_media_tool_uses_original_gen_reservation_and_settlement_once(
+def test_media_tool_records_actions_and_gateway_calls_once(
     client,
     episode,
     monkeypatch,
     actual,
 ):
-    priced(monkeypatch, "2")
-    run_id, actor = bounded_run(client, episode, maximum_cost="2")
+    run_id, actor = bounded_run(client, episode)
     tool_setup(client, episode, run_id, actor)
     job = capture_ok(client, episode["project_id"])
     original = gateway_media.submit
@@ -803,20 +714,14 @@ def test_paid_media_tool_uses_original_gen_reservation_and_settlement_once(
     assert len(provider.requests) == 1
     current = usage_for(client, run_id)
     assert len(current["actions"]) == 1 and current["actions"][0].kind == "TOOL"
-    assert current["actual_cost"] == (actual or 0)
-    assert current["pending_estimate"] == (2 if actual is None else 0)
     with client.app.state.session_factory() as db:
-        assert db.scalar(select(func.count()).select_from(GenerationBudgetReservation)) == 1
         assert db.scalar(select(func.count()).select_from(GatewayCall)) == 1
     second = capture_ok(client, episode["project_id"])
     assert deliver(client, second, provider) == "SUCCEEDED"
     assert len(provider.requests) == 2
     after = usage_for(client, run_id)
     assert len(after["actions"]) == 2
-    assert after["actual_cost"] == 2 * (actual or 0)
-    assert after["pending_estimate"] == (4 if actual is None else 0)
     with client.app.state.session_factory() as db:
-        assert db.scalar(select(func.count()).select_from(GenerationBudgetReservation)) == 2
         assert db.scalar(select(func.count()).select_from(GatewayCall)) == 2
 
 
@@ -827,7 +732,6 @@ def test_paid_media_tool_uses_original_gen_reservation_and_settlement_once(
         "max_tool_calls",
         "max_steps",
         "max_agent_calls",
-        "budget",
         "deadline",
         "cancel",
         "grant",
@@ -839,8 +743,7 @@ def test_media_executor_rechecks_authority_and_ignores_historical_caps(
     from arclight.persistence.generation import GenerationDispatch
     from arclight.persistence.generation_scheduling import GenerationDeadLetter
 
-    priced(monkeypatch, "2")
-    limits = {"maximum_cost": "0" if change == "budget" else "10"}
+    limits = {}
     if change.startswith("max_"):
         limits[change] = 0
     if change == "deadline":
@@ -880,7 +783,6 @@ def test_media_executor_rechecks_authority_and_ignores_historical_caps(
 @pytest.mark.parametrize(
     "limits",
     [
-        {"maximum_cost": "2"},
         {"max_calls": 1},
         {"max_steps": 1},
     ],
@@ -903,7 +805,7 @@ def test_postgres_parallel_delegates_record_both_calls_past_shared_historical_li
 
     def attempt(child):
         child_episode, identity = child
-        selected = route() if "maximum_cost" in limits else route(maximum_cost=Decimal("0"))
+        selected = route()
         barrier.wait(timeout=10)
         try:
             invoke(
@@ -922,7 +824,6 @@ def test_postgres_parallel_delegates_record_both_calls_past_shared_historical_li
     assert outcomes == ["SUCCEEDED", "SUCCEEDED"]
     assert sorted(calls) == sorted(identity for _, identity in children)
     assert len(usage_for(client, root)["actions"]) == 2
-    assert usage_for(client, root)["pending_estimate"] == (4 if "maximum_cost" in limits else 0)
 
 
 def test_postgres_parallel_delegations_keep_shared_root_past_historical_quantity(
@@ -971,7 +872,7 @@ def test_nested_free_tools_are_counted_past_historical_tool_call_caps(client, ep
 
 def test_paid_tool_requires_live_grant_and_runs_without_a_budget(client, episode):
     run_id, actor = bounded_run(client, episode)
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     call = gateway_request(episode, run_id, actor, selected).model_copy(
         update={"execution": execution(run_id, kind="TOOL")}
     )
@@ -999,7 +900,7 @@ def test_paid_tool_requires_live_grant_and_runs_without_a_budget(client, episode
 @pytest.mark.parametrize("change", [{"step_key": "changed"}, {"agent_name": "director"}])
 def test_safe_retry_cannot_rebind_executor_identity(client, episode, change):
     run_id, actor = bounded_run(client, episode)
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     call = gateway_request(episode, run_id, actor, selected)
     policy = GatewayPolicy()
 
@@ -1044,7 +945,7 @@ def test_postgres_first_policy_and_first_action_are_atomic(client, episode, sett
         if kind == "TOOL":
             feedback = tool_action(client, registry, call)
             return feedback.status if feedback.error is None else feedback.error.code
-        selected = route(maximum_cost=Decimal("0"))
+        selected = route()
         try:
             invoke(
                 client.app.state.session_factory,

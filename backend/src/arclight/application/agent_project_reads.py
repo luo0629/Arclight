@@ -15,7 +15,6 @@ from arclight.application.context_evidence import read_trace
 from arclight.application.continuity_review_store import require_review_record
 from arclight.application.dependencies import exact_version
 from arclight.application.invalidation import impact_preview
-from arclight.application.narrative_review import read_report, read_work, report_identity
 from arclight.application.producer_plan_history import find_task_delegation
 from arclight.application.producer_planning import read_producer_plan
 from arclight.application.producer_series import has_series_scope, task_context
@@ -32,7 +31,6 @@ from arclight.domain.continuity_workflow import (
     REVIEW_WORK_RESOURCE,
     CandidateReviewWork,
 )
-from arclight.domain.narrative_review import NARRATIVE_REPORT_RESOURCE
 from arclight.domain.producer_planning import DelegationRequest, ProducerPlan
 from arclight.domain.producer_series import SeriesProducerPlan
 from arclight.domain.script_narrative import FrozenWritingQuery
@@ -242,9 +240,6 @@ class ProjectReads:
             "revision": run.revision,
             "latest_plan": latest,
             "budget": {
-                "actual_cost": str(usage["actual_cost"]),
-                "pending_estimate": str(usage["pending_estimate"]),
-                "unknown_cost": usage["unknown_cost"],
                 "model_calls": sum(action.kind == "MODEL" for action in usage["actions"]),
                 "tool_calls": sum(action.kind == "TOOL" for action in usage["actions"]),
                 "delegations": delegation_count(self.db, run.id),
@@ -331,35 +326,6 @@ class ProjectReads:
         return result
 
     def _review_reports(self, run: WorkflowRun, project_id: UUID) -> tuple[list[dict], bool]:
-        if "narrative_review" in run.input_json:
-            identity = report_identity(run.id)
-            if find_binding(self.db, project_id, NARRATIVE_REPORT_RESOURCE, identity) is None:
-                return [], False
-            report = read_report(self.db, project_id, identity)
-            frozen = read_work(self.db, project_id, run.id)
-            if report.run_id != run.id or report.input_sha256 != digest(
-                frozen.model_dump(mode="json")
-            ):
-                raise DomainError("REVIEW_SCOPE_INVALID", "叙事报告与精确运行输入不匹配", 409)
-            checks = report.assessment.checks if report.assessment else []
-            cited = {identity for check in checks for identity in check.evidence_ids}
-            cited.update(
-                identity
-                for check in checks
-                for issue in check.issues
-                for identity in issue.evidence_ids
-            )
-            return [
-                {
-                    "kind": "NARRATIVE",
-                    "report": report.model_dump(mode="json"),
-                    "cited_locations": [
-                        item.model_dump(mode="json", exclude={"value"})
-                        for item in frozen.evidence
-                        if item.id in cited
-                    ],
-                }
-            ], False
         if "continuity_review" in run.input_json:
             return self._candidate_reports(run, project_id, REVIEW_WORK_RESOURCE, "continuity_work")
         if "video_temporal_review" in run.input_json:

@@ -1,14 +1,12 @@
 """Bounded metadata observations for the Producer's existing tool gateway."""
 
 from datetime import datetime
-from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field, field_serializer, field_validator
+from pydantic import Field, field_validator
 
 from arclight.domain.agent_tools import AgentToolContract
-from arclight.domain.costs import CostTotals
 from arclight.domain.production_state import (
     EpisodePhase,
     IssueCode,
@@ -23,11 +21,6 @@ RESEARCH_TOOL = "investigate_project"
 
 class ProducerOverviewQuery(AgentToolContract):
     path: Literal["overview"]
-    episode_id: UUID | None = None
-
-
-class ProducerBudgetQuery(AgentToolContract):
-    path: Literal["budget"]
     episode_id: UUID | None = None
 
 
@@ -62,7 +55,7 @@ class ProducerDependencyQuery(AgentToolContract):
 
 
 ProducerQuery = Annotated[
-    ProducerOverviewQuery | ProducerBudgetQuery | ProducerReviewQuery | ProducerDependencyQuery,
+    ProducerOverviewQuery | ProducerReviewQuery | ProducerDependencyQuery,
     Field(discriminator="path"),
 ]
 
@@ -120,18 +113,6 @@ class ProducerRuntimeBudget(AgentToolContract):
     calls: int
     model_calls: int
     tool_calls: int
-    actual_cost: Decimal
-    pending_estimate: Decimal
-    unknown_cost: bool
-
-    @field_serializer("actual_cost", "pending_estimate")
-    def money(self, value: Decimal) -> str:
-        return format(value, ".6f")
-
-
-class ProducerBudget(AgentToolContract):
-    project_costs: CostTotals
-    episode_costs: CostTotals
 
 
 class ProducerVersion(AgentToolContract):
@@ -225,7 +206,6 @@ class InvestigateProjectResult(AgentToolContract):
     read_versions: list[ProducerReadVersion] = Field(max_length=66)
     evidence_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     production: ProducerProductionSummary | None = None
-    budget: ProducerBudget | None = None
     runtime_budget: ProducerRuntimeBudget | None = None
     dependencies: ProducerDependencies | None = None
     reviews: ProducerReviews | None = None

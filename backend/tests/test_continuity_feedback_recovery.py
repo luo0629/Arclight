@@ -137,11 +137,10 @@ def test_three_media_rounds_stop_via_qa05_without_a_fourth_job(
     assert len(sent) == 3
 
 
-def test_feedback_can_queue_revision_without_a_price_estimate(
-    client, episode, settings, model_service, feedback_case, monkeypatch
+def test_feedback_can_queue_revision(
+    client, episode, settings, model_service, feedback_case
 ):
     case = feedback_case
-    monkeypatch.setattr("arclight.providers.media_pricing.quote", lambda *_: None)
     sent, _, _, errors, _ = install_feedback_model(
         model_service, ["REVISE"], difference=("PROP", "MEDIUM")
     )
@@ -154,7 +153,6 @@ def test_feedback_can_queue_revision_without_a_price_estimate(
     after = execution_counts(client)
     assert after["generation_jobs"] == before["generation_jobs"] + 1
     assert after["generation_attempts"] == before["generation_attempts"]
-    assert after["generation_budget_reservations"] == before["generation_budget_reservations"] + 1
     assert run_feedback(client, settings, case) == result
 
 

@@ -1,6 +1,5 @@
 import json
 from datetime import timedelta
-from decimal import Decimal
 from uuid import UUID, uuid4
 
 import httpx
@@ -380,7 +379,7 @@ def test_scheduler_checks_art_and_storyboard_then_cancels_original_child(
     content = legacy_script()
     content["scenes"][0]["dialogue"] = []
     script = save_script(client, episode, content=content)
-    settings.model_gateway_policy = GatewayPolicy(text_maximum_cost="1", pricing_version="test:1")
+    settings.model_gateway_policy = GatewayPolicy()
     settings.llm_response_format = "json_schema"
     queued = create_short_drama(client, episode, script)
     assert queued.status_code == 202, queued.text
@@ -445,7 +444,6 @@ def test_scheduler_checks_art_and_storyboard_then_cancels_original_child(
             json=call_response(
                 ("overview", "investigate_project", {"query": {"path": "overview"}}),
                 ("reviews", "investigate_project", {"query": {"path": "reviews"}}),
-                ("budget", "investigate_project", {"query": {"path": "budget"}}),
                 ("status", "arclight_read_production_status", {"run_id": str(root)}),
             ),
         )
@@ -469,7 +467,7 @@ def test_scheduler_checks_art_and_storyboard_then_cancels_original_child(
         (model_action,) = (action for action in actions if action.kind == "MODEL")
         assert model_action.result_json["status"] == "TOOL_CALLS"
         tool_actions = {action.action_key: action for action in actions if action.kind == "TOOL"}
-        assert len(tool_actions) == 4
+        assert len(tool_actions) == 3
         frozen = find_binding(db, project, "WORKFLOW", root)
         assert frozen is not None
         prompt = next(
@@ -497,8 +495,8 @@ def test_scheduler_checks_art_and_storyboard_then_cancels_original_child(
                 result = invocation.feedback_json["result"]
                 assert result["episode_id"] == episode["id"]
                 expected_evidence[call["call_id"]] = result["evidence_sha256"]
-        assert set(expected_evidence) == {"overview", "reviews", "budget"}
-        assert len(plan["evidence"]) == 3
+        assert set(expected_evidence) == {"overview", "reviews"}
+        assert len(plan["evidence"]) == 2
         assert {
             item["tool_call_key"]: item["evidence_sha256"] for item in plan["evidence"]
         } == expected_evidence
@@ -535,7 +533,6 @@ def test_scheduler_checks_art_and_storyboard_then_cancels_original_child(
         assert accepted.call_id == model_action.gateway_call_id
         assert accepted.usage_json["input_tokens"] == 13
         assert accepted.usage_json["output_tokens"] == 4
-        assert usage["pending_estimate"] == Decimal("1")
     denied = client.post(f"/api/v1/runs/{child_id}/cancel")
     assert denied.status_code == 409, denied.text
 

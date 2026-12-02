@@ -128,8 +128,6 @@ def invoke_text[T](provider, stage: str, data: dict, call: Callable[[], T]) -> T
                 tasks=frozenset({"script", "storyboard", "analyze", "outline", "rewrite"}),
                 parameters=frozenset(),
             ),
-            maximum_cost=Decimal("0") if mock else policy.text_maximum_cost,
-            pricing_version="mock-free:1" if mock else policy.pricing_version,
         )
         request = GatewayRequest(
             project_id=episode.project_id,

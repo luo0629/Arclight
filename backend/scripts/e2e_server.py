@@ -3,7 +3,6 @@
 import os
 import tempfile
 import threading
-from decimal import Decimal
 from pathlib import Path
 
 import uvicorn
@@ -43,8 +42,6 @@ def main():
                 protocol="seedance",
                 model="doubao-seedance-1-0-pro-250528",
                 base_url="https://native.example/v1",
-                maximum_cost_per_output=Decimal("1"),
-                pricing_version="video01-e2e:1",
             )
         ],
     )

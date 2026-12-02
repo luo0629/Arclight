@@ -615,7 +615,7 @@ test("AART-03: unknown concept result is visible after refresh and never starts 
     await page.request.get(`/api/v1/runs/${runs[0].id}/art`, { headers })
   ).json();
   expect(saved.concept_rounds).toHaveLength(1);
-  expect(saved.concept_rounds[0].actual_cost).toBeNull();
+  expect(saved.concept_rounds[0].outcome_uncertain).toBe(true);
   const attempts = await (
     await page.request.get(
       `/api/v1/projects/${project.id}/generation-jobs/${saved.concept_rounds[0].job_id}/attempts`,

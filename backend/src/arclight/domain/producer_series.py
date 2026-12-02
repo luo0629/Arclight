@@ -145,7 +145,6 @@ class SeriesCompletion(AgentToolContract):
     expected_revision: int = Field(strict=True, ge=0)
     scope: Literal["BATCH", "SERIES"]
     deliveries: list[SeriesDelivery] = Field(min_length=1, max_length=100)
-    narrative_report_id: UUID
     continuous_viewing_confirmed: Literal[True]
     comment: PlanText
 

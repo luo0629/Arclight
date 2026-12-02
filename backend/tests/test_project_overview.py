@@ -34,12 +34,7 @@ def test_empty_overview_reports_coverage_without_invented_zeros(client, episode)
     result = overview(client, episode)
     assert result["stage_counts"] == {"NOT_STARTED": 1}
     assert result["task_total"] == result["pending_reviews"]["total"] == 0
-    assert result["cost"]["status"] == "AVAILABLE"
-    assert "budget_limit" not in result["cost"]
-    assert result["cost"]["actual_cost"] is None
-    assert result["cost"]["estimated_cost"] is None
-    assert result["cost"]["entry_count"] == 0
-    assert result["cost"]["currency"] == "USD"
+    assert "cost" not in result
     assert result["deliveries"] == {"status": "UNAVAILABLE", "version_count": None}
     assert result["recent_tasks"] == []
     assert result["generated_at"].endswith("Z")

@@ -100,7 +100,6 @@ def test_observation_persists_exact_snapshot_and_idempotent_reason(
     key = uuid4().hex
     first = observe(client, settings, root, actor, reference, key=key)
     assert first.overview.runtime_budget is not None
-    assert first.overview.budget is not None
     assert first.tasks[0].origin.plan_id == reference.plan_id
     assert first.tasks[0].child_run_id is None
     assert first.affected_task_keys == []
@@ -232,7 +231,6 @@ def test_budget_observation_preserves_original_evidence_and_requires_fresh_obser
         "affected_task_keys": ["write"],
     }
     historical["tasks"][0]["replaceable"] = True
-    historical["overview"]["budget"].update(project_limit="20.000000", policy_revision=1)
     historical["overview"]["runtime_budget"]["deadline_at"] = current.read_at.isoformat()
     historical["snapshot_sha256"] = digest(
         {
@@ -264,7 +262,6 @@ def test_budget_observation_preserves_original_evidence_and_requires_fresh_obser
         assert saved.observation_json == historical
         assert saved.observation.trigger == "BUDGET_CHANGED"
         assert saved.observation.snapshot_sha256 == historical["snapshot_sha256"]
-        assert saved.observation.overview.budget == current.overview.budget
         with pytest.raises(DomainError) as failure:
             validate_observation_current(
                 db, settings, db.get(WorkflowRun, root), saved.observation, actor

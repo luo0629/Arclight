@@ -10,8 +10,6 @@ from sqlalchemy.orm import Session
 
 from arclight.api.schemas import EpisodeRead
 from arclight.application.commands import require_project
-from arclight.application.costs import read_costs
-from arclight.domain.costs import CostTotals
 from arclight.persistence.models import (
     Episode,
     Script,
@@ -28,11 +26,6 @@ class ReviewCounts(BaseModel):
     manual_storyboards: int
     outline_confirmations: int
     total: int
-
-
-class CostCoverage(CostTotals):
-    status: Literal["AVAILABLE"] = "AVAILABLE"
-    currency: Literal["USD"] = "USD"
 
 
 class DeliveryCoverage(BaseModel):
@@ -68,7 +61,6 @@ class ProjectOverview(BaseModel):
     task_counts: dict[str, int]
     task_total: int
     pending_reviews: ReviewCounts
-    cost: CostCoverage
     deliveries: DeliveryCoverage
     episodes: list[OverviewEpisode]
     limit: int
@@ -246,9 +238,6 @@ def project_overview(
             manual_storyboards=manual_boards,
             outline_confirmations=outlines,
             total=workflows + manual_scripts + manual_boards + outlines,
-        ),
-        cost=CostCoverage(
-            **read_costs(db, project_id, actor).summary.model_dump(),
         ),
         deliveries=DeliveryCoverage(),
         episodes=episodes,

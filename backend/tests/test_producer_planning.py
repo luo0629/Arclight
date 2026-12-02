@@ -52,9 +52,7 @@ def begin_producer(
     quote="0",
     actor=None,
 ):
-    settings.model_gateway_policy = GatewayPolicy(
-        text_maximum_cost=quote, pricing_version="prod02:1"
-    )
+    settings.model_gateway_policy = GatewayPolicy()
     factory = client.app.state.session_factory
     with factory.begin() as db:
         actor = actor or db.get(Project, UUID(episode["project_id"])).owner_id

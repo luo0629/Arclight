@@ -11,7 +11,6 @@ from pydantic import SecretStr
 from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from test_api_workflow import advance, review, start
-from test_costs import report
 from test_model_gateway import api, request, route
 from text_service_support import use_test_text_service
 
@@ -63,13 +62,9 @@ def test_no_quote_or_project_cap_required_and_missing_money_stays_unknown(
     state = advance(client, settings, run_id)
     assert state["status"] == "WAITING_REVIEW", state
     rows = client.get(api(episode) + "/calls").json()
-    assert len(rows) == 1 and rows[0]["maximum_cost"] is None
+    assert len(rows) == 1
     assert rows[0]["usage"]["actual_cost"] is None
     assert rows[0]["usage"]["input_tokens"] == 11
-    summary = report(client, episode)["summary"]
-    assert summary["unpriced_count"] == 1
-    assert summary["actual_cost"] is None and summary["estimated_cost"] is None
-    assert summary["projected_cost"] is None
     with client.app.state.session_factory.begin() as db:
         db.get(WorkflowRun, UUID(run_id)).agent_state_json = None
     # The newest immutable journal must reject the whole destructive downgrade.
@@ -214,7 +209,7 @@ def test_unpriced_text_history_allows_new_calls_and_accepts_later_invoice(
     text_service(script_response)
     run_id = start(client, episode).json()["run_id"]
     assert advance(client, settings, run_id)["status"] == "WAITING_REVIEW"
-    selected = route(maximum_cost=Decimal("1"))
+    selected = route()
     assert (
         invoke(
             client.app.state.session_factory,
@@ -226,7 +221,6 @@ def test_unpriced_text_history_allows_new_calls_and_accepts_later_invoice(
         )
         == "ok"
     )
-    assert report(client, episode)["summary"]["unpriced_count"] == 1
     with client.app.state.session_factory.begin() as db:
         call = db.scalar(select(GatewayCall).where(GatewayCall.workflow_id == UUID(run_id)))
         reconcile(
@@ -237,12 +231,12 @@ def test_unpriced_text_history_allows_new_calls_and_accepts_later_invoice(
             GatewayUsage(actual_cost=Decimal("1")),
             "Supplier invoice confirmed one USD",
         )
-    summary = report(client, episode)["summary"]
-    assert summary["unpriced_count"] == 0 and Decimal(summary["actual_cost"]) == 3
+    rows = client.get(api(episode) + "/calls").json()
+    assert len(rows) == 2
 
 
 def test_unpriced_gateway_call_records_unknown_usage(client, episode):
-    selected = route(maximum_cost=None)
+    selected = route()
     assert (
         invoke(
             client.app.state.session_factory,
@@ -254,12 +248,11 @@ def test_unpriced_gateway_call_records_unknown_usage(client, episode):
         == "ok"
     )
     [call] = client.get(api(episode) + "/calls").json()
-    assert call["maximum_cost"] is None
     assert call["usage"]["actual_cost"] is None
 
 
 def test_quote_migration_preserves_existing_calls_receipts_and_guards(client, episode, migrated):
-    selected = route(maximum_cost=Decimal("0"))
+    selected = route()
     invoke(
         client.app.state.session_factory,
         request(episode, selected),
@@ -269,9 +262,8 @@ def test_quote_migration_preserves_existing_calls_receipts_and_guards(client, ep
         usage=lambda _: GatewayUsage(actual_cost=Decimal("0")),
     )
     original = client.get(api(episode) + "/calls").json()
-    command.downgrade(migrated, "0041")
-    assert client.get(api(episode) + "/calls").json() == original
-    command.upgrade(migrated, "head")
+    with pytest.raises(RuntimeError, match="Unpriced text history"):
+        command.downgrade(migrated, "0041")
     assert client.get(api(episode) + "/calls").json() == original
     with (
         pytest.raises(DBAPIError, match="IMMUTABLE_HISTORY"),

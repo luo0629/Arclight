@@ -1,6 +1,5 @@
-"""Shared project totals, reservation admission, and authoritative reconciliation."""
+"""Gateway call receipts, owner validation, and authoritative reconciliation."""
 
-from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import select
@@ -41,30 +40,18 @@ def workflow_balance_rejected(db: Session, run_id: UUID) -> bool:
 
 
 def media_outcome(db: Session, call: GatewayCall) -> dict | None:
-    """Read GEN's authoritative outcome and billing, without a second media ledger."""
+    """Read GEN's authoritative outcome without a budget ledger."""
     if call.generation_attempt_id is None:
         return None
-    from arclight.application.generation_accounting import reservation_for
     from arclight.persistence.generation import GenerationAttempt
-    from arclight.persistence.generation_accounting import GenerationBudgetSettlement
 
     attempt = db.get(GenerationAttempt, call.generation_attempt_id)
     assert attempt is not None
-    reservation = reservation_for(db, attempt.job_id, attempt.attempt_no)
-    settlement = (
-        db.scalar(
-            select(GenerationBudgetSettlement).where(
-                GenerationBudgetSettlement.reservation_id == reservation.id
-            )
-        )
-        if reservation
-        else None
-    )
     usage = GatewayUsage(
         images=len(attempt.result_json["output_handles"])
         if attempt.result_json and call.task == "IMAGE"
         else None,
-        actual_cost=settlement.cost if settlement else attempt.cost,
+        actual_cost=attempt.cost,
     )
     return {
         "status": attempt.status
@@ -73,31 +60,11 @@ def media_outcome(db: Session, call: GatewayCall) -> dict | None:
         else "RESULT_UNKNOWN",
         "error_code": attempt.error_code,
         "usage": usage.model_dump(mode="json"),
-        "cost_is_estimate": usage.actual_cost is None,
         "outcome_source": "MEDIA_ATTEMPT",
     }
 
 
-def costs(
-    db: Session, project_id: UUID, *, episode_id: UUID | None = None
-) -> tuple[Decimal, Decimal]:
-    statement = select(GatewayCall).where(
-        GatewayCall.project_id == project_id, GatewayCall.generation_attempt_id.is_(None)
-    )
-    if episode_id is not None:
-        statement = statement.where(GatewayCall.episode_id == episode_id)
-    actual = pending = Decimal("0")
-    for call in db.scalars(statement):
-        receipt = latest_receipt(db, call.id)
-        if receipt is not None and receipt.actual_cost is not None:
-            actual += receipt.actual_cost
-        elif call.maximum_cost is not None:
-            pending += call.maximum_cost
-    return actual, pending
-
-
 def validate_call_owner(db: Session, request: GatewayRequest, route: GatewayRoute) -> None:
-    from arclight.application.generation_accounting import reservation_for
     from arclight.application.short_drama_budget import (
         require_active_production,
         root_for_job,
@@ -112,7 +79,6 @@ def validate_call_owner(db: Session, request: GatewayRequest, route: GatewayRout
 
     attempt = db.get(GenerationAttempt, request.generation_attempt_id)
     job = db.get(GenerationJob, attempt.job_id) if attempt else None
-    reservation = reservation_for(db, attempt.job_id, attempt.attempt_no) if attempt else None
     if (
         attempt is None
         or job is None
@@ -120,8 +86,6 @@ def validate_call_owner(db: Session, request: GatewayRequest, route: GatewayRout
         or job.created_by != request.actor
         or attempt.finished_at is not None
         or job.attempt_count != attempt.attempt_no
-        or reservation is None
-        or reservation.amount != route.maximum_cost
         or job.provider != route.provider
         or job.model != route.model
     ):

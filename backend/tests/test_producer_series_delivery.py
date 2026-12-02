@@ -8,7 +8,6 @@ from render_manifest_helpers import render_case, timeline_case
 from render_report_helpers import accept_warnings, completed_report
 from sqlalchemy import select
 from test_continuity_reviews import review_case
-from test_narrative_review import execute, human_decision, progress, start
 from test_producer_series import begin
 from test_script_state_commit import capture, screenplay
 from test_series_planning import planned_outline as planned_outline  # noqa: F401
@@ -99,31 +98,7 @@ def delivered_series(client, settings, writing_case, monkeypatch):
     return case
 
 
-def reviewed(client, settings, case, *, approve=True):
-    body = {
-        "creation_key": str(uuid4()),
-        "scope": "SERIES",
-        "baseline": current_baseline(client, case),
-        "targets": case["targets"],
-    }
-    run_id = start(client, case, body)
-    execute(client, settings, run_id)
-    value = progress(client, case, run_id)
-    assert value["status"] == "WAITING_REVIEW", value
-    if approve:
-        decision = human_decision(value)
-        human_id = value["human_review"]["id"]
-        saved = client.post(f"/api/v1/human-reviews/{human_id}/decisions", json=decision)
-        assert saved.status_code == 200, saved.text
-        resumed = client.post(
-            f"/api/v1/human-reviews/{human_id}/resume",
-            json={"decision_id": saved.json()["id"], "request_sha256": decision["request_sha256"]},
-        )
-        assert resumed.status_code == 200, resumed.text
-    return value["report"]["report_id"]
-
-
-def completion(client, run_id, case, report_id, **changes):
+def completion(client, run_id, case, **changes):
     with client.app.state.session_factory() as db:
         revision = db.get(WorkflowRun, run_id).revision
     return SeriesCompletion.model_validate(
@@ -131,7 +106,6 @@ def completion(client, run_id, case, report_id, **changes):
             "expected_revision": revision,
             "scope": "SERIES",
             "deliveries": case["deliveries"],
-            "narrative_report_id": report_id,
             "continuous_viewing_confirmed": True,
             "comment": "离线测试：Owner 明确核对正式成片与内容限制，不声称真实模型艺术质量。",
             **changes,
@@ -139,32 +113,12 @@ def completion(client, run_id, case, report_id, **changes):
     )
 
 
-def test_actual_three_episode_delivery_requires_content_decision_and_remains_version_bound(
+def test_actual_three_episode_delivery_remains_version_bound(
     client, settings, delivered_series
 ):
     case = delivered_series
     run_id, actor = begin(client, settings, case)
-    report_id = reviewed(client, settings, case, approve=False)
-    payload = completion(client, run_id, case, report_id)
-    with client.app.state.session_factory.begin() as db, pytest.raises(DomainError) as failure:
-        complete_series(db, run_id, actor, payload)
-    assert failure.value.code == "PRODUCER_CONTENT_APPROVAL_REQUIRED"
-    # Apply the independent review, rather than mocking a report or toggling source state.
-    with client.app.state.session_factory() as db:
-        from arclight.application.narrative_review import read_report
-
-        report = read_report(db, UUID(case["episode"]["project_id"]), UUID(report_id))
-        review_run = str(report.run_id)
-    value = progress(client, case, review_run)
-    answer = human_decision(value)
-    human_id = value["human_review"]["id"]
-    decision = client.post(f"/api/v1/human-reviews/{human_id}/decisions", json=answer)
-    assert decision.status_code == 200, decision.text
-    resumed = client.post(
-        f"/api/v1/human-reviews/{human_id}/resume",
-        json={"decision_id": decision.json()["id"], "request_sha256": answer["request_sha256"]},
-    )
-    assert resumed.status_code == 200, resumed.text
+    payload = completion(client, run_id, case)
     response = client.post(
         f"/api/v1/runs/{run_id}/producer/completion", json=payload.model_dump(mode="json")
     )
@@ -196,11 +150,10 @@ def test_partial_batch_cannot_claim_whole_series_and_missing_or_preview_work_nev
     client, settings, delivered_series
 ):
     case = delivered_series
-    report_id = reviewed(client, settings, case)
     case["scope"]["episodes"] = case["scope"]["episodes"][:1]
     case["deliveries"] = case["deliveries"][:1]
     run_id, actor = begin(client, settings, case)
-    payload = completion(client, run_id, case, report_id)
+    payload = completion(client, run_id, case)
     with client.app.state.session_factory.begin() as db, pytest.raises(DomainError) as failure:
         complete_series(db, run_id, actor, payload)
     assert failure.value.code == "PRODUCER_DELIVERY_SCOPE"
@@ -208,7 +161,6 @@ def test_partial_batch_cannot_claim_whole_series_and_missing_or_preview_work_nev
         client,
         run_id,
         case,
-        report_id,
         scope="BATCH",
         deliveries=[{"episode_id": case["episode"]["id"], "artifact_id": str(uuid4())}],
     )
@@ -226,7 +178,6 @@ def test_partial_batch_cannot_claim_whole_series_and_missing_or_preview_work_nev
         client,
         run_id,
         case,
-        report_id,
         scope="BATCH",
         deliveries=[
             {
@@ -238,7 +189,7 @@ def test_partial_batch_cannot_claim_whole_series_and_missing_or_preview_work_nev
     with client.app.state.session_factory.begin() as db, pytest.raises(DomainError) as failure:
         complete_series(db, run_id, actor, preview_payload)
     assert failure.value.code == "PRODUCER_FORMAL_DELIVERY_REQUIRED"
-    batch = completion(client, run_id, case, report_id, scope="BATCH")
+    batch = completion(client, run_id, case, scope="BATCH")
     with client.app.state.session_factory.begin() as db:
         complete_series(db, run_id, actor, batch)
         value = public_series_progress(db, db.get(WorkflowRun, run_id), actor)

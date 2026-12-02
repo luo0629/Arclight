@@ -18,9 +18,7 @@ from arclight.persistence.models import OutboxEvent, WorkflowRun
 
 
 def start_art(client, episode, settings, *, source=None, key=None, minimum=2, **task):
-    settings.model_gateway_policy = GatewayPolicy(
-        text_maximum_cost="0", pricing_version="art-run:1"
-    )
+    settings.model_gateway_policy = GatewayPolicy()
     source = source or script(client, f"/api/v1/episodes/{episode['id']}")
     body = {
         "script_version_id": source["id"],

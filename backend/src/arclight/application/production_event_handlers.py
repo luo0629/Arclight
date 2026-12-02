@@ -1,7 +1,6 @@
 """Stage adapters perform bounded database work; paid or external execution stays in workers."""
 
 from dataclasses import dataclass
-from decimal import Decimal
 from typing import Protocol
 from uuid import UUID
 
@@ -19,7 +18,6 @@ from arclight.persistence.models import AuditEvent, OutboxEvent, Review, Workflo
 class StagePlan:
     action: StageAction
     required_conditions: tuple[ConditionName, ...] = ()
-    maximum_cost: Decimal = Decimal("0")
 
 
 class StageHandler(Protocol):

@@ -5,7 +5,6 @@ import copy
 import hashlib
 import json
 import os
-from decimal import Decimal
 from uuid import UUID, uuid4
 
 import httpx
@@ -24,7 +23,6 @@ from test_asset_versions import image_bytes
 from test_asset_versions import save as save_image
 from test_asset_versions import state as image_state
 from test_assets import create as create_asset
-from test_generation_accounting import invoice, ledger, usage
 from test_generation_delivery import counts, deliver, event_for
 from test_generation_jobs import base, capture, capture_ok
 from test_generation_reconciliation import query
@@ -38,7 +36,6 @@ from arclight.application.generation_artifacts import import_attempt as import_m
 from arclight.core.errors import DomainError
 from arclight.domain.service_models import ServiceModelPolicy
 from arclight.persistence.generation import GenerationDispatch
-from arclight.persistence.generation_accounting import GenerationBudgetSettlement
 from arclight.persistence.models import (
     AssetVersion,
     AuditEvent,
@@ -65,8 +62,6 @@ def configure_video(client, settings, *, model=MODEL, revision=0, key=KEY):
             protocol="seedance",
             model=model,
             base_url="https://native.example/v1",
-            maximum_cost_per_output=Decimal("1"),
-            pricing_version="ext01-fixture:1",
         )
     ]
     response = client.put(
@@ -194,7 +189,6 @@ def test_native_first_frame_payload_uses_exact_approved_bytes_and_no_persisted_t
     job = capture_ok(client, case["project_id"], body)
     manifest, persisted = frozen_history(client, job)
     reference = manifest["context"]["video_images"][0]
-    assert manifest["context"]["budget_quote"]["pricing_version"] == "ext01-fixture:1"
     configure_video(client, settings, revision=1, key="ext01-rotated-credential")
     assert reference["kind"] == "CONTROLLED_IMAGE" and reference["role"] == "first_frame"
     assert reference["asset_version_id"] == version["id"]
@@ -295,20 +289,12 @@ def test_unknown_recovery_queries_original_request_and_private_import_and_invoic
     download = client.get(download_path)
     assert download.status_code == 200 and download.content == video
     assert download.headers["cache-control"] == "private, no-store"
-    assert usage(client, case["project_id"]) == (Decimal("0"), Decimal("1"))
-    reservation = ledger(client, case["project_id"])[0]
-    assert reservation["status"] == "HELD"
-    settled = invoice(client, case["project_id"], reservation, "0.750000")
-    assert settled.status_code == 200, settled.text
-    assert invoice(client, case["project_id"], reservation, "0.750000").json() == settled.json()
-    assert usage(client, case["project_id"]) == (Decimal("0.75"), Decimal("0"))
     assert sum(method == "POST" for method, _, _ in requests) == 1
     assert sum(host == "cdn.example" for _, host, _ in requests) == 1
     with client.app.state.session_factory() as db:
-        assert db.scalar(select(func.count()).select_from(GenerationBudgetSettlement)) == 1
         assert db.scalar(select(func.count()).select_from(GenerationAttempt)) == 1
     _, persisted = frozen_history(client, job)
-    assert_no_transport_media(persisted + response.text + settled.text + caplog.text, case["data"])
+    assert_no_transport_media(persisted + response.text + caplog.text, case["data"])
     account(client)
     assert client.get(download_path).status_code == 404
 
@@ -505,7 +491,6 @@ def test_frozen_first_frame_tampering_fails_before_an_attempt_or_external_call(
         dispatch = db.get(GenerationDispatch, event_for(client, job))
         assert dispatch.status == "SKIPPED"
     assert frozen_history(client, job)[0] == original
-    assert usage(client, case["project_id"]) == (Decimal("0"), Decimal("0"))
 
 
 def test_provider_error_cannot_persist_inline_first_frame_or_credential(
@@ -607,14 +592,10 @@ def test_client_cannot_supply_internal_video_image_context_or_reserve_budget(
             ]
     body["spec"]["context"] = {"video_images": images}
     before = counts(client)
-    before_ledger = ledger(client, case["project_id"])
-    before_usage = usage(client, case["project_id"])
     response = capture(client, case["project_id"], body)
     assert response.status_code == 422, response.text
     assert response.json()["error"]["code"] == "VIDEO_INPUT_INVALID"
     assert counts(client) == before
-    assert ledger(client, case["project_id"]) == before_ledger
-    assert usage(client, case["project_id"]) == before_usage
     with client.app.state.session_factory() as db:
         assert db.scalar(select(func.count()).select_from(GenerationAttempt)) == 0
     assert_no_transport_media(response.text, case["data"])

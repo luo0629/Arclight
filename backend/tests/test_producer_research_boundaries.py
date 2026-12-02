@@ -54,8 +54,9 @@ from arclight.persistence.models import (
         {"query": {"path": "reviews", "limit": True}},
         {"query": {"path": "reviews", "offset": -1}},
         {"query": {"path": "reviews", "version_ids": [str(uuid4())] * 2}},
-        {"query": {"path": "budget"}, "expected_evidence_sha256": "not-a-hash"},
-        {"query": {"path": "budget"}, "expected_evidence_sha256": 3},
+        {"query": {"path": "overview"}, "expected_evidence_sha256": "not-a-hash"},
+        {"query": {"path": "overview"}, "expected_evidence_sha256": 3},
+        {"query": {"path": "budget"}},
     ],
 )
 def test_invalid_queries_fail_closed_with_bounded_errors(client, episode, settings, arguments):
@@ -99,7 +100,6 @@ def test_project_scope_allows_another_own_episode_and_rejects_foreign_sources(
     for number, query in enumerate(
         (
             {"path": "overview", "episode_id": foreign_episode["id"]},
-            {"path": "budget", "episode_id": foreign_episode["id"]},
             {"path": "reviews", "episode_id": foreign_episode["id"]},
             {"path": "dependencies", "version_ids": [foreign_version_id]},
             {"path": "reviews", "version_ids": [foreign_version_id]},

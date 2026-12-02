@@ -12,8 +12,6 @@ from arclight.application.art_concept_jobs import concept_jobs, concept_origin, 
 from arclight.application.context_evidence import append_resolved_evidence, read_trace, round_key
 from arclight.application.context_sources import asset_sources
 from arclight.application.dependencies import exact_version
-from arclight.application.generation_accounting import costs
-from arclight.application.generation_budget import quote_job
 from arclight.application.generation_jobs import create_job
 from arclight.application.media_services import select_for_spec
 from arclight.application.visual_bible import snapshot as visual_snapshot
@@ -75,15 +73,7 @@ def freeze_concept_plan(
             }
         )
     validate_capabilities(capabilities, plan.spec, "IMAGE", reference_count(inputs))
-    payload = GenerationCreate(
-        episode_id=episode_id,
-        target_type=plan.target_type,
-        task_type="IMAGE",
-        inputs=plan.inputs,
-        spec=plan.spec,
-    )
     service = select_for_spec(db, actor or "service-owner", plan.spec, "IMAGE", frozen_service)
-    quote = quote_job(db, payload, actor=actor or "service-owner", frozen_service=frozen_service)
     project = db.get(Project, project_id)
     assert project is not None
     return {
@@ -93,7 +83,6 @@ def freeze_concept_plan(
         | {"task_types": sorted(capabilities.task_types)},
         "visual_bible": visual_snapshot(db, project),
         "provider_configuration": service.configuration if service else None,
-        "initial_quote": quote.model_dump(mode="json") if quote is not None else None,
     }
 
 
@@ -249,12 +238,10 @@ def request_concepts(context: AgentToolContext, parameters: RequestArtConcepts) 
         inputs=plan.inputs,
         spec=spec,
     )
-    quote = quote_job(db, payload, actor=context.actor_id, frozen_service=private_service)
     control = db.get(AgentRunLimit, run.id)
     assert control is not None
     receipt = {
         "round_no": parameters.round_no,
-        "maximum_cost": str(quote.maximum_cost) if quote is not None else None,
         "candidate_count": spec.batch_size,
         "rationale": parameters.rationale,
     }
@@ -296,7 +283,6 @@ def observe_concepts(
     trace = read_trace(db, run, "storyboard", context.actor_id)
     origin = concept_origin(db, job)
     assert origin is not None
-    actual, reserved = costs(db, job.project_id, job_id=job.id)
     candidates = list(
         db.scalars(
             select(GenerationCandidate)
@@ -340,8 +326,6 @@ def observe_concepts(
                 row.asset_version_id for row in candidates if row.asset_version_id
             ],
             materials=[ArtResearchMaterial.model_validate(item) for item in materials],
-            actual_cost=None if reserved or job.status in UNCERTAIN else actual,
-            reserved_cost=reserved,
             outcome_uncertain=job.status in UNCERTAIN,
             errors=errors,
         ).model_dump(mode="json")

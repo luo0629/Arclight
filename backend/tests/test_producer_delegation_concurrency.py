@@ -1,7 +1,6 @@
 """Real PostgreSQL serialization protects delegation identities and cross-Agent limits."""
 
 from concurrent.futures import ThreadPoolExecutor
-from decimal import Decimal
 from threading import Barrier
 from uuid import UUID
 
@@ -53,7 +52,7 @@ def test_postgres_parallel_distinct_tasks_still_enforce_episode_exclusivity(
     client, episode, settings, model_service
 ):
     require_postgres(settings)
-    limits = AgentRunLimits(max_delegations=1, maximum_cost=Decimal("0"), max_duration_seconds=3600)
+    limits = AgentRunLimits(max_delegations=1, max_duration_seconds=3600)
     tasks = [writer_task("first"), writer_task("second")]
     run_id, _, _, reference, _ = completed_plan(
         client, episode, settings, model_service, tasks=tasks, limits=limits
@@ -74,18 +73,11 @@ def test_postgres_parallel_distinct_tasks_still_enforce_episode_exclusivity(
         assert db.scalar(select(func.count()).select_from(OutboxEvent)) == 1
 
 
-@pytest.mark.parametrize(
-    "policy,quote",
-    [
-        ({"maximum_cost": "1"}, Decimal("1")),
-        ({"maximum_cost": "0", "max_calls": 5}, Decimal("0")),
-    ],
-)
 def test_postgres_producer_and_actual_child_record_both_concurrent_calls(
-    client, episode, settings, model_service, policy, quote
+    client, episode, settings, model_service
 ):
     require_postgres(settings)
-    limits = AgentRunLimits(max_duration_seconds=3600, **policy)
+    limits = AgentRunLimits(max_duration_seconds=3600, max_calls=5)
     run_id, actor, _, reference, _ = completed_plan(
         client, episode, settings, model_service, limits=limits
     )
@@ -104,7 +96,6 @@ def test_postgres_producer_and_actual_child_record_both_concurrent_calls(
         ).model_dump(mode="json")
         child.status = "RUNNING"
     selected = route(
-        maximum_cost=quote,
         capabilities=GatewayCapabilities(
             version="producer-budget-test/1",
             tasks=frozenset({"producer", "script"}),
@@ -149,5 +140,4 @@ def test_postgres_producer_and_actual_child_record_both_concurrent_calls(
     with factory() as db:
         usage = action_usage(db, run_id)
         assert len(usage["actions"]) == 6
-        assert usage["pending_estimate"] == quote * 2
         assert db.get(AgentRunLimit, child_id).root_run_id == run_id

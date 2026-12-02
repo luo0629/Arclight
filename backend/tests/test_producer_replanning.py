@@ -2,7 +2,6 @@
 
 import json
 from copy import deepcopy
-from decimal import Decimal
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
@@ -155,7 +154,7 @@ def test_partial_replan_preserves_actual_success_outputs_and_fees_across_restart
     client, episode, settings, model_service, monkeypatch
 ):
     tasks = [writer_task("keep"), writer_task("repair", story="尚待修订的另一项写作任务。")]
-    limits = AgentRunLimits(maximum_cost=Decimal("20"), max_duration_seconds=3600, max_steps=128)
+    limits = AgentRunLimits(max_duration_seconds=3600, max_steps=128)
     run_id, actor, initial, original, _ = completed_plan(
         client, episode, settings, model_service, tasks=tasks, limits=limits, cost="0.1"
     )

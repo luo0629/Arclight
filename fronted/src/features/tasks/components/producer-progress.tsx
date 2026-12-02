@@ -259,17 +259,9 @@ function Progress({
                   : "当前生产协作已暂停或不可执行新操作，请查看执行记录。"}
             </Notice>
           )}
-          <section className="border-y py-4" aria-label="Producer 费用与用量">
-            <h4 className="font-medium">费用与用量</h4>
+          <section className="border-y py-4" aria-label="Producer 执行统计">
+            <h4 className="font-medium">执行统计</h4>
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-3">
-              <Budget
-                label="已知实际费用"
-                value={`${data.budget.actual_cost} USD`}
-              />
-              <Budget
-                label="待结算预估"
-                value={`${data.budget.pending_estimate} USD`}
-              />
               <Budget
                 label="模型调用"
                 value={String(data.budget.model_calls)}
@@ -279,15 +271,9 @@ function Progress({
                 label="专业 Agent 委派"
                 value={String(data.budget.delegations)}
               />
-              <Budget
-                label="费用状态"
-                value={
-                  data.budget.unknown_cost ? "有费用待核账" : "按已知用量记录"
-                }
-              />
             </dl>
             <p className="mt-3 text-xs text-muted-foreground">
-              费用与调用数为本次生产协作的服务端汇总；正式交付完成情况仍须检查子任务与审核结果。
+              调用数为本次生产协作的服务端汇总；正式交付完成情况仍须检查子任务与审核结果。
             </p>
           </section>
           {data.pending_command && (

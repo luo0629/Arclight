@@ -61,9 +61,7 @@ def install_series(model_service, settings, *, author_limit=None, transform=None
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    settings.model_gateway_policy = GatewayPolicy(
-        text_maximum_cost="0", pricing_version="series-runtime-test:1"
-    )
+    settings.model_gateway_policy = GatewayPolicy()
     sent, errors = [], []
 
     def respond(request):

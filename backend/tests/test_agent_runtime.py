@@ -4,7 +4,6 @@ import base64
 import json
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
-from decimal import Decimal
 from uuid import UUID, uuid4
 
 import httpx
@@ -66,10 +65,7 @@ def final(decision="COMPLETE", **patch):
 
 
 def setup_loop(client, episode, settings, *, quote="0", allowed=None):
-    settings.model_gateway_policy = GatewayPolicy(
-        text_maximum_cost=Decimal(quote) if quote is not None else None,
-        pricing_version="runtime-test:1" if quote is not None else "unconfigured",
-    )
+    settings.model_gateway_policy = GatewayPolicy()
     run_id = create_run(client, episode, key=uuid4().hex)
     actor = activate_run(client, run_id, episode["id"])
     with client.app.state.session_factory() as db:
@@ -117,8 +113,6 @@ def rows_for(client, run_id):
         usage = action_usage(db, run_id)
         return {
             "actions": [(row.kind, row.step_key, row.tool_name) for row in usage["actions"]],
-            "actual": usage["actual_cost"],
-            "pending": usage["pending_estimate"],
             "invocations": [
                 (row.id, row.tool_name, row.idempotency_key, row.status)
                 for row in db.scalars(
@@ -490,17 +484,15 @@ def test_missing_quote_and_unknown_result_preserve_accounting(
         )
 
     model_service(respond)
-    limits = AgentRunLimits(maximum_cost="1")
+    limits = AgentRunLimits()
     result = run_loop(client, settings, run_id, registry, limits=limits)
     rows = rows_for(client, run_id)
-    assert rows["actual"] == 0
     if unknown:
         assert result.status == "STOPPED" and result.stop_code == "GATEWAY_RECONCILIATION_REQUIRED"
-        assert len(sent) == rows["pending"] == 1
+        assert len(sent) == 1
         assert rows["receipts"] == [("RESULT_UNKNOWN", None, "PROVIDER_UNAVAILABLE")]
     else:
         assert result.status == "COMPLETED" and len(sent) == 2
-        assert rows["pending"] == (0 if quote is None else 2)
 
 
 @pytest.mark.parametrize("deliver", [True, False])

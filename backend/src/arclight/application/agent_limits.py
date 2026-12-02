@@ -1,6 +1,5 @@
 """Agent execution scope, action identities and usage reporting."""
 
-from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import select
@@ -8,7 +7,6 @@ from sqlalchemy.orm import Session
 
 from arclight.application.agent_runtime_state import scope_for_run
 from arclight.application.commands import require_project
-from arclight.application.gateway_accounting import latest_receipt, media_outcome
 from arclight.application.gateway_text import execution_actor
 from arclight.core.errors import DomainError
 from arclight.domain.agent_limits import AgentExecutionContext
@@ -51,7 +49,6 @@ def _active_chain(
     require_project(db, project_id, actor, write=True)
     visited: set[UUID] = set()
     current = control
-    child_run = successor_run
     root = db.get(AgentRunLimit, root_id)
     if root is None:
         raise DomainError("AGENT_LIMITS_INVALID", "Agent 根运行限制缺失", 409)
@@ -77,12 +74,7 @@ def _active_chain(
 
         if paused(db, run):
             raise DomainError("PRODUCER_PAUSED", "多集制片已暂停，恢复前不允许新的执行动作", 409)
-        completed_review = False
-        if child_run is not None and run.status in {"SUCCEEDED", "REJECTED"}:
-            from arclight.application.narrative_review_human import completed_review_parent
-
-            completed_review = completed_review_parent(db, run, child_run)
-        if (run.status != "RUNNING" and not completed_review) or episode.status == "ARCHIVED":
+        if run.status != "RUNNING" or episode.status == "ARCHIVED":
             raise DomainError("AGENT_NOT_ACTIVE", "Agent 或其父运行当前不可执行", 409)
         scope = scope_for_run(run, project_id)
         if scope.input_sha256 != current.input_sha256:
@@ -94,9 +86,7 @@ def _active_chain(
         except AgentStateError:
             raise DomainError("RUN_STATE_INVALID", "Agent 运行状态无效", 409) from None
         active = [step.step_id for step in state.steps if step.status == "RUNNING"]
-        if completed_review and state.status != run.status:
-            raise DomainError("AGENT_NOT_ACTIVE", "已结束叙事父审查的运行状态不一致", 409)
-        if not completed_review and (
+        if (
             state.status != "RUNNING"
             or len(active) != 1
             or (current.run_id == control.run_id and stage is not None and active != [stage])
@@ -109,7 +99,7 @@ def _active_chain(
         parent = db.get(AgentRunLimit, current.parent_run_id)
         if parent is None or parent.depth + 1 != current.depth:
             raise DomainError("AGENT_LIMITS_INVALID", "Agent 父运行记录无效", 409)
-        child_run, current = run, parent
+        current = parent
 
 
 def validate_agent_execution(db: Session, run_id: UUID, stage: str) -> None:
@@ -200,50 +190,9 @@ def configure_agent_run(
 
 
 def action_usage(db: Session, root_run_id: UUID) -> dict:
-    """Internal projection of authoritative receipts; no second monetary ledger."""
+    """Internal projection of recorded agent actions."""
     actions = list(db.scalars(select(AgentAction).where(AgentAction.root_run_id == root_run_id)))
-    actual = pending = Decimal("0")
-    represented_media_jobs: set[UUID] = set()
-    unknown_cost = False
-    for action in actions:
-        if action.gateway_call_id is None:
-            continue
-        call = db.get(GatewayCall, action.gateway_call_id)
-        assert call is not None
-        outcome = media_outcome(db, call) if call.generation_attempt_id else None
-        if call.generation_attempt_id:
-            from arclight.persistence.generation import GenerationAttempt
-
-            attempt = db.get(GenerationAttempt, call.generation_attempt_id)
-            if attempt:
-                represented_media_jobs.add(attempt.job_id)
-        receipt = latest_receipt(db, call.id)
-        cost = (
-            outcome["usage"]["actual_cost"]
-            if outcome is not None
-            else receipt.actual_cost
-            if receipt is not None
-            else None
-        )
-        if cost is not None:
-            actual += Decimal(cost)
-        elif call.maximum_cost is not None:
-            pending += call.maximum_cost
-        else:
-            unknown_cost = True
-    from arclight.application.art_concept_jobs import concept_costs
-
-    concept_actual, concept_pending = concept_costs(
-        db, root_run_id, exclude_jobs=represented_media_jobs
-    )
-    actual += concept_actual
-    pending += concept_pending
-    return {
-        "actions": actions,
-        "actual_cost": actual,
-        "pending_estimate": pending,
-        "unknown_cost": unknown_cost,
-    }
+    return {"actions": actions}
 
 
 def _check_action(db: Session, context: AgentExecutionContext) -> AgentRunLimit:

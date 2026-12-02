@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 
 from arclight.application.agent_limits import action_usage
 from arclight.application.commands import require_project
-from arclight.application.costs import read_costs
 from arclight.application.dependencies import (
     exact_version,
     input_usable,
@@ -26,7 +25,6 @@ from arclight.domain.dependencies import validate_dependency_type
 from arclight.domain.producer_research import (
     InvestigateProjectParameters,
     InvestigateProjectResult,
-    ProducerBudget,
     ProducerDependencies,
     ProducerDependencyEdge,
     ProducerDependencyInputEvidence,
@@ -67,9 +65,6 @@ def _runtime_budget(db: Session, run: WorkflowRun) -> ProducerRuntimeBudget | No
         calls=len(actions),
         model_calls=sum(row.kind == "MODEL" for row in actions),
         tool_calls=sum(row.kind == "TOOL" for row in actions),
-        actual_cost=usage["actual_cost"],
-        pending_estimate=usage["pending_estimate"],
-        unknown_cost=usage["unknown_cost"],
     )
 
 
@@ -422,7 +417,6 @@ def investigate_project(
     missing: list[ProducerInformationGap] = []
     unknown: list[ProducerInformationGap] = []
     production = None
-    budget = None
     dependencies = None
     reviews = None
     episode_count = None
@@ -450,17 +444,6 @@ def investigate_project(
                     # Historical text can predate the exact asset registry; disclose the gap.
                     reads.append(ProducerReadVersion(kind="text_version", id=identity))
                     _gap(missing, "UNREGISTERED_VERSION", identity)
-    if query.path in {"overview", "budget"}:
-        project_costs = read_costs(db, project_id, actor)
-        episode_costs = read_costs(db, project_id, actor, episode_id=episode.id)
-        budget = ProducerBudget(
-            project_costs=project_costs.summary,
-            episode_costs=episode_costs.summary,
-        )
-        if project_costs.summary.unpriced_count:
-            _gap(unknown, "UNPRICED_COST", project_id)
-        if project_costs.summary.estimated_count:
-            _gap(unknown, "UNCONFIRMED_COST", project_id)
     if isinstance(query, ProducerDependencyQuery):
         dependencies = _dependencies(db, project_id, query, reads, missing, unknown)
     if isinstance(query, ProducerReviewQuery):
@@ -468,8 +451,6 @@ def investigate_project(
     runtime = _runtime_budget(db, run)
     if runtime is None:
         _gap(unknown, "AGENT_LIMITS_UNAVAILABLE", run.id)
-    elif runtime.unknown_cost:
-        _gap(unknown, "AGENT_COST_UNKNOWN", runtime.root_run_id)
     unique_reads = {(row.kind, row.id): row for row in reads}
     result = InvestigateProjectResult(
         query=query,
@@ -479,7 +460,6 @@ def investigate_project(
         read_versions=sorted(unique_reads.values(), key=lambda row: (row.kind, str(row.id))),
         evidence_sha256="0" * 64,
         production=production,
-        budget=budget,
         runtime_budget=runtime,
         dependencies=dependencies,
         reviews=reviews,

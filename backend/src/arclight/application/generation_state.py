@@ -59,9 +59,6 @@ def transition(
         GenerationStatus.CANCELLED,
         GenerationStatus.FAILED,
     }:
-        from arclight.application.generation_accounting import release_unsubmitted
-
-        release_unsubmitted(db, row)
         from sqlalchemy import select
 
         from arclight.application.generation_queues import revoke

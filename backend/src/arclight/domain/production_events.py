@@ -51,4 +51,3 @@ class StageReceipt(ProductionContract):
     reason: str = Field(min_length=1, max_length=80)
     action: StageAction
     state: EpisodeProductionState | None
-    budget: dict[str, str] = Field(default_factory=dict, max_length=4)

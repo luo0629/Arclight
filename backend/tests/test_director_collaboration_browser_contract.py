@@ -22,9 +22,7 @@ def test_browser_http_fixture_uses_actual_collaboration_contract(
     from e2e_screenwriter import _respond
 
     model_service(_respond)
-    settings.model_gateway_policy = GatewayPolicy(
-        text_maximum_cost="0", pricing_version="direct04-browser:1"
-    )
+    settings.model_gateway_policy = GatewayPolicy()
 
     def configure(content):
         content["scenes"][0]["notes"] = note

@@ -74,6 +74,15 @@ def require_writable_target(db: Session, job: GenerationJob) -> None:
         )
 
 
+def validate_execution_scope(db: Session, job: GenerationJob) -> None:
+    from arclight.application.art_concept_jobs import validate_concept_execution
+    from arclight.application.short_drama_budget import require_active_production, root_for_job
+
+    validate_concept_execution(db, job)
+    if (root := root_for_job(db, job)) is not None:
+        require_active_production(db, root, job.project_id)
+
+
 def start_attempt(
     db: Session,
     job_id: UUID,
@@ -135,10 +144,9 @@ def start_attempt(
     validate_capabilities(live, spec, row.task_type, references)
     validate_video_images(db, row, snapshot)
     from arclight.application.continuity_revision_store import require_revision_execution
-    from arclight.application.generation_budget import reserve_execution
 
     require_revision_execution(db, row)
-    reserve_execution(db, row)
+    validate_execution_scope(db, row)
     attempt = GenerationAttempt(
         job_id=row.id,
         attempt_no=row.attempt_count + 1,
@@ -266,9 +274,6 @@ def finish_attempt(
     attempt.cost = cost
     attempt.finished_at = utcnow()
     db.flush()
-    from arclight.application.generation_accounting import settle_attempt
-
-    settle_attempt(db, job, attempt, not_accepted=not_accepted)
     if result is not None:
         from arclight.application.production_versions import bind_output
         from arclight.persistence.generation_candidates import GenerationImageImport

@@ -311,8 +311,6 @@ def test_three_authorized_original_tts_lines(settings, client):
                     base_url=inputs.base_url,
                     model=inputs.model,
                     protocol=inputs.protocol,
-                    maximum_cost_per_output=inputs.quote,
-                    pricing_version=inputs.pricing_version,
                 )
             ]
             key = SecretStr(inputs.key_file.read_text(encoding="utf-8").strip())
@@ -426,13 +424,6 @@ def test_three_authorized_original_tts_lines(settings, client):
                             }
                             for attempt in attempts
                         ]
-                if "project_id" in report:
-                    costs = client.get(f"/api/v1/projects/{report['project_id']}/costs")
-                    assert costs.status_code == 200
-                    report["cost_summary"] = costs.json()["summary"]
-                    write_new_json(
-                        inputs.evidence_dir / "cost-summary.json", report["cost_summary"]
-                    )
             except Exception as exc:
                 report["cost_evidence_failure_type"] = type(exc).__name__
                 report["machine_result"] = "FAILED_COST_EVIDENCE"

@@ -149,26 +149,6 @@ def component(
 def text_definitions(
     stage: str, workflow_version: str, *, confirmed_short_drama: bool = False
 ) -> list[tuple[str, str, dict]]:
-    from arclight.domain.narrative_review import (
-        NARRATIVE_REVIEW_PROMPT,
-        NARRATIVE_REVIEW_VERSION,
-        NarrativeAssessment,
-    )
-
-    if workflow_version == NARRATIVE_REVIEW_VERSION and stage == "storyboard":
-        return [
-            (
-                "AGENT",
-                workflow_version,
-                {
-                    "agent": "continuity_reviewer",
-                    "workflow_version": workflow_version,
-                    "authority": "advisory-only/1",
-                },
-            ),
-            ("PROMPT", workflow_version, {"instruction": NARRATIVE_REVIEW_PROMPT}),
-            ("SCHEMA", "narrative-assessment/1", NarrativeAssessment.model_json_schema()),
-        ]
     from arclight.domain.director_performance import is_performance_director
 
     if stage == "storyboard" and is_performance_director(workflow_version):
@@ -587,14 +567,7 @@ def input_summary(inputs: dict) -> dict:
 
 
 def text_stages(run: WorkflowRun) -> tuple[str, ...]:
-    from arclight.domain.narrative_review import NARRATIVE_REVIEW_VERSION
-
-    return (
-        ("storyboard",)
-        if run.workflow_type == "continuity_review"
-        and run.workflow_version == NARRATIVE_REVIEW_VERSION
-        else TEXT_STAGES.get(run.workflow_type, ())
-    )
+    return TEXT_STAGES.get(run.workflow_type, ())
 
 
 def capture_text(

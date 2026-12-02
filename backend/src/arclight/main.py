@@ -25,14 +25,12 @@ from arclight.api.contexts import router as contexts_router
 from arclight.api.continuity_comparison import router as continuity_comparison_router
 from arclight.api.continuity_revisions import router as continuity_revisions_router
 from arclight.api.continuity_workflow import router as continuity_workflow_router
-from arclight.api.costs import router as costs_router
 from arclight.api.dependencies_graph import router as dependencies_router
 from arclight.api.director import router as director_router
 from arclight.api.event_streams import router as event_streams_router
 from arclight.api.file_transfers import router as file_transfers_router
 from arclight.api.files import router as files_router
 from arclight.api.generation import router as generation_router
-from arclight.api.generation_budget import router as generation_budget_router
 from arclight.api.generation_candidates import router as generation_candidates_router
 from arclight.api.human_reviews import router as human_reviews_router
 from arclight.api.model_gateway import router as model_gateway_router
@@ -184,8 +182,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(continuity_workflow_router)
     app.include_router(continuity_comparison_router)
     app.include_router(human_reviews_router)
-    app.include_router(generation_budget_router)
-    app.include_router(costs_router)
     app.include_router(production_versions_router)
     app.include_router(rights_router)
     app.include_router(storage_cleanup_router)

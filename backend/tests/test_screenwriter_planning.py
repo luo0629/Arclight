@@ -37,7 +37,7 @@ def prepare(client, episode, settings, mode="episode", *, target=None):
     if mode == "episode":
         run_id, actor, _ = setup_loop(client, episode, settings, allowed=("investigate_story",))
         return run_id, actor
-    settings.model_gateway_policy = GatewayPolicy(text_maximum_cost="0", pricing_version="plan:1")
+    settings.model_gateway_policy = GatewayPolicy()
     if mode == "season":
         response = start_outline(
             client,

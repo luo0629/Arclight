@@ -210,9 +210,6 @@ def read_progress(db: Session, run_id: UUID, actor: str, settings: Settings) -> 
         "plans": plans,
         "operations": operations,
         "budget": {
-            "actual_cost": str(usage["actual_cost"]),
-            "pending_estimate": str(usage["pending_estimate"]),
-            "unknown_cost": usage["unknown_cost"],
             "model_calls": sum(action.kind == "MODEL" for action in usage["actions"]),
             "tool_calls": sum(action.kind == "TOOL" for action in usage["actions"]),
             "delegations": delegation_count(db, run.id),

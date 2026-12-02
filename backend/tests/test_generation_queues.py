@@ -257,11 +257,8 @@ def test_projects_rotate_within_each_lane(client, episode):
     assert projects[0] != projects[1] and projects[:2] * 3 == projects
 
 
-def test_legacy_budget_does_not_hide_a_project_from_the_fair_queue(client, episode, monkeypatch):
+def test_legacy_budget_does_not_hide_a_project_from_the_fair_queue(client, episode):
     from decimal import Decimal
-
-    from test_generation_accounting import ledger, usage
-    from test_generation_budget import priced
 
     from arclight.persistence.models import Project
 
@@ -269,7 +266,6 @@ def test_legacy_budget_does_not_hide_a_project_from_the_fair_queue(client, episo
     other = create_project(client)["id"]
     with client.app.state.session_factory.begin() as db:
         db.get(Project, UUID(first)).budget_limit = Decimal("0.01")
-    priced(monkeypatch)
     jobs = [new(client, project) for project in (first, other)]
     configure(client, provider_concurrency=4, project_concurrency=4, dispatch_window=1)
     seen = []
@@ -281,27 +277,19 @@ def test_legacy_budget_does_not_hide_a_project_from_the_fair_queue(client, episo
     assert set(seen) == {job["id"] for job in jobs}
     assert messages(client) == []
     assert permits(client, jobs[0])[0]["state"] == "CONSUMED"
-    assert usage(client, first) == (0, 2) and len(ledger(client, first)) == 1
     assert fresh(client, jobs[0])["attempt_count"] == 1
 
 
-def test_paid_duplicate_expiry_and_unknown_keep_one_original_reservation(
+def test_duplicate_expiry_and_unknown_submit_once(
     client, episode, monkeypatch
 ):
-    from decimal import Decimal
-
-    from test_generation_accounting import ledger, usage
-    from test_generation_budget import priced
-
     from arclight.providers.media_submission import SubmissionReceipt
 
     project = episode["project_id"]
-    priced(monkeypatch)
     job = new(client, project)
     old = messages(client)[0]
     advance(monkeypatch, 31)
     current = messages(client)[0]
-    assert usage(client, project) == (0, 2) and len(ledger(client, project)) == 1
     unknown = Provider(
         receipt=SubmissionReceipt(status="RESULT_UNKNOWN", error_code="RESULT_UNKNOWN")
     )
@@ -310,8 +298,7 @@ def test_paid_duplicate_expiry_and_unknown_keep_one_original_reservation(
     advance(monkeypatch, 31)
     messages(client)
     assert send(client, current, unknown) == "RESULT_UNKNOWN"
-    assert len(unknown.requests) == 1 and len(ledger(client, project)) == 1
-    assert usage(client, project) == (Decimal(0), Decimal(2))
+    assert len(unknown.requests) == 1
     assert permits(client, job)[0]["state"] == "CONSUMED"
 
 
@@ -583,20 +570,15 @@ def test_reconciliation_remains_available_during_submission_bursts(client, episo
     assert all(send(client, message) == "SUCCEEDED" for message in dispatched)
 
 
-def test_paused_queue_keeps_work_and_accounting_evidence_until_resumed(
+def test_paused_queue_keeps_work_until_resumed(
     client, episode, monkeypatch
 ):
-    from test_generation_accounting import usage
-    from test_generation_budget import priced
-
-    priced(monkeypatch)
     job = new(client, episode["project_id"])
     configure(client, paused_providers={"mock"})
     advance(monkeypatch, 901)
     assert messages(client) == []
     assert fresh(client, job)["status"] == "CREATED"
     assert fresh(client, job)["attempt_count"] == 0
-    assert usage(client, episode["project_id"]) == (0, 2)
     queue = client.get(base(episode["project_id"]) + "/queue").json()
     assert queue["lanes"][0]["dead_letter"] == 0
     configure(client, paused_providers=set())
@@ -625,16 +607,12 @@ def test_unconsumed_window_is_bounded_across_repeated_ticks(client, episode):
     assert len(messages(client)) == 1
 
 
-def test_postgres_expiry_cancel_and_old_message_preserve_money(
+def test_postgres_expiry_cancel_and_old_message_prevent_dispatch(
     client, episode, settings, monkeypatch
 ):
     require_postgres(settings)
-    from test_generation_accounting import ledger, usage
-    from test_generation_budget import priced
-
     from arclight.application.generation_state import find_job, request_cancel
 
-    priced(monkeypatch)
     cancelled = new(client, episode["project_id"])
     remaining = new(client, episode["project_id"])
     received = messages(client)
@@ -657,8 +635,6 @@ def test_postgres_expiry_cancel_and_old_message_preserve_money(
     with ThreadPoolExecutor(max_workers=3) as pool:
         outcomes = list(pool.map(race, range(3)))
     assert outcomes[0] == "CANCELLED" and not provider.requests
-    assert usage(client, episode["project_id"]) == (0, 2)
-    assert len(ledger(client, episode["project_id"])) == 2
     assert fresh(client, remaining)["attempt_count"] == 0
     assert permits(client, cancelled)[0]["state"] == "REVOKED"
 
@@ -667,12 +643,8 @@ def test_postgres_reissue_expired_permit_while_old_consumer_holds_business_locks
     client, episode, settings, monkeypatch
 ):
     require_postgres(settings)
-    from test_generation_accounting import ledger, usage
-    from test_generation_budget import priced
-
     from arclight.application import generation_queues, generation_scheduling
 
-    priced(monkeypatch)
     job = new(client, episode["project_id"])
     old_message = messages(client)[0]
     advance(monkeypatch, 31)
@@ -706,17 +678,11 @@ def test_postgres_reissue_expired_permit_while_old_consumer_holds_business_locks
     assert current["state"] == "ISSUED" and current["epoch"] == old_message[3] + 1
     assert fresh(client, job)["attempt_count"] == 0
     assert not provider.requests
-    assert usage(client, episode["project_id"]) == (0, 2)
-    assert len(ledger(client, episode["project_id"])) == 1
 
 
 def test_expired_permit_reclamation_survives_failed_reissue(client, episode, monkeypatch):
-    from test_generation_accounting import ledger, usage
-    from test_generation_budget import priced
-
     from arclight.application import generation_queues
 
-    priced(monkeypatch)
     job = new(client, episode["project_id"])
     old_message = messages(client)[0]
     advance(monkeypatch, 31)
@@ -738,5 +704,3 @@ def test_expired_permit_reclamation_survives_failed_reissue(client, episode, mon
     provider = Provider()
     assert send(client, old_message, provider) == "CREATED"
     assert not provider.requests and fresh(client, job)["attempt_count"] == 0
-    assert usage(client, episode["project_id"]) == (0, 2)
-    assert len(ledger(client, episode["project_id"])) == 1

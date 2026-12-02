@@ -19,7 +19,7 @@ from arclight.persistence.models import OutboxEvent, Project, WorkflowRun
 
 
 def start(client, episode, settings, *, key="producer-http", **changes):
-    settings.model_gateway_policy = GatewayPolicy(text_maximum_cost="0", pricing_version="p04:1")
+    settings.model_gateway_policy = GatewayPolicy()
     return client.post(
         f"/api/v1/episodes/{episode['id']}/producer-runs",
         headers={"Idempotency-Key": key},

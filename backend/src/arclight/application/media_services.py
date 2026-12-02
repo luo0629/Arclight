@@ -1,7 +1,6 @@
-"""One account resolver for quotes, job capture and immutable Worker credentials."""
+"""One account resolver for job capture and immutable Worker credentials."""
 
 from dataclasses import dataclass
-from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import select
@@ -10,9 +9,7 @@ from sqlalchemy.orm import Session
 from arclight.application.service_credentials import read_credential
 from arclight.core.config import Settings
 from arclight.core.errors import DomainError
-from arclight.domain.generation_budget import CostQuote
 from arclight.domain.generation_requests import GenerationSpec
-from arclight.domain.service_models import matching_policy
 from arclight.domain.versions import digest
 from arclight.persistence.models import GenerationJob, GenerationServiceBinding, ModelService
 from arclight.providers.media_capabilities import (
@@ -68,13 +65,6 @@ def account_selection(db: Session, actor: str, task_type: str) -> MediaSelection
         "base_url": validate_endpoint(row.base_url),
         "config_revision": row.revision,
     }
-    policy = matching_policy(settings.service_model_policies, configuration)
-    configuration["maximum_cost_per_output"] = (
-        str(policy.maximum_cost_per_output)
-        if policy and policy.maximum_cost_per_output is not None
-        else None
-    )
-    configuration["pricing_version"] = policy.pricing_version if policy else ""
     configuration["configuration_version"] = digest(configuration)
     return MediaSelection(configuration, row.credential_id, actor, row.revision)
 
@@ -130,17 +120,6 @@ def select_for_spec(
         )
     validate_spec(spec)
     return selection
-
-
-def quote_selection(selection: MediaSelection, spec: GenerationSpec) -> CostQuote | None:
-    cost = selection.configuration.get("maximum_cost_per_output")
-    pricing_version = selection.configuration.get("pricing_version")
-    if cost is None or not pricing_version:
-        return None
-    return CostQuote(
-        maximum_cost=Decimal(cost) * spec.batch_size,
-        pricing_version=pricing_version,
-    )
 
 
 def bind_selection(db: Session, job: GenerationJob, selection: MediaSelection | None) -> None:

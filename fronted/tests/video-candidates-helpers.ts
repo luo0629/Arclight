@@ -152,24 +152,17 @@ export async function realVideoFixture(
   await form.getByLabel("视频高度", { exact: true }).fill("720");
   await form.getByLabel("视频时长（秒）", { exact: true }).fill("6");
   await form
-    .getByRole("button", { name: "估算此镜头视频费用", exact: true })
+    .getByRole("button", { name: "预览视频生成请求", exact: true })
     .click();
   const confirmation = form.getByRole("region", {
-    name: "视频费用确认与提交结果",
+    name: "视频生成确认与提交结果",
     exact: true,
   });
-  await expect(confirmation).toContainText("费用估算 1 USD");
   const submit = confirmation.getByRole("button", {
-    name: "确认费用并生成镜头视频",
+    name: "确认生成镜头视频",
     exact: true,
   });
-  await expect(submit).toBeDisabled();
-  await confirmation
-    .getByRole("checkbox", {
-      name: "确认使用当前供应商生成视频",
-      exact: true,
-    })
-    .check();
+  await expect(submit).toBeEnabled();
   let responsePromise = loseGenerationResponse
     ? null
     : page.waitForResponse(

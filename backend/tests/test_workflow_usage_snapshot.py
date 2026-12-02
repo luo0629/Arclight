@@ -13,7 +13,7 @@ from arclight.domain.model_gateway import GatewayPolicy
 def test_run_usage_count_and_rows_share_a_snapshot_during_worker_admission(client, episode):
     run_id = UUID(start(client, episode).json()["run_id"])
     factory = client.app.state.session_factory
-    selected = route(maximum_cost=None)
+    selected = route()
     incoming = request(episode, selected, task="script", workflow_id=run_id)
     admitted = []
 
