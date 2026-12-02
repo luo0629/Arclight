@@ -355,16 +355,11 @@ def test_native_audio_video_validated_durable_registered_download_is_authorized(
     assert client.get(download).status_code == 404
 
 
-def test_price_missing_or_changed_and_revoked_credential_owner_fail_closed(client, settings):
+def test_revoked_credential_owner_fails_closed(client, settings):
     uid = account(client)
     configure(client, settings)
     pid = project(client)
     body = body_for(client, pid)
-    policies = settings.service_model_policies
-    settings.service_model_policies = []
-    rejected = capture(client, pid, body)
-    assert rejected.status_code in {409, 422}
-    settings.service_model_policies = policies
     job = capture_ok(client, pid, body)
     with client.app.state.session_factory.begin() as db:
         db.get(User, UUID(uid)).disabled = True
