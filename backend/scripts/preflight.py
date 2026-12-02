@@ -42,6 +42,7 @@ class Plan:
     issues: tuple[str, ...]
     database: str = "auto"
     web_mode: str = "defer"
+    reviewed_deleted_tests: tuple[str, ...] = ()
 
 
 @dataclass
@@ -111,6 +112,27 @@ def test_path(root: Path, value: str, package: str) -> str:
     return path.relative_to(root).as_posix()
 
 
+def deleted_test_path(root: Path, value: str) -> str:
+    value = value.replace("\\", "/")
+    if any(char in value for char in (":", "*", "?", "[", "]")):
+        raise ValueError("Reviewed deleted tests must be whole file paths without globs or filters")
+    path = Path(value)
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError("Reviewed deleted tests must be repository-relative paths")
+    normalized = path.as_posix()
+    if normalized.startswith("backend/tests/"):
+        if not backend_test(path):
+            raise ValueError("Reviewed deleted backend test must be a test_*.py or *_test.py file")
+    elif normalized.startswith("fronted/tests/"):
+        if not web_test(path):
+            raise ValueError("Reviewed deleted browser test must be a Playwright spec/test file")
+    else:
+        raise ValueError("Reviewed deleted tests must live under backend/tests/ or fronted/tests/")
+    if (root / normalized).exists():
+        raise ValueError(f"Reviewed deleted test still exists: {normalized}")
+    return normalized
+
+
 def make_plan(root: Path, args: argparse.Namespace) -> Plan:
     if not args.base or args.base.startswith("-"):
         raise ValueError("--base must identify an existing commit")
@@ -148,7 +170,15 @@ def make_plan(root: Path, args: argparse.Namespace) -> Plan:
         issues.append("Frontend changes require affected old and new specs via --web-test")
     if not backend and not web:
         issues.append("No runnable tests selected; an empty scope cannot pass preflight")
-    if any(not (root / name).exists() and "/tests/" in name for name in changes):
+    deleted_tests = {name for name in changes if not (root / name).exists() and "/tests/" in name}
+    reviewed_deleted = {
+        deleted_test_path(root, name) for name in getattr(args, "reviewed_deleted_test", [])
+    }
+    if unexpected := sorted(reviewed_deleted - deleted_tests):
+        raise ValueError(
+            "Reviewed deleted test is not deleted in this diff: " + ", ".join(unexpected)
+        )
+    if deleted_tests - reviewed_deleted:
         issues.append("Deleted tests require an impact review; they cannot count as executed")
     return Plan(
         root,
@@ -162,6 +192,7 @@ def make_plan(root: Path, args: argparse.Namespace) -> Plan:
         tuple(issues),
         getattr(args, "database", "auto"),
         getattr(args, "web_mode", "defer"),
+        tuple(sorted(reviewed_deleted)),
     )
 
 
@@ -574,12 +605,14 @@ def verify_push(root: Path, updates: str = "") -> None:
             risk=data["risks"],
             database=data.get("database", "auto"),
             web_mode=data.get("web_mode", "defer"),
+            reviewed_deleted_test=data.get("reviewed_deleted_tests", []),
         ),
     )
     if (
         plan.issues
         or plan.backend != tuple(data["backend_tests"])
         or plan.web != tuple(data["web_tests"])
+        or plan.reviewed_deleted_tests != tuple(data.get("reviewed_deleted_tests", ()))
     ):
         raise ValueError(
             "Preflight no longer covers all changed tests; regenerate and run the plan"
@@ -654,6 +687,13 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--base", help="Commit before this change, not an empty post-push diff")
     result.add_argument("--backend-test", action="append", default=[], metavar="tests/test_file.py")
     result.add_argument("--web-test", action="append", default=[], metavar="tests/file.spec.ts")
+    result.add_argument(
+        "--reviewed-deleted-test",
+        action="append",
+        default=[],
+        metavar="backend/tests/test_removed.py",
+        help="Explicitly reviewed deleted test file belonging to a removed feature",
+    )
     result.add_argument("--risk", action="append", choices=RISKS, default=[])
     result.add_argument(
         "--database",
@@ -710,6 +750,7 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
             fingerprints=plan.fingerprints,
             backend_tests=plan.backend,
             web_tests=plan.web,
+            reviewed_deleted_tests=plan.reviewed_deleted_tests,
             risks=plan.risks,
             issues=[*plan.issues, *missing],
             database=plan.database,
@@ -746,6 +787,8 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
     print(f"Preflight {summary['status']}: {folder / 'summary.json'}")
     print("Backend:", ", ".join(summary.get("backend_tests", [])) or "none")
     print("Browser:", ", ".join(summary.get("web_tests", [])) or "none")
+    if summary.get("reviewed_deleted_tests"):
+        print("Reviewed deleted tests:", ", ".join(summary["reviewed_deleted_tests"]))
     print("Risks:", ", ".join(summary.get("risks", [])) or "none")
     for issue in summary["issues"]:
         print(issue)

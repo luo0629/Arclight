@@ -115,6 +115,32 @@ def test_deleted_test_is_not_claimed_as_executed(repo):
     assert any("Deleted tests" in issue for issue in plan.issues)
 
 
+def test_reviewed_deleted_test_clears_impact_review_gate_without_counting_as_executed(repo):
+    write(repo, "backend/tests/test_remaining.py", "def test_remaining(): pass\n")
+    (repo / "backend/tests/test_existing.py").unlink()
+    plan = preflight.make_plan(
+        repo, args("--reviewed-deleted-test", "backend/tests/test_existing.py")
+    )
+    assert plan.backend == ("backend/tests/test_remaining.py",)
+    assert plan.reviewed_deleted_tests == ("backend/tests/test_existing.py",)
+    assert not plan.issues
+
+
+@pytest.mark.parametrize(
+    "selection",
+    [
+        "backend/tests/test_existing.py",
+        "backend/tests/test_never_existed.py",
+        "backend/tests/*.py",
+        "backend/src/example.py",
+        "../backend/tests/test_existing.py",
+    ],
+)
+def test_invalid_reviewed_deleted_test_is_rejected(repo, selection):
+    with pytest.raises(ValueError):
+        preflight.make_plan(repo, args("--reviewed-deleted-test", selection))
+
+
 @pytest.mark.parametrize(
     "selection",
     [
