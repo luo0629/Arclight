@@ -12,15 +12,15 @@ from test_model_gateway import request, route
 from test_producer_delegation import delegation_call, dispatch, dispatched
 from test_producer_planning import completed_plan, writer_task
 
-from arclight.application.agent_limits import action_usage
-from arclight.application.agent_runtime_state import scope_for_run
-from arclight.application.model_gateway import invoke
-from arclight.core.errors import DomainError
-from arclight.domain.agent_limits import AgentExecutionContext, AgentRunLimits
-from arclight.domain.agent_state import transition_agent_step
-from arclight.domain.model_gateway import GatewayCapabilities, GatewayPolicy
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.models import OutboxEvent, WorkflowRun
+from app.application.agent_limits import action_usage
+from app.application.agent_runtime_state import scope_for_run
+from app.application.model_gateway import invoke
+from app.core.errors import DomainError
+from app.domain.agent_limits import AgentExecutionContext, AgentRunLimits
+from app.domain.agent_state import transition_agent_step
+from app.domain.model_gateway import GatewayCapabilities, GatewayPolicy
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.models import OutboxEvent, WorkflowRun
 
 
 @pytest.mark.parametrize("same_transport_key", [True, False])

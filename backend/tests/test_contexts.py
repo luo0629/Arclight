@@ -16,12 +16,12 @@ from test_story_bible import create as entry
 from test_text_contract_v2 import make_asset, save_script
 from test_visual_bible import edit, lock
 
-from arclight.agents.contracts import ScriptContent
-from arclight.application import context_snapshots
-from arclight.application.commands import start_run
-from arclight.core.errors import DomainError
-from arclight.domain.context import TASK_CONTRACTS, ContextLimits
-from arclight.persistence.models import (
+from app.agents.contracts import ScriptContent
+from app.application import context_snapshots
+from app.application.commands import start_run
+from app.core.errors import DomainError
+from app.domain.context import TASK_CONTRACTS, ContextLimits
+from app.persistence.models import (
     DependencyManifest,
     OutboxEvent,
     Project,
@@ -29,7 +29,7 @@ from arclight.persistence.models import (
     VisualAsset,
     WorkflowRun,
 )
-from arclight.providers.text import MockTextProvider, OpenAICompatibleTextProvider
+from app.providers.text import MockTextProvider, OpenAICompatibleTextProvider
 
 
 def preview(client, episode, task="script", **values):
@@ -156,7 +156,7 @@ def test_local_tasks_omit_unrelated_entries_and_capture_exact_locked_assets(clie
 
 
 def test_profiles_resolve_only_chosen_exact_references_with_shared_asset_limit(client, episode):
-    from arclight.persistence.models import AssetVersion
+    from app.persistence.models import AssetVersion
 
     with client.app.state.session_factory.begin() as db:
         character = make_asset(db, episode["project_id"], "CHARACTER")
@@ -411,7 +411,7 @@ def test_rewrite_and_other_text_entry_points_have_frozen_context(client, episode
 def test_every_existing_entry_point_consumes_its_frozen_context(
     client, episode, settings, monkeypatch, operation
 ):
-    from arclight.providers.context import ContextTextProvider
+    from app.providers.context import ContextTextProvider
 
     calls = []
     original = ContextTextProvider.check
@@ -462,7 +462,7 @@ def test_history_is_bounded_related_and_excludes_other_projects(client, episode)
     from test_generation_attempts import start as submit
     from test_generation_jobs import capture_ok, payload
 
-    from arclight.persistence.models import Review
+    from app.persistence.models import Review
 
     target = create(client, episode["project_id"])
     reference = approved(client, target)
@@ -508,7 +508,7 @@ def test_history_is_bounded_related_and_excludes_other_projects(client, episode)
 
 
 def test_review_candidate_is_exact_and_can_be_unapproved_but_references_cannot(client, episode):
-    from arclight.persistence.models import AssetVersion
+    from app.persistence.models import AssetVersion
 
     script = save_script(client, episode)
     _, shots = approved_board(client, episode, script)

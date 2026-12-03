@@ -24,25 +24,25 @@ from test_concurrency import require_postgres
 from test_continuity_selection import human_request_fixture
 from test_render_inspection_migrations import measured_result
 
-from arclight.application.continuity_selection import require_shot_review
-from arclight.application.human_reviews import ReviewHandler, submit_decision
-from arclight.application.render_admission import admission_facts
-from arclight.application.render_leases import claim, finish
-from arclight.application.render_manifests import checked_snapshot
-from arclight.application.render_reports import (
+from app.application.continuity_selection import require_shot_review
+from app.application.human_reviews import ReviewHandler, submit_decision
+from app.application.render_admission import admission_facts
+from app.application.render_leases import claim, finish
+from app.application.render_manifests import checked_snapshot
+from app.application.render_reports import (
     canonical_report_bytes,
     report_envelope,
     report_warning,
     report_warnings,
 )
-from arclight.application.render_versions import register_render_version
-from arclight.domain.continuity_selection import HUMAN_REVIEW_HANDLER
-from arclight.domain.human_reviews import HumanDecision
-from arclight.domain.render_inspections import RenderInspectionResult
-from arclight.domain.render_manifests import RenderReportEnvelope
-from arclight.domain.render_reports import RenderMachineReport, RenderReportChecks
-from arclight.persistence.human_reviews import HumanReviewDecision, HumanReviewRequest
-from arclight.persistence.models import (
+from app.application.render_versions import register_render_version
+from app.domain.continuity_selection import HUMAN_REVIEW_HANDLER
+from app.domain.human_reviews import HumanDecision
+from app.domain.render_inspections import RenderInspectionResult
+from app.domain.render_manifests import RenderReportEnvelope
+from app.domain.render_reports import RenderMachineReport, RenderReportChecks
+from app.persistence.human_reviews import HumanReviewDecision, HumanReviewRequest
+from app.persistence.models import (
     AssetVersion,
     RenderAttempt,
     RenderExecution,

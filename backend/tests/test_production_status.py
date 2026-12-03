@@ -6,12 +6,12 @@ from uuid import NAMESPACE_URL, uuid5
 import pytest
 from pydantic import ValidationError
 
-from arclight.domain.production_state import EpisodeFacts
-from arclight.domain.production_status import episode_state
+from app.domain.production_state import EpisodeFacts
+from app.domain.production_status import episode_state
 
 
 def identity(label):
-    return str(uuid5(NAMESPACE_URL, "arclight:flow01:" + label))
+    return str(uuid5(NAMESPACE_URL, "verso:flow01:" + label))
 
 
 def evidence():

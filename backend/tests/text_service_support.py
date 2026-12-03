@@ -3,9 +3,9 @@
 from cryptography.fernet import Fernet
 from pydantic import SecretStr
 
-from arclight.application import model_services
-from arclight.application.service_credentials import store_credential
-from arclight.domain.service_models import ServiceModelPolicy, matching_policy
+from app.application import model_services
+from app.application.service_credentials import store_credential
+from app.domain.service_models import ServiceModelPolicy, matching_policy
 
 
 def use_test_text_service(settings, monkeypatch):

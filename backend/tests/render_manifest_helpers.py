@@ -15,9 +15,9 @@ from test_media_validation import font_bytes, wave_bytes
 from test_timeline_saves import saved_timeline
 from test_timelines import created_timeline, timeline_case
 
-from arclight.application.render_inputs import file_storage
-from arclight.application.render_results import bind_render_artifact, bind_render_report
-from arclight.persistence.models import (
+from app.application.render_inputs import file_storage
+from app.application.render_results import bind_render_artifact, bind_render_report
+from app.persistence.models import (
     AssetVersion,
     Project,
     Script,
@@ -25,7 +25,7 @@ from arclight.persistence.models import (
     Storyboard,
     VisualAsset,
 )
-from arclight.storage.objects import ObjectStorage
+from app.storage.objects import ObjectStorage
 
 __all__ = [
     "review_case",
@@ -98,7 +98,7 @@ def manifest_url(timeline):
 
 
 def fixture_actor(client, db):
-    from arclight.core.security import decode_token, session_user
+    from app.core.security import decode_token, session_user
 
     settings = client.app.state.settings
     token = client.headers["Authorization"].removeprefix("Bearer ")
@@ -110,8 +110,8 @@ def fixture_actor(client, db):
 def manifest(client, timeline, **overrides):
     body = {"creation_key": str(uuid4()), **overrides}
     if body.get("profile") == "FORMAL":
-        from arclight.application.render_manifests import create_render_manifest
-        from arclight.domain.render_manifests import RenderManifestCreate
+        from app.application.render_manifests import create_render_manifest
+        from app.domain.render_manifests import RenderManifestCreate
 
         with client.app.state.session_factory.begin() as db:
             value = create_render_manifest(

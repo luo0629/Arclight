@@ -18,8 +18,8 @@ from test_music_assets import (
 from test_timeline_saves import save_counts, save_url, saved_case, saved_timeline
 from test_timelines import timeline_case
 
-from arclight.persistence.render_manifests import RenderManifest
-from arclight.storage.objects import ObjectStorage
+from app.persistence.render_manifests import RenderManifest
+from app.storage.objects import ObjectStorage
 
 __all__ = ["review_case", "saved_case", "timeline_case"]
 

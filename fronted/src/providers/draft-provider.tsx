@@ -45,7 +45,7 @@ export function DraftProvider({
   userId: string;
   children: ReactNode;
 }) {
-  const storageKey = `arclight:drafts:v1:${userId}`;
+  const storageKey = `verso:drafts:v1:${userId}`;
   const [initial] = useState(() => {
     try {
       return { drafts: read(storageKey), error: false };

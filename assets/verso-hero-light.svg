@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="Verso — 面向 AI 漫剧与视觉叙事的多智能体创作平台">
+  <defs>
+    <!-- Soft paper background & studio folio glow -->
+    <linearGradient id="bgLight" x1="0" y1="0" x2="1200" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fdfdf9" />
+      <stop offset="55%" stop-color="#faf9f2" />
+      <stop offset="100%" stop-color="#f4f1e6" />
+    </linearGradient>
+
+    <radialGradient id="folioHaloLight" cx="600" cy="118" r="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d6f64c" stop-opacity="0.32" />
+      <stop offset="48%" stop-color="#d6f64c" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#d6f64c" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="lightBeamLight" x1="600" y1="74" x2="600" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d6f64c" stop-opacity="0.20" />
+      <stop offset="55%" stop-color="#d6f64c" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#d6f64c" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Editorial dot-grid pattern -->
+    <pattern id="dotGridLight" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#292b24" fill-opacity="0.09" />
+    </pattern>
+
+    <!-- Soft card shadow & atmospheric beam blur -->
+    <filter id="cardShadowLight" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#292b24" flood-opacity="0.07" />
+    </filter>
+    <filter id="beamBlurLight" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="24" />
+    </filter>
+  </defs>
+
+  <!-- Outer Rounded Canvas -->
+  <rect x="0.5" y="0.5" width="1199" height="399" rx="22" fill="url(#bgLight)" stroke="#e2ddd0" stroke-width="1" />
+  <rect x="1" y="1" width="1198" height="398" rx="21.5" fill="url(#dotGridLight)" />
+
+  <!-- Subtle Studio Halo & Beam -->
+  <ellipse cx="600" cy="124" rx="340" ry="130" fill="url(#folioHaloLight)" />
+  <polygon points="495,92 705,92 840,336 360,336" fill="url(#lightBeamLight)" filter="url(#beamBlurLight)" />
+
+  <!-- Editorial Viewfinder Corner Registration Marks -->
+  <g stroke="#292b24" stroke-opacity="0.22" stroke-width="1.4" stroke-linecap="round" fill="none">
+    <path d="M 24 42 L 24 24 L 42 24" />
+    <path d="M 1158 24 L 1176 24 L 1176 42" />
+    <path d="M 24 358 L 24 376 L 42 376" />
+    <path d="M 1158 376 L 1176 376 L 1176 358" />
+  </g>
+
+  <!-- Subtle Canvas Dashed Connectors -->
+  <g fill="none" stroke="#292b24" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="4 6" stroke-linecap="round">
+    <path d="M 260 120 C 315 124, 336 164, 368 180" />
+    <path d="M 278 274 C 324 268, 344 238, 372 225" />
+    <path d="M 936 122 C 884 126, 864 166, 834 182" />
+    <path d="M 914 280 C 868 272, 846 242, 828 228" />
+  </g>
+
+  <!-- ==================== LEFT EDITORIAL STORY CARDS ==================== -->
+  <!-- Card 1: Script Draft Card -->
+  <g transform="translate(56, 48) rotate(-4.5)" filter="url(#cardShadowLight)">
+    <rect x="0" y="0" width="198" height="126" rx="14" fill="#efeadf" stroke="#292b24" stroke-width="1.5" />
+    <rect x="72" y="-8" width="54" height="14" rx="4" fill="#d6f64c" stroke="#292b24" stroke-width="1.3" />
+    <rect x="16" y="20" width="56" height="18" rx="9" fill="#292b24" />
+    <text x="44" y="32.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="9.5" font-weight="700" fill="#d6f64c">SCRIPT v3</text>
+    <circle cx="176" cy="29" r="5" fill="#d6f64c" stroke="#292b24" stroke-width="1.3" />
+    <rect x="16" y="50" width="128" height="7" rx="3.5" fill="#292b24" fill-opacity="0.78" />
+    <rect x="16" y="65" width="160" height="5.5" rx="2.75" fill="#686b60" fill-opacity="0.45" />
+    <rect x="16" y="77" width="142" height="5.5" rx="2.75" fill="#686b60" fill-opacity="0.45" />
+    <rect x="16" y="89" width="106" height="5.5" rx="2.75" fill="#686b60" fill-opacity="0.45" />
+    <rect x="16" y="102" width="88" height="14" rx="7" fill="#fdfdf9" stroke="#292b24" stroke-width="1" />
+    <circle cx="25" cy="109" r="2.5" fill="#65a30d" />
+    <text x="33" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="8.5" font-weight="600" fill="#292b24">局部改写 · 审核</text>
+  </g>
+
+  <!-- Card 2: Visual Bible Card -->
+  <g transform="translate(86, 214) rotate(3.5)" filter="url(#cardShadowLight)">
+    <rect x="0" y="0" width="190" height="118" rx="14" fill="#e5f1f3" stroke="#292b24" stroke-width="1.5" />
+    <text x="16" y="24" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" font-weight="700" letter-spacing="0.06em" fill="#292b24">VISUAL BIBLE</text>
+    <rect x="16" y="34" width="60" height="68" rx="9" fill="#fdfdf9" stroke="#292b24" stroke-width="1.3" />
+    <circle cx="46" cy="56" r="11" fill="#d6f64c" stroke="#292b24" stroke-width="1.4" />
+    <path d="M 28 94 C 30 78, 62 78, 64 94" fill="#efeadf" stroke="#292b24" stroke-width="1.4" stroke-linecap="round" />
+    <rect x="88" y="38" width="84" height="6" rx="3" fill="#292b24" fill-opacity="0.72" />
+    <rect x="88" y="51" width="68" height="5" rx="2.5" fill="#686b60" fill-opacity="0.45" />
+    <rect x="88" y="62" width="54" height="5" rx="2.5" fill="#686b60" fill-opacity="0.45" />
+    <circle cx="96" cy="88" r="7" fill="#292b24" />
+    <circle cx="115" cy="88" r="7" fill="#d6f64c" stroke="#292b24" stroke-width="1.2" />
+    <circle cx="134" cy="88" r="7" fill="#efeadf" stroke="#292b24" stroke-width="1.2" />
+    <circle cx="153" cy="88" r="7" fill="#fdfdf9" stroke="#292b24" stroke-width="1.2" />
+  </g>
+
+  <!-- ==================== RIGHT EDITORIAL STORY CARDS ==================== -->
+  <!-- Card 3: Storyboard Shot Card -->
+  <g transform="translate(940, 44) rotate(4)" filter="url(#cardShadowLight)">
+    <rect x="0" y="0" width="200" height="132" rx="14" fill="#fdfdf9" stroke="#292b24" stroke-width="1.5" />
+    <rect x="14" y="14" width="172" height="78" rx="8" fill="#efeadf" stroke="#292b24" stroke-width="1.3" />
+    <circle cx="144" cy="36" r="12" fill="#d6f64c" />
+    <path d="M 15 74 L 58 46 L 90 66 L 126 42 L 185 76" fill="none" stroke="#292b24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 15 84 C 60 72, 118 88, 185 78" fill="none" stroke="#292b24" stroke-width="1.3" stroke-linecap="round" />
+    <text x="16" y="113" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700" fill="#292b24">SHOT 04 · 分镜定稿</text>
+    <circle cx="176" cy="109" r="11" fill="#d6f64c" stroke="#292b24" stroke-width="1.4" />
+    <path d="M 171 109 L 174.5 112.5 L 181.5 105.5" fill="none" stroke="#292b24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Card 4: Timeline & FFmpeg Delivery Card -->
+  <g transform="translate(914, 224) rotate(-3.5)" filter="url(#cardShadowLight)">
+    <rect x="0" y="0" width="204" height="112" rx="14" fill="#efeadf" stroke="#292b24" stroke-width="1.5" />
+    <rect x="14" y="14" width="66" height="18" rx="9" fill="#d6f64c" stroke="#292b24" stroke-width="1.2" />
+    <text x="47" y="26.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="9.5" font-weight="800" fill="#292b24">MP4 RENDER</text>
+    <text x="188" y="26.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="600" fill="#686b60">00:48.2</text>
+    <rect x="14" y="44" width="54" height="14" rx="4" fill="#292b24" />
+    <rect x="72" y="44" width="66" height="14" rx="4" fill="#292b24" fill-opacity="0.82" />
+    <rect x="142" y="44" width="46" height="14" rx="4" fill="#292b24" fill-opacity="0.65" />
+    <rect x="14" y="64" width="174" height="16" rx="4" fill="#fdfdf9" stroke="#292b24" stroke-width="1.1" />
+    <path d="M 22 72 L 26 68 L 30 76 L 34 66 L 38 77 L 42 69 L 46 74 L 52 72 L 58 67 L 62 76 L 68 68 L 74 75 L 82 72 L 90 66 L 95 77 L 101 68 L 108 75 L 116 70 L 124 74 L 134 67 L 140 76 L 148 69 L 156 75 L 166 71 L 176 72" fill="none" stroke="#292b24" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="26" y="87" width="68" height="9" rx="4.5" fill="#d6f64c" stroke="#292b24" stroke-width="1" />
+    <rect x="104" y="87" width="70" height="9" rx="4.5" fill="#d6f64c" stroke="#292b24" stroke-width="1" />
+    <line x1="94" y1="38" x2="94" y2="100" stroke="#65a30d" stroke-width="1.6" />
+    <circle cx="94" cy="38" r="3" fill="#65a30d" />
+  </g>
+
+  <!-- Canvas Handle Nodes -->
+  <g fill="#fdfdf9" stroke="#292b24" stroke-width="1.7">
+    <circle cx="260" cy="120" r="3.8" />
+    <circle cx="275" cy="274" r="3.8" />
+    <circle cx="935" cy="122" r="3.8" />
+    <circle cx="916" cy="280" r="3.8" />
+  </g>
+
+  <!-- ==================== CENTER ARTISTIC VERSO EMBLEM & WORDMARK ==================== -->
+  <!-- Signature Verso Turned-Folio Cinema Mark -->
+  <g transform="translate(570, 44)">
+    <rect x="0" y="0" width="60" height="60" rx="16" fill="#292b24" filter="url(#cardShadowLight)" />
+    <path d="M 16 14 C 16 12.6 17.1 11.5 18.5 11.5 H 33.5 L 45.5 23.5 V 46 C 45.5 47.4 44.4 48.5 43 48.5 H 18.5 C 17.1 48.5 16 47.4 16 46 Z" fill="#fdfdf9" />
+    <rect x="21.5" y="29" width="18.5" height="12" rx="2.5" fill="#292b24" fill-opacity="0.10" stroke="#292b24" stroke-opacity="0.38" stroke-width="1.3" />
+    <path d="M 33.5 11.5 L 45.5 23.5 H 36.5 C 34.8 23.5 33.5 22.2 33.5 20.5 Z" fill="#d6f64c" />
+    <circle cx="24" cy="20.5" r="2.4" fill="#292b24" />
+  </g>
+  <!-- Editorial Hairline Horizon Accents -->
+  <line x1="468" y1="74" x2="550" y2="74" stroke="#292b24" stroke-opacity="0.18" stroke-width="1.2" stroke-linecap="round" />
+  <line x1="650" y1="74" x2="732" y2="74" stroke="#292b24" stroke-opacity="0.18" stroke-width="1.2" stroke-linecap="round" />
+  <circle cx="460" cy="74" r="2.5" fill="#d6f64c" stroke="#292b24" stroke-width="1.2" />
+  <circle cx="740" cy="74" r="2.5" fill="#d6f64c" stroke="#292b24" stroke-width="1.2" />
+
+  <!-- Bespoke Hand-Crafted Vector Wordmark: "verso." -->
+  <!-- Local box: x=0..324, y=26..84 -> scaled 1.18 (width 382), centered at x=600 (tx=409, ty=128) -->
+  <g transform="translate(409, 128) scale(1.18)">
+    <!-- Subtle editorial offset shadow for tactile print depth -->
+    <g fill="#d6f64c" fill-opacity="0.58" transform="translate(2.8, 3.2)">
+      <path d="M 0 26 L 15.5 26 L 28 65.5 L 40.5 26 L 56 26 L 35.5 84 L 20.5 84 Z" />
+      <path fill-rule="evenodd" d="M 121 59 L 77.5 59 A 15 15 0 0 0 103.5 64.6 L 114.2 73.6 A 29 29 0 1 1 121 55 Z M 105.3 48 A 15 15 0 0 0 78.7 48 Z" />
+      <path d="M 132 84 L 132 26 L 146 26 L 146 36 C 149 29 155 26 164 26 L 169 26 L 169 40 L 162 40 C 152 40 146 46 146 57 L 146 84 Z" />
+      <path d="M 222 37.5 C 217.5 30.5 209 26 198.5 26 C 184.5 26 175.5 33.5 175.5 43.5 C 175.5 53.5 183.5 58 197 60.5 C 207.5 62.5 212 64.2 212 67.8 C 212 71.5 207.8 73.5 200 73.5 C 192 73.5 186.2 70.4 182.2 65.2 L 172.5 72.8 C 178.2 80 188 84 200.5 84 C 215.5 84 226 76.8 226 66 C 226 55.6 218.2 51 203.5 48.4 C 193.2 46.5 189.2 44.8 189.2 41.8 C 189.2 38.5 193.2 36.5 199 36.5 C 205.8 36.5 210.5 39 213.8 43.2 Z" />
+      <path fill-rule="evenodd" d="M 265 26 A 29 29 0 1 0 265 84 A 29 29 0 1 0 265 26 Z M 265 40 A 15 15 0 1 1 265 70 A 15 15 0 1 1 265 40 Z" />
+    </g>
+
+    <!-- Primary Ink Black Letterforms -->
+    <g fill="#292b24">
+      <!-- v -->
+      <path d="M 0 26 L 15.5 26 L 28 65.5 L 40.5 26 L 56 26 L 35.5 84 L 20.5 84 Z" />
+      <!-- e -->
+      <path fill-rule="evenodd" d="M 121 59 L 77.5 59 A 15 15 0 0 0 103.5 64.6 L 114.2 73.6 A 29 29 0 1 1 121 55 Z M 105.3 48 A 15 15 0 0 0 78.7 48 Z" />
+      <!-- r -->
+      <path d="M 132 84 L 132 26 L 146 26 L 146 36 C 149 29 155 26 164 26 L 169 26 L 169 40 L 162 40 C 152 40 146 46 146 57 L 146 84 Z" />
+      <!-- s -->
+      <path d="M 222 37.5 C 217.5 30.5 209 26 198.5 26 C 184.5 26 175.5 33.5 175.5 43.5 C 175.5 53.5 183.5 58 197 60.5 C 207.5 62.5 212 64.2 212 67.8 C 212 71.5 207.8 73.5 200 73.5 C 192 73.5 186.2 70.4 182.2 65.2 L 172.5 72.8 C 178.2 80 188 84 200.5 84 C 215.5 84 226 76.8 226 66 C 226 55.6 218.2 51 203.5 48.4 C 193.2 46.5 189.2 44.8 189.2 41.8 C 189.2 38.5 193.2 36.5 199 36.5 C 205.8 36.5 210.5 39 213.8 43.2 Z" />
+      <!-- o -->
+      <path fill-rule="evenodd" d="M 265 26 A 29 29 0 1 0 265 84 A 29 29 0 1 0 265 26 Z M 265 40 A 15 15 0 1 1 265 70 A 15 15 0 1 1 265 40 Z" />
+    </g>
+
+    <!-- Signature Brand Period "." in Electric Lime -->
+    <circle cx="312" cy="74.5" r="9.2" fill="#d6f64c" stroke="#292b24" stroke-width="2" />
+  </g>
+
+  <!-- Subtitle & Bilingual Editorial Tagline -->
+  <text x="600" y="276" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.28em" fill="#686b60">MULTI-AGENT VISUAL STORYTELLING STUDIO</text>
+
+  <!-- Editorial Stage Pill Bar -->
+  <g transform="translate(362, 298)">
+    <rect x="0" y="0" width="476" height="36" rx="18" fill="#fdfdf9" stroke="#292b24" stroke-opacity="0.18" stroke-width="1.2" />
+    <text x="238" y="22.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="600" fill="#292b24">故事灵感  →  剧本  →  分镜  →  视觉资产  →  成片交付</text>
+  </g>
+
+  <!-- Minimal Bottom Caption -->
+  <text x="600" y="366" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#686b60">翻开一页纸，看见背后的光影世界 · 可审核、可追踪的 AI 漫剧流水线</text>
+</svg>

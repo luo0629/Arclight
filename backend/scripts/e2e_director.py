@@ -4,8 +4,8 @@ import json
 
 import httpx
 
-from arclight.agents.contracts import ScriptContent
-from arclight.providers.text import MockTextProvider
+from app.agents.contracts import ScriptContent
+from app.providers.text import MockTextProvider
 
 
 def respond(payload):

@@ -15,16 +15,16 @@ from test_generation_delivery import deliver
 from test_generation_jobs import base
 from test_storyboard_table import board_fixture
 
-from arclight.application.generation_state import transition
-from arclight.domain.generation import GenerationStatus
-from arclight.persistence.models import (
+from app.application.generation_state import transition
+from app.domain.generation import GenerationStatus
+from app.persistence.models import (
     AssetVersion,
     DependencyManifest,
     Episode,
     GenerationJob,
     VisualAsset,
 )
-from arclight.providers.media_submission import MockMediaSubmissionProvider
+from app.providers.media_submission import MockMediaSubmissionProvider
 
 __all__ = ["review_case"]
 
@@ -338,7 +338,7 @@ def test_postgres_competing_unregistered_shot_targets_have_one_winner(client, ep
 
     from fastapi.testclient import TestClient
 
-    from arclight.main import create_app
+    from app.main import create_app
 
     barrier = Barrier(2)
 
@@ -426,7 +426,7 @@ def test_generation_reuses_exact_scene_prop_references_and_rechecks_stale_inputs
 def test_bound_candidates_share_original_submit_owner_review_and_cas_gates(
     client, episode, review_case
 ):
-    from arclight.domain.versions import digest
+    from app.domain.versions import digest
 
     job, _ = make_job(client, episode, review_case, count=2)
     candidates = client.get(base(episode["project_id"]) + f"/{job['id']}/candidates").json()

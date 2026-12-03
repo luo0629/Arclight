@@ -23,7 +23,7 @@ test("Next.js 首页：元信息、脚本 nonce 与客户端页面正常运行",
   expect(policy).toContain("'strict-dynamic'");
   expect(policy).toMatch(/'nonce-[^']+'/);
   expect(response.headers()["x-content-type-options"]).toBe("nosniff");
-  await expect(page).toHaveTitle("Arclight · 让灵感长成好故事");
+  await expect(page).toHaveTitle("Verso · 让灵感长成好故事");
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   await expect(page.locator(".login-page")).toBeVisible();
   await page.getByRole("button", { name: "登录", exact: true }).click();

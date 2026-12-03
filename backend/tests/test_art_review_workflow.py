@@ -9,14 +9,14 @@ from test_art_proposals import proposal_payload
 from test_art_protection import acknowledgement, bible_payload
 from test_asset_versions import private_objects  # noqa: F401
 
-from arclight.domain.art_protection import ArtComparison
-from arclight.persistence.art_proposals import ArtApprovedVersion
-from arclight.persistence.human_reviews import (
+from app.domain.art_protection import ArtComparison
+from app.persistence.art_proposals import ArtApprovedVersion
+from app.persistence.human_reviews import (
     HumanReviewDecision,
     HumanReviewRequest,
     HumanReviewResume,
 )
-from arclight.persistence.models import AuditEvent, VisualAsset, VisualBibleVersion
+from app.persistence.models import AuditEvent, VisualAsset, VisualBibleVersion
 
 
 def path(project_id):
@@ -248,7 +248,7 @@ def test_unified_decision_cannot_bypass_explicit_art_confirmation(client, episod
 
 
 def test_approved_decision_can_resume_after_separate_http_restart_and_is_once_only(client, episode):
-    from arclight.domain.versions import digest
+    from app.domain.versions import digest
 
     saved, _ = save(client, episode)
     waiting = submit(client, saved).json()
@@ -270,7 +270,7 @@ def test_approved_decision_can_resume_after_separate_http_restart_and_is_once_on
     # A new FastAPI application and pool read only the committed review journal.
     from starlette.testclient import TestClient
 
-    from arclight.main import create_app
+    from app.main import create_app
 
     with TestClient(create_app(client.app.state.settings)) as restarted:
         restarted.headers.update(client.headers)
@@ -371,8 +371,8 @@ def test_locked_visual_bible_changes_are_owner_confirmed_without_unlocking_or_ov
 def test_approval_failure_rolls_back_all_versions_decision_audit_and_receipt(
     client, episode, monkeypatch
 ):
-    from arclight.application import art_approvals
-    from arclight.core.errors import DomainError
+    from app.application import art_approvals
+    from app.core.errors import DomainError
 
     saved, _ = save(client, episode)
     waiting = submit(client, saved).json()

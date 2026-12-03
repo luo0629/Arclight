@@ -8,12 +8,12 @@ from render_job_helpers import job_case, read, render_case, review_case, run, ti
 from sqlalchemy.exc import SQLAlchemyError
 from test_storage_cleanup import gc_setup, plan, run_item
 
-from arclight.application import render_cleanup
-from arclight.application.render_job_store import lock_job
-from arclight.application.render_leases import claim, finish
-from arclight.persistence.models import RenderAttempt, RenderExecution, StoredFile
-from arclight.storage.cleanup import snapshot
-from arclight.storage.objects import ObjectStorage
+from app.application import render_cleanup
+from app.application.render_job_store import lock_job
+from app.application.render_leases import claim, finish
+from app.persistence.models import RenderAttempt, RenderExecution, StoredFile
+from app.storage.cleanup import snapshot
+from app.storage.objects import ObjectStorage
 
 __all__ = ["gc_setup", "job_case", "render_case", "review_case", "timeline_case"]
 
@@ -60,7 +60,7 @@ def test_failed_candidate_retention_starts_at_finish_and_observes_before_delete(
     store.put(key, b"abandoned", "video/mp4")
     failed(client, value)
     with client.app.state.session_factory() as db:
-        from arclight.application.storage_cleanup import utc
+        from app.application.storage_cleanup import utc
 
         clock[0] = utc(db.get(RenderAttempt, token).finished_at) + timedelta(days=7, seconds=-1)
     assert plan(client, root, "RENDERED")["items"] == []

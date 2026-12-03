@@ -48,7 +48,7 @@ test("直达剧集优先于首页偏好，视图刷新和前进后退保留 URL 
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(
-    (id) => localStorage.setItem("arclight-project", id),
+    (id) => localStorage.setItem("verso-project", id),
     env.projects[1].id,
   );
   await page.goto(env.path(1) + "?view=list");

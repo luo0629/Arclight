@@ -12,19 +12,19 @@ from test_collaboration import register
 from test_generation_delivery import Provider, deliver
 from test_generation_jobs import capture_ok
 
-from arclight.api.production_versions import VersionRead
-from arclight.application import production_versions as versions
-from arclight.application.production_versions import bind, capture_text, text_settings
-from arclight.core.errors import DomainError
-from arclight.domain.versions import PRIVATE_BINDING_TYPES
-from arclight.persistence.models import (
+from app.api.production_versions import VersionRead
+from app.application import production_versions as versions
+from app.application.production_versions import bind, capture_text, text_settings
+from app.core.errors import DomainError
+from app.domain.versions import PRIVATE_BINDING_TYPES
+from app.persistence.models import (
     GenerationAttempt,
     ProductionVersion,
     Script,
     VersionBinding,
     WorkflowRun,
 )
-from arclight.providers.prompts import TEXT_PROMPTS
+from app.providers.prompts import TEXT_PROMPTS
 
 
 def url(episode):
@@ -264,7 +264,7 @@ def test_media_job_attempt_and_result_share_frozen_component_and_input_versions(
 
 def test_incompatible_media_schema_is_rejected_before_attempt(client, episode, monkeypatch):
     job = capture_ok(client, episode["project_id"])
-    from arclight.domain.generation_requests import GenerationResult
+    from app.domain.generation_requests import GenerationResult
 
     original = GenerationResult.model_json_schema
     monkeypatch.setattr(
@@ -340,7 +340,7 @@ def test_registry_query_pagination_project_isolation_and_secret_rejection(client
 
 @pytest.mark.parametrize("role", ["editor", "viewer"])
 def test_project_roles_control_registration_but_allow_history_reads(client, episode, role):
-    from arclight.persistence.models import ProjectMember
+    from app.persistence.models import ProjectMember
 
     capture_ok(client, episode["project_id"])
     member = register(client, f"version-{role}@example.com")

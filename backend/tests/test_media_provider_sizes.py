@@ -11,13 +11,13 @@ from pydantic import SecretStr, ValidationError
 from test_native_providers import native_request
 from test_openai_images import image_request, response
 
-from arclight.core.errors import DomainError
-from arclight.core.image_service import OpenAIImageSettings
-from arclight.domain.candidate_checks import CheckedImage
-from arclight.domain.model_gateway import GatewayFailure
-from arclight.providers.media_submission import MediaSubmission
-from arclight.providers.native_media import NativeMediaProvider
-from arclight.providers.openai_images import OpenAIImageProvider
+from app.core.errors import DomainError
+from app.core.image_service import OpenAIImageSettings
+from app.domain.candidate_checks import CheckedImage
+from app.domain.model_gateway import GatewayFailure
+from app.providers.media_submission import MediaSubmission
+from app.providers.native_media import NativeMediaProvider
+from app.providers.openai_images import OpenAIImageProvider
 
 
 @pytest.fixture(scope="module")

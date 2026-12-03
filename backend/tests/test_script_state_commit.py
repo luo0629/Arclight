@@ -11,18 +11,18 @@ from test_collaboration import register
 from test_series_planning import planned_outline  # noqa: F401
 from test_writing_context import writing_case as writing_case
 
-from arclight.agents.contracts import (
+from app.agents.contracts import (
     Scene,
     ScriptContent,
     ScriptContentV3,
     legacy_script_view,
     read_script_content,
 )
-from arclight.application.script_state_commit import commit_script_state
-from arclight.domain.story_ledger import StoryLedgerContent, read_ledger_content
-from arclight.domain.versions import digest
-from arclight.persistence.human_reviews import HumanReviewDecision, HumanReviewRequest
-from arclight.persistence.models import (
+from app.application.script_state_commit import commit_script_state
+from app.domain.story_ledger import StoryLedgerContent, read_ledger_content
+from app.domain.versions import digest
+from app.persistence.human_reviews import HumanReviewDecision, HumanReviewRequest
+from app.persistence.models import (
     AssetVersion,
     Project,
     Script,
@@ -377,10 +377,10 @@ def test_v3_director_seed_uses_a_read_only_legacy_text_view(client, writing_case
 
 
 def test_waiting_workflow_review_commits_state_before_resume_outbox(client, settings, writing_case):
-    from arclight.api.schemas import ReviewCreate
-    from arclight.application.commands import resume_run
-    from arclight.application.content_dependencies import register_content
-    from arclight.application.text_reviews import pause_for_content
+    from app.api.schemas import ReviewCreate
+    from app.application.commands import resume_run
+    from app.application.content_dependencies import register_content
+    from app.application.text_reviews import pause_for_content
 
     case = writing_case
     content = ScriptContentV3.model_validate(screenplay(case, capture(client, case)))
@@ -449,8 +449,8 @@ def test_postgres_competing_review_transactions_have_one_fact_commit(
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
 
-    from arclight.application.text_reviews import complete_manual_review
-    from arclight.core.errors import DomainError
+    from app.application.text_reviews import complete_manual_review
+    from app.core.errors import DomainError
 
     if client.app.state.engine.dialect.name != "postgresql":
         pytest.skip("requires PostgreSQL row locking")

@@ -20,22 +20,22 @@ from test_media_validation import font_bytes
 from test_timeline_saves import saved_case, saved_timeline
 from test_timeline_visuals import configured_body
 
-from arclight.application.render_inputs import bundled_font_receipt
-from arclight.application.render_manifests import output_profile
-from arclight.core.errors import DomainError
-from arclight.domain.timeline_visuals import ClipVisual
-from arclight.domain.versions import digest
-from arclight.media.bundled_font import BUNDLED_FONT_SHA256, BUNDLED_FONT_SOURCE
-from arclight.media.versions import renderer_software
-from arclight.persistence.models import (
+from app.application.render_inputs import bundled_font_receipt
+from app.application.render_manifests import output_profile
+from app.core.errors import DomainError
+from app.domain.timeline_visuals import ClipVisual
+from app.domain.versions import digest
+from app.media.bundled_font import BUNDLED_FONT_SHA256, BUNDLED_FONT_SOURCE
+from app.media.versions import renderer_software
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     DependencyManifest,
     Project,
     StoredFile,
 )
-from arclight.persistence.render_manifests import RenderManifest
-from arclight.storage.objects import ObjectStorage
+from app.persistence.render_manifests import RenderManifest
+from app.storage.objects import ObjectStorage
 
 __all__ = ["audio_case", "render_case", "review_case", "saved_case", "timeline_case"]
 

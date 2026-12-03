@@ -7,8 +7,8 @@ from fractions import Fraction
 
 import pytest
 
-from arclight.core.errors import DomainError
-from arclight.media.validation import probe
+from app.core.errors import DomainError
+from app.media.validation import probe
 
 
 @pytest.fixture(scope="module")

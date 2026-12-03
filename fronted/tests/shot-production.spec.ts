@@ -111,7 +111,7 @@ test("单镜头报价和提交只绑定当前镜头，丢失回执后沿用原�
     .poll(() =>
       page.evaluate(() => {
         const key = Object.keys(sessionStorage).find((id) =>
-          id.startsWith("arclight:shot-batch:v1:"),
+          id.startsWith("verso:shot-batch:v1:"),
         );
         return key
           ? JSON.parse(sessionStorage.getItem(key)!).items[0].phase
@@ -183,7 +183,7 @@ test("UI-03：关闭工作区后停止后续项，重新打开只继续原批次
     .poll(async () =>
       page.evaluate(() => {
         const key = Object.keys(sessionStorage).find((value) =>
-          value.startsWith("arclight:shot-batch:v1:"),
+          value.startsWith("verso:shot-batch:v1:"),
         );
         return key
           ? JSON.parse(sessionStorage.getItem(key)!).items[0].phase

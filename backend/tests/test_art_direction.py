@@ -22,10 +22,10 @@ from test_agent_runtime import final, tool_feedback
 from test_asset_versions import image_bytes
 from test_contexts import visual_setup
 
-from arclight.application.art_direction import propose_art
-from arclight.domain.art_direction import ArtDirectionDraft, ArtDirectionTask
-from arclight.persistence.art_proposals import ArtApprovedVersion, ArtProposalVersion
-from arclight.persistence.models import AssetVersion, Review, Storyboard, VisualAsset, WorkflowRun
+from app.application.art_direction import propose_art
+from app.domain.art_direction import ArtDirectionDraft, ArtDirectionTask
+from app.persistence.art_proposals import ArtApprovedVersion, ArtProposalVersion
+from app.persistence.models import AssetVersion, Review, Storyboard, VisualAsset, WorkflowRun
 
 
 def facts(client):

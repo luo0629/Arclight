@@ -4,14 +4,14 @@ import os
 import time
 from pathlib import Path
 
-from arclight.providers.media_submission import MockMediaSubmissionProvider
-from arclight.workers import tasks
-from arclight.workers.celery_app import celery_app
+from app.providers.media_submission import MockMediaSubmissionProvider
+from app.workers import tasks
+from app.workers.celery_app import celery_app
 
 
 class ControlledProvider(MockMediaSubmissionProvider):
     def submit(self, request):
-        control = Path(os.environ["ARCLIGHT_TEST_WORKER_CONTROL"])
+        control = Path(os.environ["VERSO_TEST_WORKER_CONTROL"])
         if request.snapshot["context"]["generation"]["context"].get("block_worker"):
             (control / str(request.job_id)).write_text(str(os.getpid()), encoding="utf-8")
             deadline = time.monotonic() + 50

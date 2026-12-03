@@ -129,7 +129,7 @@ def test_dynamic_catalog_filters_model_and_sanitizes_query_failure(client, setti
         )
 
     monkeypatch.setattr(
-        "arclight.providers.speech_catalogs.PublicHTTPTransport",
+        "app.providers.speech_catalogs.PublicHTTPTransport",
         lambda _timeout, **_kwargs: httpx.MockTransport(respond),
     )
     ready = directory(client, project_id)
@@ -188,7 +188,7 @@ def test_new_custom_model_discovers_only_its_published_voices(client, settings, 
         )
 
     monkeypatch.setattr(
-        "arclight.providers.speech_catalogs.PublicHTTPTransport",
+        "app.providers.speech_catalogs.PublicHTTPTransport",
         lambda _timeout, **_kwargs: httpx.MockTransport(respond),
     )
     found = directory(client, project_id)
@@ -244,7 +244,7 @@ def test_workspace_discovers_new_markdown_model_and_applies_its_regional_scope(
 """
     requested = []
     now = 301.0
-    monkeypatch.setattr("arclight.providers.speech_catalogs.monotonic", lambda: now)
+    monkeypatch.setattr("app.providers.speech_catalogs.monotonic", lambda: now)
 
     def respond(request):
         assert request.method == "GET"
@@ -257,7 +257,7 @@ def test_workspace_discovers_new_markdown_model_and_applies_its_regional_scope(
         return httpx.Response(200, text=document)
 
     monkeypatch.setattr(
-        "arclight.providers.speech_catalogs.PublicHTTPTransport",
+        "app.providers.speech_catalogs.PublicHTTPTransport",
         lambda _timeout, **_kwargs: httpx.MockTransport(respond),
     )
     for revision, region, ids in [

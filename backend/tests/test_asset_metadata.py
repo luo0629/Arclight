@@ -11,7 +11,7 @@ from test_assets import archive, create, path, rename
 from test_collaboration import create_project, register
 from test_text_contract_v2 import make_asset
 
-from arclight.persistence.models import AssetVersion, ProjectMember, VisualAsset
+from app.persistence.models import AssetVersion, ProjectMember, VisualAsset
 
 
 def update_metadata(client, row, metadata=None, **extra):

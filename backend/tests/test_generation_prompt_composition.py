@@ -11,12 +11,12 @@ from test_asset_versions import private_objects  # noqa: F401
 from test_assets import create, path
 from test_generation_jobs import capture, payload
 
-from arclight.application import generation_jobs, production_versions
-from arclight.application.generation_attempts import start_attempt
-from arclight.core.errors import DomainError
-from arclight.domain.generation_prompts import BLOCK_LABELS, PROMPT_BLOCK_ORDER
-from arclight.domain.versions import digest
-from arclight.persistence.models import (
+from app.application import generation_jobs, production_versions
+from app.application.generation_attempts import start_attempt
+from app.core.errors import DomainError
+from app.domain.generation_prompts import BLOCK_LABELS, PROMPT_BLOCK_ORDER
+from app.domain.versions import digest
+from app.persistence.models import (
     DependencyManifest,
     GenerationAttempt,
     GenerationJob,

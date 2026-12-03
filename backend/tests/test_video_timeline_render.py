@@ -35,13 +35,13 @@ from test_timelines import created_timeline, timeline_url
 from test_video_candidates import finish_video, imported_rows
 from test_video_review_admission import lifecycle, report_payload, write_report
 
-from arclight.application import generation_artifacts
-from arclight.domain.timeline_visuals import ClipVisual
-from arclight.domain.versions import digest
-from arclight.media.execution import MediaExecutionError, execute_media
-from arclight.media.render_plan import RenderClip, RenderPlan, RenderVideo
-from arclight.persistence.models import AssetVersion, Project, StoredFile
-from arclight.storage.objects import ObjectStorage
+from app.application import generation_artifacts
+from app.domain.timeline_visuals import ClipVisual
+from app.domain.versions import digest
+from app.media.execution import MediaExecutionError, execute_media
+from app.media.render_plan import RenderClip, RenderPlan, RenderVideo
+from app.persistence.models import AssetVersion, Project, StoredFile
+from app.storage.objects import ObjectStorage
 
 
 def synthetic_movie(*, width=1280, height=720, seconds=6, moving=True, audio=True, stamps=None):
@@ -311,7 +311,7 @@ def test_selected_dynamic_video_renders_trimmed_motion_sound_subtitles_and_forma
     latest = edited(client, with_tracks, muted)
     formal, _ = ready_manifest(client, latest, profile="FORMAL", **caption_options)
     assert formal["snapshot"]["output"]["fps"] == 25
-    assert formal["snapshot"]["software"]["renderer_version"] == "arclight-pyav/4"
+    assert formal["snapshot"]["software"]["renderer_version"] == "verso-pyav/4"
     assert formal["content_sha256"] == digest(formal["snapshot"])
     assert_blocked(
         client.post(render_path(formal, "jobs"), json={"creation_key": str(uuid4())}),

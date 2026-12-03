@@ -12,13 +12,13 @@ from test_producer_delegation import delegation_call, dispatch
 from test_producer_planning import completed_plan
 from test_producer_replanning import install_replan_model, observation, replanned
 
-from arclight.application import producer_replanning as replanning
-from arclight.application.producer_observation import observe_producer
-from arclight.application.producer_plan_history import read_current_plan
-from arclight.core.errors import DomainError
-from arclight.domain.producer_observation import ProducerObservationRequest
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.models import OutboxEvent, VersionBinding, WorkflowRun
+from app.application import producer_replanning as replanning
+from app.application.producer_observation import observe_producer
+from app.application.producer_plan_history import read_current_plan
+from app.core.errors import DomainError
+from app.domain.producer_observation import ProducerObservationRequest
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.models import OutboxEvent, VersionBinding, WorkflowRun
 
 
 def test_postgres_duplicate_observation_commits_one_immutable_snapshot(

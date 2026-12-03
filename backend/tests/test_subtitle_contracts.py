@@ -6,8 +6,8 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from arclight.application.subtitles import document_inputs
-from arclight.domain.subtitles import (
+from app.application.subtitles import document_inputs
+from app.domain.subtitles import (
     LegacySubtitleAssetMetadata,
     SubtitleAssetMetadata,
     SubtitleCue,

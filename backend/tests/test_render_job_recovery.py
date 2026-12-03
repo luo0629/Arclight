@@ -18,12 +18,12 @@ from render_job_helpers import (
 )
 from sqlalchemy import select
 
-from arclight.application import render_leases
-from arclight.application.generation_leases import LeasePolicy, clock, utc
-from arclight.application.render_dispatch import candidates
-from arclight.application.render_leases import claim, keep_alive, observe, owned
-from arclight.core.errors import DomainError
-from arclight.persistence.models import RenderAttempt, RenderExecution, RenderJob
+from app.application import render_leases
+from app.application.generation_leases import LeasePolicy, clock, utc
+from app.application.render_dispatch import candidates
+from app.application.render_leases import claim, keep_alive, observe, owned
+from app.core.errors import DomainError
+from app.persistence.models import RenderAttempt, RenderExecution, RenderJob
 
 __all__ = ["job_case", "render_case", "review_case", "timeline_case"]
 

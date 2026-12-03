@@ -9,8 +9,8 @@ from test_audio_production import audio_source, wave_bytes
 from test_file_transfers import transfer_setup, upload_payload, upload_to_s3
 from test_upload_completion import DECLARATION
 
-from arclight.persistence.models import AssetVersion, StoredFile, VisualAsset
-from arclight.storage.objects import ObjectStorage
+from app.persistence.models import AssetVersion, StoredFile, VisualAsset
+from app.storage.objects import ObjectStorage
 
 __all__ = ["audio_source", "transfer_setup"]
 

@@ -10,10 +10,10 @@ from test_assets import create
 from test_collaboration import create_project, register
 from test_dependency_manifests import capture, derived, path, source_input
 
-from arclight.agents.contracts import ScriptContent
-from arclight.application.runtime import execute_run
-from arclight.persistence.models import AssetVersion, WorkflowRun
-from arclight.providers.text import MockTextProvider
+from app.agents.contracts import ScriptContent
+from app.application.runtime import execute_run
+from app.persistence.models import AssetVersion, WorkflowRun
+from app.providers.text import MockTextProvider
 
 
 def prepared(client, pid):

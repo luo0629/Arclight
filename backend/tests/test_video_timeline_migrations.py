@@ -7,7 +7,7 @@ from alembic.config import Config
 from render_manifest_helpers import manifest, render_case, review_case, timeline_case
 from sqlalchemy import text
 
-from arclight.domain.versions import digest
+from app.domain.versions import digest
 
 __all__ = ["render_case", "review_case", "timeline_case"]
 
@@ -18,7 +18,7 @@ def test_still_timeline_and_manifest_from_0069_survive_0070_roundtrip(
 ):
     command.downgrade(migrated, "0069")
     frozen, _ = manifest(client, render_case)
-    assert frozen["snapshot"]["software"]["renderer_version"] == "arclight-pyav/3"
+    assert frozen["snapshot"]["software"]["renderer_version"] == "verso-pyav/3"
     assert frozen["content_sha256"] == digest(frozen["snapshot"])
     assert all("video" not in clip for clip in frozen["snapshot"]["timeline"]["tracks"][0]["clips"])
 

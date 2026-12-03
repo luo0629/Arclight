@@ -9,8 +9,8 @@ from alembic.config import Config
 from sqlalchemy import inspect, select
 from sqlalchemy.exc import IntegrityError
 
-from arclight.persistence.base import utcnow
-from arclight.persistence.models import (
+from app.persistence.base import utcnow
+from app.persistence.models import (
     DependencyManifest,
     GenerationAttempt,
     GenerationJob,

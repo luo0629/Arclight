@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from arclight.persistence.models import WorkflowEvent, WorkflowRun
+from app.persistence.models import WorkflowEvent, WorkflowRun
 
 
 def test_run_and_event_pagination(client, episode):

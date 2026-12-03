@@ -14,11 +14,11 @@ from test_screenwriter_creation import run_once
 from test_screenwriter_research import add_episode
 from test_text_contract_v2 import make_asset
 
-from arclight.agents.contracts import ScriptContent, StoryboardContent
-from arclight.application.gateway_accounting import latest_receipt, reconcile
-from arclight.domain.model_gateway import GatewayUsage
-from arclight.evaluation.benchmark_v1 import build_benchmark_v1
-from arclight.evaluation.contracts import (
+from app.agents.contracts import ScriptContent, StoryboardContent
+from app.application.gateway_accounting import latest_receipt, reconcile
+from app.domain.model_gateway import GatewayUsage
+from app.evaluation.benchmark_v1 import build_benchmark_v1
+from app.evaluation.contracts import (
     AgentRole,
     CaseStatus,
     EvaluationObservation,
@@ -28,15 +28,15 @@ from arclight.evaluation.contracts import (
     UncertaintyLevel,
     UsageObservation,
 )
-from arclight.evaluation.director_creation_v1 import (
+from app.evaluation.director_creation_v1 import (
     CREATION_CASE_IDS,
     build_director_creation_benchmark_v1,
 )
-from arclight.evaluation.director_planning_v1 import SOURCE_ALIASES
-from arclight.evaluation.runner import EvaluationRunner
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import Storyboard, WorkflowRun
+from app.evaluation.director_planning_v1 import SOURCE_ALIASES
+from app.evaluation.runner import EvaluationRunner
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import Storyboard, WorkflowRun
 
 
 def test_offline_director_creation_observes_complete_scenes_exact_assets_clarification_and_recovery(

@@ -1,5 +1,5 @@
 [project]
-name = "arclight"
+name = "verso"
 version = "0.1.0"
 description = "Reliable multi-agent visual storytelling production backend"
 requires-python = ">=3.12,<3.14"
@@ -47,10 +47,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/arclight"]
+packages = ["app"]
 
 [tool.fastapi]
-entrypoint = "arclight.main:app"
+entrypoint = "app.main:app"
 
 [tool.ruff]
 line-length = 100
@@ -65,6 +65,6 @@ markers = ["legacy_schema: seed historical data on 0018 before installing immuta
 
 [tool.mypy]
 python_version = "3.12"
-files = ["src/arclight"]
+files = ["app"]
 check_untyped_defs = true
 ignore_missing_imports = true

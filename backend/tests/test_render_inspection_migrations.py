@@ -15,9 +15,9 @@ from sqlalchemy.exc import DBAPIError
 from test_concurrency import require_postgres
 from test_render_encoder import profile
 
-from arclight.application.render_inspections import inspect_candidate
-from arclight.application.render_leases import claim, finish
-from arclight.persistence.models import (
+from app.application.render_inspections import inspect_candidate
+from app.application.render_leases import claim, finish
+from app.persistence.models import (
     RenderAttempt,
     RenderExecution,
     RenderInspection,
@@ -100,7 +100,7 @@ def test_insert_requires_exact_scope_and_live_uncancelled_claim(client, inspecti
         expire(client, value)
     else:
         with factory.begin() as db:
-            from arclight.application.generation_leases import clock
+            from app.application.generation_leases import clock
 
             db.get(RenderJob, UUID(value["id"])).cancel_requested_at = clock(db)
     with pytest.raises(DBAPIError, match="IMMUTABLE_HISTORY"):

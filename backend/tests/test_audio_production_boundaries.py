@@ -14,7 +14,7 @@ from sqlalchemy.exc import DBAPIError
 from test_audio_production import audio_source, output_audio, prepare, snapshot
 from test_collaboration import register
 
-from arclight.persistence.models import AssetVersion, Episode, Project, ProjectMember
+from app.persistence.models import AssetVersion, Episode, Project, ProjectMember
 
 __all__ = ["audio_source"]
 
@@ -120,7 +120,7 @@ def test_missing_line_and_bad_target_do_not_capture_inputs(client, audio_source)
         == 404
     )
     with client.app.state.session_factory.begin() as db:
-        from arclight.persistence.models import VisualAsset
+        from app.persistence.models import VisualAsset
 
         image = VisualAsset(
             project_id=UUID(audio_source[0]["project_id"]), asset_type="IMAGE", name="非音频"

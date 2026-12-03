@@ -11,10 +11,10 @@ from sqlalchemy.engine import Connection
 from test_model_services import account
 from test_service_credentials import new_key
 
-from arclight.application.model_services import require_text_snapshot, run_settings
-from arclight.application.service_credentials import read_credential, store_credential
-from arclight.core.service_keys import keyring
-from arclight.persistence.models import ModelService, ServiceCredential, WorkflowRun
+from app.application.model_services import require_text_snapshot, run_settings
+from app.application.service_credentials import read_credential, store_credential
+from app.core.service_keys import keyring
+from app.persistence.models import ModelService, ServiceCredential, WorkflowRun
 
 
 def _historical_services(connection: Connection) -> Table:

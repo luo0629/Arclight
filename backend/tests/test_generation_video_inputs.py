@@ -30,13 +30,13 @@ from test_model_services import account
 from test_native_media_integration import attempt_for, body_for, mp4_bytes, project, provider_for
 from test_text_contract_v2 import make_asset
 
-from arclight.application.agent_external_waits import queue_ready_external
-from arclight.application.asset_objects import object_path, read_object
-from arclight.application.generation_artifacts import import_attempt as import_media
-from arclight.core.errors import DomainError
-from arclight.domain.service_models import ServiceModelPolicy
-from arclight.persistence.generation import GenerationDispatch
-from arclight.persistence.models import (
+from app.application.agent_external_waits import queue_ready_external
+from app.application.asset_objects import object_path, read_object
+from app.application.generation_artifacts import import_attempt as import_media
+from app.core.errors import DomainError
+from app.domain.service_models import ServiceModelPolicy
+from app.persistence.generation import GenerationDispatch
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     DependencyManifest,
@@ -45,7 +45,7 @@ from arclight.persistence.models import (
     StoredFile,
     VisualAsset,
 )
-from arclight.storage.objects import ObjectStorage, initialize
+from app.storage.objects import ObjectStorage, initialize
 
 MODEL = "doubao-seedance-1-0-pro-250528"
 PROMPT = "雨指向门口，林后退半步并转头看向她；保持两人的互动和动作接续。"
@@ -263,7 +263,7 @@ def test_unknown_recovery_queries_original_request_and_private_import_and_invoic
         settings.asset_storage_path, UUID(case["project_id"]), UUID(case["version"]["id"])
     ).write_bytes(b"unavailable after accepted request")
     with client.app.state.session_factory.begin() as db:
-        from arclight.application.generation_reconciliation import mark_result_unknown
+        from app.application.generation_reconciliation import mark_result_unknown
 
         row = db.get(GenerationJob, UUID(job["id"]))
         attempt_id = db.scalar(
@@ -604,16 +604,16 @@ def test_client_cannot_supply_internal_video_image_context_or_reserve_budget(
 def test_s3_first_frame_reads_its_historical_bucket_after_current_bucket_changes(
     client, settings, video_case
 ):
-    endpoint = os.getenv("ARCLIGHT_TEST_S3_ENDPOINT")
+    endpoint = os.getenv("VERSO_TEST_S3_ENDPOINT")
     if not endpoint:
         pytest.skip("Requires isolated S3 test service")
     case = video_case
     settings.object_storage_backend = "s3"
     settings.s3_endpoint_url = endpoint
     settings.s3_public_endpoint_url = endpoint
-    settings.s3_access_key = SecretStr("arclight-test")
-    settings.s3_secret_key = SecretStr("arclight-test-secret")
-    settings.s3_bucket = "arclight-test-ext01-source-" + uuid4().hex
+    settings.s3_access_key = SecretStr("verso-test")
+    settings.s3_secret_key = SecretStr("verso-test-secret")
+    settings.s3_bucket = "verso-test-ext01-source-" + uuid4().hex
     stores = []
     try:
         source_configuration = settings.model_copy(deep=True)
@@ -634,7 +634,7 @@ def test_s3_first_frame_reads_its_historical_bucket_after_current_bucket_changes
         assert original["context"]["video_images"][0]["asset_version_id"] == version["id"]
         assert source_configuration.s3_bucket not in json.dumps(original)
         assert "object_key" not in json.dumps(original)
-        settings.s3_bucket = "arclight-test-ext01-current-" + uuid4().hex
+        settings.s3_bucket = "verso-test-ext01-current-" + uuid4().hex
         current_configuration = settings.model_copy(deep=True)
         initialize(current_configuration)
         current_store = ObjectStorage(current_configuration)

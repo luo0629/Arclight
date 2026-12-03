@@ -10,32 +10,32 @@ from test_agent_model import model_service as model_service
 from test_producer_planning import install_plan_model, writer_task
 from test_producer_replanning import install_replan_model
 
-from arclight.application import producer_execution as execution
-from arclight.application.agent_workflows import WorkflowExecutionDeferred
-from arclight.application.producer_interaction import (
+from app.application import producer_execution as execution
+from app.application.agent_workflows import WorkflowExecutionDeferred
+from app.application.producer_interaction import (
     command_receipt,
     command_rows,
     queue_answer,
     queue_command,
     start_interactive_producer,
 )
-from arclight.application.producer_progress import read_progress
-from arclight.application.runtime import execute_run
-from arclight.core.errors import DomainError
-from arclight.domain.agent_runtime import AgentHumanDecision, AgentLoopResult
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.domain.producer_interaction import (
+from app.application.producer_progress import read_progress
+from app.application.runtime import execute_run
+from app.core.errors import DomainError
+from app.domain.agent_runtime import AgentHumanDecision, AgentLoopResult
+from app.domain.model_gateway import GatewayPolicy
+from app.domain.producer_interaction import (
     ProducerCancelCommand,
     ProducerDelegateCommand,
     ProducerRecoverCommand,
     ProducerReplanCommand,
     ProducerRunCreate,
 )
-from arclight.domain.producer_planning import ProducerPlan
-from arclight.domain.versions import digest
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.base import utcnow
-from arclight.persistence.models import Episode, OutboxEvent, Project, WorkflowRun
+from app.domain.producer_planning import ProducerPlan
+from app.domain.versions import digest
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.base import utcnow
+from app.persistence.models import Episode, OutboxEvent, Project, WorkflowRun
 
 
 def begin(client, episode, settings, *, key="start-producer", **payload):
@@ -435,7 +435,7 @@ def test_lost_worker_cannot_close_command_while_successor_holds_real_loop_lease(
                 old.result(timeout=15)
             with factory() as db:
                 assert command_receipt(db, UUID(episode["project_id"]), command_id) is None
-                from arclight.persistence.agent_loops import AgentLoop
+                from app.persistence.agent_loops import AgentLoop
 
                 loop = db.scalar(select(AgentLoop).where(AgentLoop.run_id == run_id))
                 assert loop is not None and loop.lease_token is not None

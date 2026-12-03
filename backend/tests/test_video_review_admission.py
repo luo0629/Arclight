@@ -11,14 +11,14 @@ from test_generation_video_inputs import video_case as video_case  # noqa: F401
 from test_video_candidates import finish_video, imported_rows, video_bytes
 from test_video_candidates import formal_video_case as formal_video_case  # noqa: F401
 
-from arclight.application import generation_artifacts
-from arclight.application.human_reviews import ReviewHandler, request_review, submit_decision
-from arclight.application.production_versions import bind, register
-from arclight.application.video_review import read_admission, require_video_review
-from arclight.domain.continuity_reviews import review_schema_registration
-from arclight.domain.human_reviews import HumanDecision, ReviewSnapshot
-from arclight.domain.versions import VersionRegistration, digest
-from arclight.domain.video_review import (
+from app.application import generation_artifacts
+from app.application.human_reviews import ReviewHandler, request_review, submit_decision
+from app.application.production_versions import bind, register
+from app.application.video_review import read_admission, require_video_review
+from app.domain.continuity_reviews import review_schema_registration
+from app.domain.human_reviews import HumanDecision, ReviewSnapshot
+from app.domain.versions import VersionRegistration, digest
+from app.domain.video_review import (
     VIDEO_ADMISSION_RESOURCE,
     VIDEO_HUMAN_HANDLER,
     VIDEO_REVIEW_RESOURCE,
@@ -26,7 +26,7 @@ from arclight.domain.video_review import (
     VideoReviewReport,
     video_review_schema_registration,
 )
-from arclight.persistence.models import (
+from app.persistence.models import (
     AssetVersion,
     DependencyManifest,
     GenerationCandidate,

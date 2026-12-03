@@ -14,16 +14,16 @@ from test_contexts import visual_setup
 from test_screenwriter_research import add_episode
 from test_text_contract_v2 import save_script
 
-from arclight.application.art_direction import propose_art, resume_art_direction
-from arclight.application.gateway_accounting import latest_receipt, reconcile
-from arclight.domain.model_gateway import GatewayUsage
-from arclight.evaluation.art_direction_v1 import (
+from app.application.art_direction import propose_art, resume_art_direction
+from app.application.gateway_accounting import latest_receipt, reconcile
+from app.domain.model_gateway import GatewayUsage
+from app.evaluation.art_direction_v1 import (
     DIRECTION_CASE_IDS,
     SOURCE_ALIASES,
     build_art_direction_benchmark_v1,
 )
-from arclight.evaluation.benchmark_v1 import build_benchmark_v1
-from arclight.evaluation.contracts import (
+from app.evaluation.benchmark_v1 import build_benchmark_v1
+from app.evaluation.contracts import (
     AgentRole,
     CaseStatus,
     EvaluationObservation,
@@ -33,11 +33,11 @@ from arclight.evaluation.contracts import (
     UncertaintyLevel,
     UsageObservation,
 )
-from arclight.evaluation.runner import EvaluationRunner
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import WorkflowRun
-from arclight.providers.text import MockTextProvider
+from app.evaluation.runner import EvaluationRunner
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import WorkflowRun
+from app.providers.text import MockTextProvider
 
 
 def test_offline_art_subset_runs_actual_multimodal_comparison_missing_and_recovery(

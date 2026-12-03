@@ -2,7 +2,7 @@
 
 import json
 
-from arclight.domain.director_collaboration import OBSERVE_OPINION, REQUEST_OPINION
+from app.domain.director_collaboration import OBSERVE_OPINION, REQUEST_OPINION
 
 
 def respond(seed, payload):

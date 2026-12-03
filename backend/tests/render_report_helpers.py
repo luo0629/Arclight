@@ -11,8 +11,8 @@ from render_manifest_helpers import render_case, review_case, timeline_case
 from test_human_reviews import decide, resume
 from test_text_contract_v2 import legacy_script
 
-from arclight.application.render_inputs import file_storage
-from arclight.persistence.models import StoredFile
+from app.application.render_inputs import file_storage
+from app.persistence.models import StoredFile
 
 __all__ = [
     "formal_report_case",

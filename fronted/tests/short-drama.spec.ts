@@ -5,7 +5,7 @@ async function createEpisode(page: Page) {
   const registration = await page.request.post("/api/v1/auth/register", {
     data: {
       email: `short-drama-${crypto.randomUUID()}@example.test`,
-      password: "arclight-short-drama-browser-test",
+      password: "verso-short-drama-browser-test",
       display_name: "短剧创作者",
     },
   });

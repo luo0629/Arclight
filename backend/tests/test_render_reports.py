@@ -27,18 +27,18 @@ from render_report_helpers import (
 from sqlalchemy import func, select
 from test_human_reviews import decide, resume
 
-from arclight.application import render_execution
-from arclight.domain.render_inspections import RenderInspectionResult
-from arclight.main import create_app
-from arclight.persistence.human_reviews import (
+from app.application import render_execution
+from app.domain.render_inspections import RenderInspectionResult
+from app.main import create_app
+from app.persistence.human_reviews import (
     HumanReviewDecision,
     HumanReviewRequest,
     HumanReviewResume,
 )
-from arclight.persistence.models import AssetVersion, AuditEvent, StoredFile
-from arclight.persistence.render_jobs import RenderAttempt, RenderInspection
-from arclight.persistence.render_manifests import RenderArtifact, RenderReportLink
-from arclight.storage.objects import ObjectStorage
+from app.persistence.models import AssetVersion, AuditEvent, StoredFile
+from app.persistence.render_jobs import RenderAttempt, RenderInspection
+from app.persistence.render_manifests import RenderArtifact, RenderReportLink
+from app.storage.objects import ObjectStorage
 
 __all__ = [
     "formal_report_case",
@@ -59,7 +59,7 @@ def test_formal_worker_writes_actual_report_bound_to_every_exact_receipt(
     assert json.loads(data) == envelope
     assert hashlib.sha256(data).hexdigest() == response["report_sha256"]
     assert details["schema_version"] == "render-report/1"
-    assert details["checker"] == "arclight-delivery-v1"
+    assert details["checker"] == "verso-delivery-v1"
     assert details["profile"] == "FORMAL"
     assert details["render_status"] == "passed"
     assert details["job_id"] == final["id"]

@@ -15,9 +15,9 @@ from render_manifest_helpers import (
 )
 from test_collaboration import register
 
-from arclight.application.render_results import bind_render_artifact, bind_render_report
-from arclight.core.errors import DomainError
-from arclight.persistence.models import Episode, Project, ProjectMember
+from app.application.render_results import bind_render_artifact, bind_render_report
+from app.core.errors import DomainError
+from app.persistence.models import Episode, Project, ProjectMember
 
 __all__ = ["render_case", "report_case", "result_case", "review_case", "timeline_case"]
 

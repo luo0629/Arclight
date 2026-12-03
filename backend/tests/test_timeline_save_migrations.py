@@ -13,7 +13,7 @@ from test_timeline_saves import save_url
 from test_timelines import timeline_case
 from timeline_history_helpers import seed_schema1_revision, seed_schema1_timeline
 
-from arclight.persistence.timelines import Timeline
+from app.persistence.timelines import Timeline
 
 __all__ = ["review_case", "timeline_case"]
 

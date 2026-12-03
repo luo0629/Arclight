@@ -11,10 +11,10 @@ from test_art_direction import facts
 from test_art_review_workflow import decide, effects
 from test_director_workflow import script
 
-from arclight.application.runtime import execute_run
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.models import OutboxEvent, WorkflowRun
+from app.application.runtime import execute_run
+from app.domain.model_gateway import GatewayPolicy
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.models import OutboxEvent, WorkflowRun
 
 
 def start_art(client, episode, settings, *, source=None, key=None, minimum=2, **task):
@@ -185,7 +185,7 @@ def test_failed_handoff_can_retry_without_regenerating_or_duplicate_candidate(
     reference_set(client, episode)
     sent, errors, _ = install_direction_model(model_service)
     run_id, _, _ = start_art(client, episode, settings)
-    import arclight.application.art_execution as execution
+    import app.application.art_execution as execution
 
     original = execution._review_graph
     monkeypatch.setattr(

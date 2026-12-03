@@ -15,9 +15,9 @@ from test_generation_jobs import base
 from test_shot_production import create_shot, production
 from test_storyboard_table import board_fixture
 
-from arclight.domain.shot_revisions import OPERATION_LABELS
-from arclight.persistence.generation import GenerationDispatch
-from arclight.persistence.models import (
+from app.domain.shot_revisions import OPERATION_LABELS
+from app.persistence.generation import GenerationDispatch
+from app.persistence.models import (
     AssetVersion,
     DependencyManifest,
     Episode,
@@ -26,7 +26,7 @@ from arclight.persistence.models import (
     Project,
     VisualAsset,
 )
-from arclight.providers.media_submission import MockMediaSubmissionProvider, SubmissionReceipt
+from app.providers.media_submission import MockMediaSubmissionProvider, SubmissionReceipt
 
 __all__ = ["review_case"]
 

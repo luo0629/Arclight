@@ -16,17 +16,17 @@ from render_admission_helpers import (
 from render_manifest_helpers import render_case, review_case, timeline_case
 from sqlalchemy import func, select
 
-from arclight.application.render_admission import admit_render
-from arclight.core.errors import DomainError
-from arclight.domain.versions import digest
-from arclight.main import create_app
-from arclight.persistence.human_reviews import (
+from app.application.render_admission import admit_render
+from app.core.errors import DomainError
+from app.domain.versions import digest
+from app.main import create_app
+from app.persistence.human_reviews import (
     HumanReviewDecision,
     HumanReviewRequest,
     HumanReviewResume,
 )
-from arclight.persistence.models import AssetVersion, AuditEvent, OutboxEvent, RenderJob
-from arclight.persistence.render_manifests import RenderArtifact, RenderReportLink
+from app.persistence.models import AssetVersion, AuditEvent, OutboxEvent, RenderJob
+from app.persistence.render_manifests import RenderArtifact, RenderReportLink
 
 __all__ = ["render_case", "review_case", "timeline_case"]
 
@@ -228,9 +228,9 @@ def test_export_handlers_only_read_database_facts(client, render_case, monkeypat
     def forbidden(*args, **kwargs):
         raise AssertionError("FLOW-03 handlers cannot perform object or parser I/O")
 
-    monkeypatch.setattr("arclight.storage.objects.ObjectStorage.read", forbidden)
-    monkeypatch.setattr("arclight.media.validation.probe", forbidden)
-    monkeypatch.setattr("arclight.application.render_admission.probe", forbidden)
+    monkeypatch.setattr("app.storage.objects.ObjectStorage.read", forbidden)
+    monkeypatch.setattr("app.media.validation.probe", forbidden)
+    monkeypatch.setattr("app.application.render_admission.probe", forbidden)
     saved = record_export_decision(client, row)
     receipt = record_export_resume(client, row, saved)
     assert receipt["decision_id"] == saved["id"]

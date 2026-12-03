@@ -11,19 +11,19 @@ from test_collaboration import create_project, register
 from test_generation_attempts import start
 from test_generation_jobs import base, capture_ok
 
-from arclight.application.generation_attempts import start_attempt
-from arclight.application.generation_reconciliation import mark_result_unknown, reconcile
-from arclight.application.generation_state import request_cancel
-from arclight.core.errors import DomainError
-from arclight.domain.generation_requests import GenerationResult
-from arclight.persistence.generation import (
+from app.application.generation_attempts import start_attempt
+from app.application.generation_reconciliation import mark_result_unknown, reconcile
+from app.application.generation_state import request_cancel
+from app.core.errors import DomainError
+from app.domain.generation_requests import GenerationResult
+from app.persistence.generation import (
     GenerationAttempt,
     GenerationJob,
     GenerationReconciliation,
 )
-from arclight.persistence.models import ProjectMember
-from arclight.providers.media_capabilities import MOCK_CAPABILITIES
-from arclight.providers.media_query import (
+from app.persistence.models import ProjectMember
+from app.providers.media_capabilities import MOCK_CAPABILITIES
+from app.providers.media_query import (
     ProviderQueryError,
     QueryReceipt,
     get_media_query_provider,

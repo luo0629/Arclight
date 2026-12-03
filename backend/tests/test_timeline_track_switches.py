@@ -12,15 +12,15 @@ from render_admission_helpers import edited, line_decisions, ready_manifest, ren
 from render_job_helpers import read, run, submit
 from render_manifest_helpers import audio_case, manifest, render_case, review_case, timeline_case
 
-from arclight.application.render_audio import validate_line_audio
-from arclight.application.render_plans import build_plan
-from arclight.core.errors import DomainError
-from arclight.domain.render_manifests import LineAudioDecision, RenderManifestSnapshot
-from arclight.domain.timelines import TimelineSnapshot, TrackSnapshot
-from arclight.domain.versions import digest
-from arclight.media.render_plan import RenderPlan
-from arclight.persistence.models import AssetVersion, Shot, StoredFile
-from arclight.storage.objects import ObjectStorage
+from app.application.render_audio import validate_line_audio
+from app.application.render_plans import build_plan
+from app.core.errors import DomainError
+from app.domain.render_manifests import LineAudioDecision, RenderManifestSnapshot
+from app.domain.timelines import TimelineSnapshot, TrackSnapshot
+from app.domain.versions import digest
+from app.media.render_plan import RenderPlan
+from app.persistence.models import AssetVersion, Shot, StoredFile
+from app.storage.objects import ObjectStorage
 
 __all__ = ["audio_case", "render_case", "review_case", "timeline_case"]
 
@@ -70,8 +70,8 @@ def test_switch_rejects_coercion(enabled):
 def test_corrupt_frozen_switch_metadata_is_rejected_before_checksum(
     client, episode, audio_case, disabled, monkeypatch
 ):
-    from arclight.application import timeline_store
-    from arclight.persistence.timelines import Timeline
+    from app.application import timeline_store
+    from app.persistence.timelines import Timeline
 
     original = timeline_store.exact_version
 

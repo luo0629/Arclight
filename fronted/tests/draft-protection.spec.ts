@@ -77,7 +77,7 @@ async function setup(page: Page) {
     second,
     prefix,
     script,
-    storageKey: `arclight:drafts:v1:${session.user.id}`,
+    storageKey: `verso:drafts:v1:${session.user.id}`,
   };
 }
 async function list(page: Page) {
@@ -387,7 +387,7 @@ test("TXT-06：存储拒绝写入时明确警告，内存草稿跨剧集恢复�
   await page.addInitScript(() => {
     const set = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
-      if (key.startsWith("arclight:drafts:"))
+      if (key.startsWith("verso:drafts:"))
         throw new DOMException("Full", "QuotaExceededError");
       return set.call(this, key, value);
     };
@@ -433,7 +433,7 @@ test("TXT-06：损坏存储不崩溃，不读取其他账号草稿", async ({ pa
     ({ key, episodeId }) => {
       localStorage.setItem(key, "broken-json");
       localStorage.setItem(
-        "arclight:drafts:v1:another-user",
+        "verso:drafts:v1:another-user",
         JSON.stringify({
           other: { episodeId, label: "其他账号机密", value: "绝不能显示" },
         }),

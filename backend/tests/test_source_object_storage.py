@@ -14,12 +14,12 @@ from test_storage_cleanup import gc_setup as gc_setup
 from test_storage_cleanup import plan, run_item
 from test_story_sources import source_payload, sources_path
 
-from arclight.api import story_sources as source_api
-from arclight.application.runtime import execute_run
-from arclight.application.source_objects import source_key
-from arclight.core.errors import DomainError
-from arclight.persistence.models import Episode, StorySource, WorkflowRun
-from arclight.storage.objects import ObjectStorage
+from app.api import story_sources as source_api
+from app.application.runtime import execute_run
+from app.application.source_objects import source_key
+from app.core.errors import DomainError
+from app.persistence.models import Episode, StorySource, WorkflowRun
+from app.storage.objects import ObjectStorage
 
 
 @pytest.mark.parametrize("kind", ["utf8", "gb18030", "text", "inline"])

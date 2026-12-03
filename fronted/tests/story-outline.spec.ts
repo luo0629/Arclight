@@ -32,7 +32,7 @@ async function setup(page: Page) {
   ).json();
   const path = "/api/v1/episodes/" + episode.id;
   await page.addInitScript(
-    (id) => localStorage.setItem("arclight-project", id),
+    (id) => localStorage.setItem("verso-project", id),
     project.id,
   );
   await page.goto("/");
@@ -395,7 +395,7 @@ test("malformed local outline content warns and loads the saved version", async 
   await page.evaluate(
     ({ episodeId, versionId }) => {
       const key = Object.keys(localStorage).find((item) =>
-        item.startsWith("arclight:drafts:v1:"),
+        item.startsWith("verso:drafts:v1:"),
       )!;
       const drafts = JSON.parse(localStorage.getItem(key)!);
       drafts[

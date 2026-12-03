@@ -1,6 +1,6 @@
 """Explicitly authorized three-line TTS acceptance; never a normal CI provider call.
 
-Set ARCLIGHT_RUN_LIVE_TTS=1 and every ARCLIGHT_LIVE_TTS_* input listed in
+Set VERSO_RUN_LIVE_TTS=1 and every VERSO_LIVE_TTS_* input listed in
 LiveInputs.load. AUTHORIZATION must explicitly authorize these three original
 lines, their provider transfer, output rights and the three-line USD cap.
 MAX_USD_PER_LINE is an operator-verified conservative quote, not measured cost.
@@ -26,21 +26,21 @@ from test_generation_delivery import event_for
 from test_model_services import account
 from test_text_contract_v2 import save_script
 
-from arclight.application.generation_artifacts import import_attempt
-from arclight.application.generation_delivery import consume_dispatch
-from arclight.application.generation_scheduling import policy_for
-from arclight.application.media_services import connection_for_job
-from arclight.core.config import Settings
-from arclight.domain.generation_scheduling import ExecutionPolicy
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.domain.service_models import ServiceModelPolicy
-from arclight.persistence.generation_budget import GenerationBudgetQuote
-from arclight.persistence.models import GenerationAttempt, GenerationJob, StoredFile
-from arclight.providers.native_media import NativeMediaProvider
+from app.application.generation_artifacts import import_attempt
+from app.application.generation_delivery import consume_dispatch
+from app.application.generation_scheduling import policy_for
+from app.application.media_services import connection_for_job
+from app.core.config import Settings
+from app.domain.generation_scheduling import ExecutionPolicy
+from app.domain.model_gateway import GatewayPolicy
+from app.domain.service_models import ServiceModelPolicy
+from app.persistence.generation_budget import GenerationBudgetQuote
+from app.persistence.models import GenerationAttempt, GenerationJob, StoredFile
+from app.providers.native_media import NativeMediaProvider
 
 pytestmark = pytest.mark.skipif(
-    os.getenv("ARCLIGHT_RUN_LIVE_TTS") != "1"
-    or not os.getenv("ARCLIGHT_LIVE_TTS_AUTHORIZATION", "").strip(),
+    os.getenv("VERSO_RUN_LIVE_TTS") != "1"
+    or not os.getenv("VERSO_LIVE_TTS_AUTHORIZATION", "").strip(),
     reason="Paid TTS requires explicit authorization, dedicated credentials and a USD cap",
 )
 
@@ -65,9 +65,9 @@ class LiveInputs:
     @classmethod
     def load(cls):
         def required(name):
-            value = os.getenv(f"ARCLIGHT_LIVE_TTS_{name}", "").strip()
+            value = os.getenv(f"VERSO_LIVE_TTS_{name}", "").strip()
             if not value:
-                pytest.fail(f"Missing explicit ARCLIGHT_LIVE_TTS_{name}", pytrace=False)
+                pytest.fail(f"Missing explicit VERSO_LIVE_TTS_{name}", pytrace=False)
             return value
 
         # No defaults for provider, credentials, pricing or evidence destination.

@@ -20,22 +20,22 @@ from test_generation_delivery import Provider, deliver
 from test_generation_jobs import capture_ok, payload
 from test_model_gateway import request, route
 
-from arclight.application import production_events
-from arclight.application.model_gateway import invoke
-from arclight.application.production_event_handlers import MediaStageHandler
-from arclight.application.production_event_sources import read_source
-from arclight.application.production_events import (
+from app.application import production_events
+from app.application.model_gateway import invoke
+from app.application.production_event_handlers import MediaStageHandler
+from app.application.production_event_sources import read_source
+from app.application.production_events import (
     consume_stage_event,
     enqueue_source,
     publish_stage_events,
     recheck_stage_event,
 )
-from arclight.core.errors import DomainError
-from arclight.domain.model_gateway import GatewayPolicy, GatewayUsage
-from arclight.domain.production_events import StageEvent
-from arclight.domain.versions import digest
-from arclight.main import create_app
-from arclight.persistence.models import (
+from app.core.errors import DomainError
+from app.domain.model_gateway import GatewayPolicy, GatewayUsage
+from app.domain.production_events import StageEvent
+from app.domain.versions import digest
+from app.main import create_app
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     Episode,
@@ -49,8 +49,8 @@ from arclight.persistence.models import (
     WorkflowEvent,
     WorkflowRun,
 )
-from arclight.persistence.production_events import ProductionEvent, ProductionEventReceipt
-from arclight.providers.media_submission import SubmissionReceipt
+from app.persistence.production_events import ProductionEvent, ProductionEventReceipt
+from app.providers.media_submission import SubmissionReceipt
 
 
 def count(client, model):
@@ -418,7 +418,7 @@ def test_dispatch_republishes_broker_failure_lost_message_and_crash_before_ack(c
 
 @pytest.mark.parametrize("scope", ["project", "episode", "task"])
 def test_stage_events_ignore_historical_budget_thresholds(client, episode, scope):
-    from arclight.persistence.generation_budget import GenerationBudgetPolicy
+    from app.persistence.generation_budget import GenerationBudgetPolicy
 
     _, identity = media(client, episode)
     with client.app.state.session_factory.begin() as db:

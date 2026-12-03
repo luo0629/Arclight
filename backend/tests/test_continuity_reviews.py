@@ -15,23 +15,23 @@ from test_continuity_review_contracts import review_payload, with_issue
 from test_generation_candidates import candidates, generate, ingest
 from test_text_contract_v2 import make_asset, save_script
 
-from arclight.application.continuity_review_store import (
+from app.application.continuity_review_store import (
     REVIEW_RESOURCE,
     require_review_record,
     save_review_contract,
 )
-from arclight.application.continuity_reviews import shot_sha256, validate_review_contract
-from arclight.application.generation_candidates import require_candidate_review
-from arclight.application.production_versions import checked_snapshot, find_binding
-from arclight.application.production_versions import register as register_version
-from arclight.core.errors import DomainError
-from arclight.domain.continuity_reviews import (
+from app.application.continuity_reviews import shot_sha256, validate_review_contract
+from app.application.generation_candidates import require_candidate_review
+from app.application.production_versions import checked_snapshot, find_binding
+from app.application.production_versions import register as register_version
+from app.core.errors import DomainError
+from app.domain.continuity_reviews import (
     ContinuityReview,
     ReviewContractRecord,
     review_schema_registration,
 )
-from arclight.domain.versions import VersionRegistration, digest
-from arclight.persistence.models import (
+from app.domain.versions import VersionRegistration, digest
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     Episode,
@@ -511,8 +511,8 @@ def test_historical_visual_bible_reference_is_exact_and_not_replaced_by_new_curr
 ):
     from test_visual_bible import edit
 
-    from arclight.application.art_proposals import visual_version_sha256
-    from arclight.persistence.models import VisualBibleVersion
+    from app.application.art_proposals import visual_version_sha256
+    from app.persistence.models import VisualBibleVersion
 
     first = edit(client, {"id": review_case["project_id"]}, palette="蓝灰")
     assert first.status_code == 201, first.text
@@ -545,8 +545,8 @@ def test_generated_reference_cannot_be_omitted_from_the_review_input(client, rev
     from test_generation_delivery import deliver
     from test_generation_jobs import capture_ok, payload
 
-    from arclight.persistence.models import GenerationAttempt
-    from arclight.providers.media_submission import MockMediaSubmissionProvider
+    from app.persistence.models import GenerationAttempt
+    from app.providers.media_submission import MockMediaSubmissionProvider
 
     source = create(client, review_case["project_id"])
     reference = approved(client, source)
@@ -603,8 +603,8 @@ def test_existing_script_and_storyboard_content_dependencies_can_be_reviewed_exa
     from test_generation_delivery import deliver
     from test_generation_jobs import capture_ok, payload
 
-    from arclight.persistence.models import GenerationAttempt, Storyboard
-    from arclight.providers.media_submission import MockMediaSubmissionProvider
+    from app.persistence.models import GenerationAttempt, Storyboard
+    from app.providers.media_submission import MockMediaSubmissionProvider
 
     with client.app.state.session_factory() as db:
         board = db.get(Storyboard, UUID(review_case["target"]["storyboard_id"]))
@@ -661,7 +661,7 @@ def test_existing_script_and_storyboard_content_dependencies_can_be_reviewed_exa
 
 
 def test_invalid_historical_receipt_formats_fail_explicitly_and_never_upgrade(client, review_case):
-    from arclight.application.production_versions import bind
+    from app.application.production_versions import bind
 
     original, _ = saved(client, review_case)
     with client.app.state.session_factory.begin() as db:

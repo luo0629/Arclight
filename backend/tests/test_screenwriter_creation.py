@@ -12,13 +12,13 @@ from test_agent_model import model_service as model_service
 from test_agent_runtime import final, tool_feedback
 from test_screenwriter_planning import plan_value
 
-from arclight.agents.contracts import ScriptContent
-from arclight.application.runtime import execute_run
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.models import Script, StoryOutline, WorkflowRun
-from arclight.providers.text import MockTextProvider
+from app.agents.contracts import ScriptContent
+from app.application.runtime import execute_run
+from app.domain.model_gateway import GatewayPolicy
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.models import Script, StoryOutline, WorkflowRun
+from app.providers.text import MockTextProvider
 
 
 def start(client, episode, *, season=False, key=None, **patch):
@@ -382,7 +382,7 @@ def test_plan_constraint_change_is_rejected_before_creating(
 def test_each_screenwriter_operation_gets_its_own_bounded_loop(
     client, episode, settings, model_service, monkeypatch
 ):
-    monkeypatch.setattr("arclight.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 2)
+    monkeypatch.setattr("app.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 2)
     sent, errors = install(model_service, monkeypatch, settings)
     run_id = start(client, episode)
     run = run_once(client, settings, run_id)
@@ -423,7 +423,7 @@ def test_director_after_approval_keeps_candidate_and_original_execution_scope(
 def test_changed_registered_creation_prompt_stops_before_any_new_model_call(
     client, episode, settings, model_service, monkeypatch
 ):
-    from arclight.application import production_versions as versions
+    from app.application import production_versions as versions
 
     sent, errors = install(model_service, monkeypatch, settings)
     run_id = start(client, episode)
@@ -503,7 +503,7 @@ def test_default_request_fingerprints_and_explicit_options(client, episode, sett
 def test_completed_work_reenters_after_crash_before_candidate_save(
     client, episode, settings, model_service, monkeypatch
 ):
-    import arclight.application.screenwriter_execution as execution
+    import app.application.screenwriter_execution as execution
 
     sent, errors = install(model_service, monkeypatch, settings)
     run_id = start(client, episode)
@@ -528,7 +528,7 @@ def test_completed_work_reenters_after_crash_before_candidate_save(
 def test_crash_after_candidate_publication_keeps_single_version(
     client, episode, settings, model_service, monkeypatch
 ):
-    import arclight.application.screenwriter_execution as execution
+    import app.application.screenwriter_execution as execution
 
     sent, errors = install(model_service, monkeypatch, settings)
     run_id = start(client, episode)

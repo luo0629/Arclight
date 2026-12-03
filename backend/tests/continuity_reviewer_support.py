@@ -8,7 +8,7 @@ from test_agent_model import call_response
 from test_agent_runtime import final, tool_feedback
 from test_continuity_rules import proposals
 
-from arclight.application.continuity_review_store import require_review_record
+from app.application.continuity_review_store import require_review_record
 
 
 def saved_review(client, project_id, review_id, *, actor="service-owner"):

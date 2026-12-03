@@ -81,19 +81,17 @@ def test_loopback_probe_ignores_system_proxy(monkeypatch):
     root = Path(__file__).resolve().parents[2]
     assert root == verify_compose.ROOT
     assert browser.call_args.kwargs["cwd"] == root / "fronted"
-    assert browser.call_args.kwargs["env"]["ARCLIGHT_E2E_BASE_URL"] == "http://127.0.0.1:45678"
+    assert browser.call_args.kwargs["env"]["VERSO_E2E_BASE_URL"] == "http://127.0.0.1:45678"
     assert calls[-1][-4:] == ("down", "--volumes", "--timeout", "15")
     assert calls[-1][0] == "--project-name"
-    assert calls[-1][1].startswith("arclight-verify-")
+    assert calls[-1][1].startswith("verso-verify-")
     isolated = generated[0]
-    assert isolated["services"]["frontend"]["image"] == "arclight-frontend:latest"
-    assert isolated["services"]["frontend"]["environment"] == {
-        "ARCLIGHT_API_PROXY": "http://api:8000"
-    }
-    assert isolated["services"]["api"]["environment"]["ARCLIGHT_PROVIDER"] == "mock"
+    assert isolated["services"]["frontend"]["image"] == "verso-frontend:latest"
+    assert isolated["services"]["frontend"]["environment"] == {"VERSO_API_PROXY": "http://api:8000"}
+    assert isolated["services"]["api"]["environment"]["VERSO_PROVIDER"] == "mock"
     assert isolated["volumes"]["asset-objects"]["name"].startswith(calls[-1][1] + "_")
     assert isolated["volumes"]["service-secrets"]["name"].startswith(calls[-1][1] + "_")
-    assert isolated["services"]["api"]["environment"]["ARCLIGHT_SERVICE_ENCRYPTION_KEY"] == ""
+    assert isolated["services"]["api"]["environment"]["VERSO_SERVICE_ENCRYPTION_KEY"] == ""
 
 
 def test_docker_command_uses_repository_compose(monkeypatch):

@@ -11,8 +11,8 @@ from test_dependency_invalidation import apply
 from test_dependency_validation import registry_version
 from test_timelines import created_timeline, timeline_case, timeline_url  # noqa: F401
 
-from arclight.application.production_state import production_facts
-from arclight.persistence.models import (
+from app.application.production_state import production_facts
+from app.persistence.models import (
     AssetDependency,
     AssetVersion,
     AuditEvent,
@@ -20,7 +20,7 @@ from arclight.persistence.models import (
     Storyboard,
     VisualAsset,
 )
-from arclight.persistence.timelines import Timeline, TimelineClip, TimelineRevision, TimelineTrack
+from app.persistence.timelines import Timeline, TimelineClip, TimelineRevision, TimelineTrack
 
 __all__ = ["review_case", "timeline_case"]
 
@@ -322,7 +322,7 @@ def test_save_membership_archive_delete_and_revocation_are_rechecked(client, epi
 
     from test_collaboration import register
 
-    from arclight.persistence.models import Episode, Project, ProjectMember
+    from app.persistence.models import Episode, Project, ProjectMember
 
     original, body, _ = saved_case
     owner_header = client.headers["Authorization"]

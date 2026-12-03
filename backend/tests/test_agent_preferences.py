@@ -14,18 +14,18 @@ from sqlalchemy.exc import DBAPIError
 from test_collaboration import create_project, register
 from test_concurrency import require_postgres
 
-from arclight.application import context_builder
-from arclight.application.agent_preferences import (
+from app.application import context_builder
+from app.application.agent_preferences import (
     confirm_preference,
     preference_snapshot,
     preference_source,
     validate_preference_source,
 )
-from arclight.application.commands import start_run
-from arclight.core.errors import DomainError
-from arclight.domain.agent_memory import PreferenceChange
-from arclight.persistence.agent_preferences import AgentPreference
-from arclight.persistence.models import AuditEvent, ProjectMember, User
+from app.application.commands import start_run
+from app.core.errors import DomainError
+from app.domain.agent_memory import PreferenceChange
+from app.persistence.agent_preferences import AgentPreference
+from app.persistence.models import AuditEvent, ProjectMember, User
 
 
 def preference_url(project_id):

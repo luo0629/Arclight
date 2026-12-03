@@ -13,11 +13,11 @@ from test_script_state_commit import capture, screenplay
 from test_series_planning import planned_outline as planned_outline  # noqa: F401
 from test_writing_context import writing_case as writing_case  # noqa: F401
 
-from arclight.agents.contracts import legacy_script_view, read_script_content
-from arclight.application.producer_series_delivery import complete_series, public_series_progress
-from arclight.core.errors import DomainError
-from arclight.domain.producer_series import SeriesCompletion
-from arclight.persistence.models import AssetVersion, StoryLedgerHead, WorkflowRun
+from app.agents.contracts import legacy_script_view, read_script_content
+from app.application.producer_series_delivery import complete_series, public_series_progress
+from app.core.errors import DomainError
+from app.domain.producer_series import SeriesCompletion
+from app.persistence.models import AssetVersion, StoryLedgerHead, WorkflowRun
 
 
 def current_baseline(client, case):
@@ -77,7 +77,7 @@ def delivered_series(client, settings, writing_case, monkeypatch):
         if not report["acceptance"]["is_delivery"]:
             accept_warnings(client, episode, job["artifact_id"])
         with client.app.state.session_factory() as db:
-            from arclight.persistence.models import Storyboard
+            from app.persistence.models import Storyboard
 
             board_row = db.get(Storyboard, UUID(review["target"]["storyboard_id"]))
             targets.append(
@@ -134,7 +134,7 @@ def test_actual_three_episode_delivery_remains_version_bound(client, settings, d
         assert current["whole_series_complete"] and current["completion_current"]
         assert len(current["completion"]["deliveries"]) == 3
     with client.app.state.session_factory.begin() as db:
-        from arclight.persistence.models import RenderArtifact
+        from app.persistence.models import RenderArtifact
 
         artifact = db.get(RenderArtifact, UUID(case["deliveries"][0]["artifact_id"]))
         db.get(AssetVersion, artifact.asset_version_id).stale = True

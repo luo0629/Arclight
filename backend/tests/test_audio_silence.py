@@ -8,8 +8,8 @@ from io import BytesIO
 import av
 import pytest
 
-from arclight.media.audio import inspect_audio
-from arclight.media.validation import validate_file
+from app.media.audio import inspect_audio
+from app.media.validation import validate_file
 
 
 def pcm_wave(values, encoding="s16", channels=1, rate=8000):

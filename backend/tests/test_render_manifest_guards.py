@@ -16,8 +16,8 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from test_collaboration import create_project
 
-from arclight.persistence.models import DependencyManifest, StoredFile
-from arclight.persistence.render_manifests import RenderArtifact, RenderManifest, RenderReportLink
+from app.persistence.models import DependencyManifest, StoredFile
+from app.persistence.render_manifests import RenderArtifact, RenderManifest, RenderReportLink
 
 __all__ = ["render_case", "report_case", "result_case", "review_case", "timeline_case"]
 TABLES = ("render_manifests", "render_artifacts", "render_report_links")

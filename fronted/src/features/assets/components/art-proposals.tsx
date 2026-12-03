@@ -30,7 +30,7 @@ export default function ArtProposals({
   const path = `/projects/${projectId}/art-proposals`;
   const list = usePagedList<ArtRecord>(path + "?include_archived=true");
   const { user } = useAuth();
-  const storageKey = `arclight:art-selection:${user.id}:${projectId}`;
+  const storageKey = `verso:art-selection:${user.id}:${projectId}`;
   const [selected, setSelected] = useState<ArtRecord | null>(null);
   const [editor, setEditor] = useState<{ base?: ArtRecord } | null>(null);
   const [error, setError] = useState("");

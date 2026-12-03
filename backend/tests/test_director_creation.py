@@ -14,12 +14,12 @@ from test_director_planning import plan_value
 from test_screenwriter_creation import approve, run_once
 from test_screenwriter_creation import install as install_writer
 
-from arclight.agents.contracts import ScriptContent
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.domain.versions import digest
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.models import Review, Script, Storyboard, WorkflowRun
-from arclight.providers.text import MockTextProvider
+from app.agents.contracts import ScriptContent
+from app.domain.model_gateway import GatewayPolicy
+from app.domain.versions import digest
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.models import Review, Script, Storyboard, WorkflowRun
+from app.providers.text import MockTextProvider
 
 
 def approved_script(client, episode, *, count=3, configure=None):

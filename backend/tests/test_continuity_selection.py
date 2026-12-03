@@ -18,15 +18,15 @@ from test_generation_delivery import Provider, deliver, retry_due
 from test_generation_jobs import capture_ok, payload
 from test_upload_completion import complete, ticket
 
-from arclight.application.continuity_review_store import require_review_record
-from arclight.application.continuity_selection import require_shot_review
-from arclight.application.human_reviews import ReviewHandler, request_review, submit_decision
-from arclight.application.production_versions import bind
-from arclight.core.errors import DomainError
-from arclight.domain.continuity_selection import ADMISSION_RESOURCE, HUMAN_REVIEW_HANDLER
-from arclight.domain.human_reviews import HumanDecision, ReviewSnapshot
-from arclight.domain.versions import digest
-from arclight.persistence.models import (
+from app.application.continuity_review_store import require_review_record
+from app.application.continuity_selection import require_shot_review
+from app.application.human_reviews import ReviewHandler, request_review, submit_decision
+from app.application.production_versions import bind
+from app.core.errors import DomainError
+from app.domain.continuity_selection import ADMISSION_RESOURCE, HUMAN_REVIEW_HANDLER
+from app.domain.human_reviews import HumanDecision, ReviewSnapshot
+from app.domain.versions import digest
+from app.persistence.models import (
     AssetSelectionLock,
     AssetVersion,
     AuditEvent,
@@ -35,7 +35,7 @@ from arclight.persistence.models import (
     Storyboard,
     VersionBinding,
 )
-from arclight.providers.media_submission import MockMediaSubmissionProvider, SubmissionReceipt
+from app.providers.media_submission import MockMediaSubmissionProvider, SubmissionReceipt
 
 
 def admission_fixture(client, record, *, human=False, request_id=None, changes=None, snapshot=None):
@@ -297,7 +297,7 @@ def test_manual_shot_upload_and_restored_copy_cannot_launder_review(client, revi
     admission_fixture(client, record)
     asset, _ = target_rows(client, review_case)
     if kind == "IMAGE":
-        from arclight.persistence.models import VisualAsset
+        from app.persistence.models import VisualAsset
 
         with client.app.state.session_factory.begin() as db:
             image_asset = VisualAsset(
@@ -430,7 +430,7 @@ def test_review_target_cannot_be_changed_to_cherry_pick_a_pass(client, review_ca
                 Shot.id != UUID(review_case["target"]["shot_id"]),
             )
         )
-        from arclight.application.continuity_reviews import shot_sha256
+        from app.application.continuity_reviews import shot_sha256
 
         value = deepcopy(review_case)
         value["target"]["shot_id"] = str(shot.id)
@@ -491,8 +491,8 @@ def test_s3_upload_replacement_cannot_inherit_original_admission(
 def test_storyboard_selected_image_preserves_reviewed_episode_and_intent(
     client, review_case, changed
 ):
-    from arclight.agents.contracts import StoryboardContent
-    from arclight.application.content_references import validate_storyboard_assets
+    from app.agents.contracts import StoryboardContent
+    from app.application.content_references import validate_storyboard_assets
 
     record, _ = saved(client, review_case)
     admission_fixture(client, record)
@@ -526,11 +526,11 @@ def test_director_check_preserves_reviewed_second_shot_identity(
 ):
     from types import SimpleNamespace
 
-    from arclight.agents.contracts import ScriptContent
-    from arclight.application import director_validation
-    from arclight.application.continuity_reviews import shot_sha256
-    from arclight.domain.director_revision import DirectorWorkingStoryboard
-    from arclight.persistence.models import Script, WorkflowRun
+    from app.agents.contracts import ScriptContent
+    from app.application import director_validation
+    from app.application.continuity_reviews import shot_sha256
+    from app.domain.director_revision import DirectorWorkingStoryboard
+    from app.persistence.models import Script, WorkflowRun
 
     value = deepcopy(review_case)
     with client.app.state.session_factory() as db:
@@ -652,9 +652,9 @@ def test_postgres_selection_reloads_review_committed_while_waiting_for_project_g
 ):
     from concurrent.futures import TimeoutError
 
-    from arclight.application.commands import require_project
-    from arclight.application.continuity_review_store import save_review_contract
-    from arclight.domain.continuity_reviews import ContinuityReview
+    from app.application.commands import require_project
+    from app.application.continuity_review_store import save_review_contract
+    from app.domain.continuity_reviews import ContinuityReview
 
     require_postgres(client.app.state.settings)
     original, _ = saved(client, review_case)
@@ -684,8 +684,8 @@ def test_postgres_selection_reloads_review_committed_while_waiting_for_project_g
 
 
 def test_decided_human_review_does_not_reenter_original_run_locks(client, review_case, monkeypatch):
-    from arclight.application import human_reviews
-    from arclight.persistence.models import WorkflowRun
+    from app.application import human_reviews
+    from app.persistence.models import WorkflowRun
 
     record, _ = saved(client, review_case)
     with client.app.state.session_factory.begin() as db:

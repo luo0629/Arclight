@@ -23,13 +23,13 @@ from test_continuity_revisions import revision_case as revision_case
 from test_continuity_rules import rules_storage as rules_storage
 from test_human_reviews import decide
 
-from arclight.application import continuity_feedback as feedback
-from arclight.application.continuity_feedback_store import validate_feedback_record
-from arclight.application.continuity_revision_store import revision_record
-from arclight.domain.agent_limits import AgentRunLimits
-from arclight.main import create_app
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop
+from app.application import continuity_feedback as feedback
+from app.application.continuity_feedback_store import validate_feedback_record
+from app.application.continuity_revision_store import revision_record
+from app.domain.agent_limits import AgentRunLimits
+from app.main import create_app
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop
 
 
 @pytest.mark.parametrize("point", ["BEFORE_LOOP", "BEFORE_RECEIPT", "AFTER_REVISION"])
@@ -157,12 +157,12 @@ def test_feedback_can_queue_revision(client, episode, settings, model_service, f
 def test_new_exhausted_recheck_keeps_old_pass_unselectable_and_qa06_wait_durable(
     client, settings, model_service, feedback_case, monkeypatch
 ):
-    from arclight.persistence.human_reviews import HumanReviewRequest
+    from app.persistence.human_reviews import HumanReviewRequest
 
     case = feedback_case
 
     def limit_next_review(_):
-        monkeypatch.setattr("arclight.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
+        monkeypatch.setattr("app.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
 
     sent, _, reviewed, errors, _ = install_feedback_model(
         model_service, ["INVESTIGATE"], on_feedback=limit_next_review
@@ -265,10 +265,10 @@ def test_legacy_recheck_operation_reenters_existing_loop_without_model_io(
     from test_continuity_reviewer import run_review
     from test_continuity_routing import new_review_run, route
 
-    from arclight.application import continuity_reviewer as reviewer
-    from arclight.application.continuity_routing import read_routed_review
-    from arclight.domain.continuity_reviews import ReviewRerun
-    from arclight.domain.versions import digest
+    from app.application import continuity_reviewer as reviewer
+    from app.application.continuity_routing import read_routed_review
+    from app.domain.continuity_reviews import ReviewRerun
+    from app.domain.versions import digest
 
     case = new_review_run(client, episode, settings, revision_case)
     with client.app.state.session_factory() as db:

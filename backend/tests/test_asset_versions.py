@@ -16,7 +16,7 @@ from test_assets import archive, create, path, rename
 from test_collaboration import create_project, register
 from test_text_contract_v2 import board_content, make_asset, save_board, save_script
 
-from arclight.persistence.models import AssetVersion, AuditEvent, ProjectMember, VisualAsset
+from app.persistence.models import AssetVersion, AuditEvent, ProjectMember, VisualAsset
 
 
 @pytest.fixture(autouse=True)
@@ -283,12 +283,12 @@ def test_missing_bytes_storage_and_rollback_are_honest(
     assert client.post(versions(row), json=draft(row)).status_code == 503
     assert client.get(versions(row)).json() == []
     settings.asset_storage_path = private_objects
-    from arclight.api import asset_versions
+    from app.api import asset_versions
 
     real_audit = asset_versions.audit
 
     def fail_audit(*args, **kwargs):
-        from arclight.core.errors import DomainError
+        from app.core.errors import DomainError
 
         raise DomainError("TEST_ROLLBACK", "rollback", 409)
 

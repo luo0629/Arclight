@@ -13,8 +13,8 @@ from sqlalchemy import inspect, select, text
 from sqlalchemy.exc import DBAPIError
 from test_concurrency import require_postgres
 
-from arclight.application.render_leases import claim
-from arclight.persistence.models import RenderAttempt, RenderExecution, RenderJob
+from app.application.render_leases import claim
+from app.persistence.models import RenderAttempt, RenderExecution, RenderJob
 
 __all__ = ["job_case", "render_case", "review_case", "timeline_case"]
 TABLES = ("render_jobs", "render_attempts")

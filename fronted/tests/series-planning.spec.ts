@@ -111,7 +111,7 @@ async function setup(page: Page, directoryPadding = 0) {
     characters.push(character);
   }
   await page.addInitScript(
-    (id) => localStorage.setItem("arclight-project", id),
+    (id) => localStorage.setItem("verso-project", id),
     project.id,
   );
   const projectEpisodesReady = page.waitForResponse(async (response) => {
@@ -708,7 +708,7 @@ test("SERIES-01 retains an incomplete planning draft across refresh and rejects 
   ).toHaveCount(0);
   await page.evaluate(
     ({ userId, episodeId, versionId }) => {
-      const storageKey = `arclight:drafts:v1:${userId}`;
+      const storageKey = `verso:drafts:v1:${userId}`;
       const drafts = JSON.parse(localStorage.getItem(storageKey)!);
       drafts[
         JSON.stringify([episodeId, "outline", versionId])

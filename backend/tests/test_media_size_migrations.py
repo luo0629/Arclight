@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from test_render_inspection_migrations import inspection_case, measured_result
 
-from arclight.persistence.models import (
+from app.persistence.models import (
     CleanupItem,
     CleanupPlan,
     RenderArtifact,

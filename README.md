@@ -3,9 +3,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/arclight-hero-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="assets/arclight-hero-light.svg" />
-  <img src="assets/arclight-hero-light.svg" alt="Arclight — 面向 AI 漫剧与视觉叙事的多智能体创作平台" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/verso-hero-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/verso-hero-light.svg" />
+  <img src="assets/verso-hero-light.svg" alt="Verso — 面向 AI 漫剧与视觉叙事的多智能体创作平台" width="100%" />
 </picture>
 
 <br /><br />
@@ -27,7 +27,7 @@
 </p>
 
 <p>
-  <a href="#为什么是-arclight"><strong>设计理念</strong></a> &nbsp;·&nbsp;
+  <a href="#为什么是-verso"><strong>设计理念</strong></a> &nbsp;·&nbsp;
   <a href="#核心能力"><strong>核心能力</strong></a> &nbsp;·&nbsp;
   <a href="#端到端创作流水线"><strong>创作流水线</strong></a> &nbsp;·&nbsp;
   <a href="#系统架构与技术栈"><strong>系统架构</strong></a> &nbsp;·&nbsp;
@@ -41,9 +41,9 @@
 
 ---
 
-## 为什么是 Arclight？
+## 为什么是 Verso？
 
-**Arclight** 面向个人创作者、小型漫剧工作室与 AI 内容制作团队，打通从 **故事灵感 → 剧本 → 分镜 → 视觉资产 → 镜头媒体 → 配音字幕 → 成片导出** 的完整创作链路。
+**Verso** 面向个人创作者、小型漫剧工作室与 AI 内容制作团队，打通从 **故事灵感 → 剧本 → 分镜 → 视觉资产 → 镜头媒体 → 配音字幕 → 成片导出** 的完整创作链路。
 
 在这里，创作者掌握叙事方向与关键审核决策；基于 **π Pi** 运行时的专业 Agent 承担结构化创作任务；服务端统一负责不可变版本持久化、精确依赖追踪、权限隔离与异步任务恢复。
 
@@ -111,7 +111,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/pipeline-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="assets/pipeline-light.svg" />
-  <img src="assets/pipeline-light.svg" alt="Arclight 端到端创作流程与人工审核门禁" width="100%" />
+  <img src="assets/pipeline-light.svg" alt="Verso 端到端创作流程与人工审核门禁" width="100%" />
 </picture>
 
 > [!NOTE]
@@ -124,7 +124,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="assets/architecture-light.svg" />
-  <img src="assets/architecture-light.svg" alt="Arclight 系统技术架构图" width="100%" />
+  <img src="assets/architecture-light.svg" alt="Verso 系统技术架构图" width="100%" />
 </picture>
 
 <br />
@@ -176,7 +176,7 @@ docker compose up --build -d
 
 ### 无密钥离线演示
 
-若需在不配置外部模型密钥的环境中体验完整流程，可在 `.env` 中显式设置 `ARCLIGHT_PROVIDER=mock`，使用合成结果跑通文本创作、审核与编排链路（不代表真实模型质量或外部服务验收）。
+若需在不配置外部模型密钥的环境中体验完整流程，可在 `.env` 中显式设置 `VERSO_PROVIDER=mock`，使用合成结果跑通文本创作、审核与编排链路（不代表真实模型质量或外部服务验收）。
 
 ---
 
@@ -223,10 +223,10 @@ docker compose up --build -d
 <summary><strong>展开 / 收起仓库目录一览</strong></summary>
 
 ```text
-Arclight/
+Verso/
 ├── backend/                     # FastAPI、LangGraph、Pi 运行时与后台 Worker
 │   ├── pi_runtime/              # Node.js Pi 运行时与测试
-│   ├── src/arclight/
+│   ├── app/
 │   │   ├── api/                 # REST API 路由与数据合同
 │   │   ├── application/         # 业务编排与应用服务（含 agent_runtime Pi 桥接层）
 │   │   ├── domain/              # 领域模型、能力声明与协议合同
@@ -274,10 +274,10 @@ npm --prefix pi_runtime ci
 
 # 执行数据库迁移与 Checkpoint 初始化
 uv run alembic upgrade head
-uv run python -m arclight.workflows.checkpoints
+uv run python -m app.workflows.checkpoints
 
 # 启动 API 服务
-uv run uvicorn arclight.main:app --reload --host 127.0.0.1 --port 8000
+uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 
 # 静态检查、后端测试与 Pi 运行时测试
 uv run ruff check src tests
@@ -311,11 +311,11 @@ npm run test:e2e     # 自动启动临时 SQLite + Mock API，不触碰业务库
 <details>
 <summary><strong>凭证加密、密钥轮换与出站网络安全</strong></summary>
 
-- **凭证加密**：API 与所有 Worker 共用同一把 Fernet 主密钥。开发环境首次使用时自动生成至 `backend/.local/service-secrets/master.key`（Compose 挂载于 `service-secrets` 卷）；正式部署应通过 `ARCLIGHT_SERVICE_ENCRYPTION_KEY` 或 `ARCLIGHT_SERVICE_ENCRYPTION_KEY_FILE` 二选一注入稳定密钥，并与数据库同步备份。
-- **密钥轮换**：将新密钥设为主密钥，旧密钥通过 `ARCLIGHT_SERVICE_ENCRYPTION_PREVIOUS_KEYS`（JSON 数组）或 `_FILE` 注入，在 `backend/` 依次执行：
+- **凭证加密**：API 与所有 Worker 共用同一把 Fernet 主密钥。开发环境首次使用时自动生成至 `backend/.local/service-secrets/master.key`（Compose 挂载于 `service-secrets` 卷）；正式部署应通过 `VERSO_SERVICE_ENCRYPTION_KEY` 或 `VERSO_SERVICE_ENCRYPTION_KEY_FILE` 二选一注入稳定密钥，并与数据库同步备份。
+- **密钥轮换**：将新密钥设为主密钥，旧密钥通过 `VERSO_SERVICE_ENCRYPTION_PREVIOUS_KEYS`（JSON 数组）或 `_FILE` 注入，在 `backend/` 依次执行：
   ```powershell
-  uv run python -m arclight.workers.service_keys check
-  uv run python -m arclight.workers.service_keys rotate --apply --actor <运维身份>
+  uv run python -m app.workers.service_keys check
+  uv run python -m app.workers.service_keys rotate --apply --actor <运维身份>
   ```
   完成后重启全部进程，移除旧密钥并再次 `check` 通过后撤下旧密钥。
 - **出站安全**：自定义模型地址仅允许公网 HTTPS/443，禁止 IP 字面量、内网地址、URL 凭证、查询参数、重定向及环境代理；执行时校验全部 DNS 解析结果并固定连接 IP。生产部署仍须配合网络层出站防火墙阻断内网与云元数据地址。
@@ -339,7 +339,7 @@ npm run test:e2e     # 自动启动临时 SQLite + Mock API，不触碰业务库
 <details>
 <summary><strong>对象存储、来源权利与安全回收</strong></summary>
 
-- **存储后端**：支持私有 MinIO/S3（Compose 默认，自动启用桶版本化）与本机私有目录（`ARCLIGHT_ASSET_STORAGE_PATH`）。S3 临时上传签名最长 300 秒，经完成接口完整解码校验并复制至不可覆盖对象后才登记回执。
+- **存储后端**：支持私有 MinIO/S3（Compose 默认，自动启用桶版本化）与本机私有目录（`VERSO_ASSET_STORAGE_PATH`）。S3 临时上传签名最长 300 秒，经完成接口完整解码校验并复制至不可覆盖对象后才登记回执。
 - **来源与使用权清单**：通过 `GET /api/v1/projects/{project_id}/rights` 查询故事、参考图、音频、音乐与字体的来源与授权声明。
 - **安全清理流程**：项目 `Owner` 可通过 `POST /api/v1/projects/{project_id}/storage-cleanups` 扫描指定命名空间生成清理计划，观察 1 小时后逐项执行（24 小时后需重新扫描）。临时上传在签名过期且满 24 小时宽限后可清理；孤立对象保留至少 7 天；终态任务中间物保留至少 24 小时；删除前强制复验全部文件/历史资产引用与 S3 精确 `VersionId`。
 
@@ -348,13 +348,13 @@ npm run test:e2e     # 自动启动临时 SQLite + Mock API，不触碰业务库
 <details>
 <summary><strong>媒体调度、队列治理与上下文上限</strong></summary>
 
-- **并发与公平调度**：通过 `ARCLIGHT_MEDIA_EXECUTION_POLICY` 配置供应商/项目并发、暂停指定供应商、超时与指数退避。支持 `INTERACTIVE` 与 `BATCH` 队列（默认 3:1 权重轮转，并发 > 1 时默认保留 1 个交互槽位）。
-- **租约与对账**：通过 `ARCLIGHT_MEDIA_LEASE_SECONDS`、`ARCLIGHT_MEDIA_HEARTBEAT_SECONDS`（须小于租约一半）与 `ARCLIGHT_MEDIA_POLL_SECONDS` 控制执行租约与异步轮询；死信可通过 `POST .../generation-jobs/{job_id}/replay` 显式重放。
+- **并发与公平调度**：通过 `VERSO_MEDIA_EXECUTION_POLICY` 配置供应商/项目并发、暂停指定供应商、超时与指数退避。支持 `INTERACTIVE` 与 `BATCH` 队列（默认 3:1 权重轮转，并发 > 1 时默认保留 1 个交互槽位）。
+- **租约与对账**：通过 `VERSO_MEDIA_LEASE_SECONDS`、`VERSO_MEDIA_HEARTBEAT_SECONDS`（须小于租约一半）与 `VERSO_MEDIA_POLL_SECONDS` 控制执行租约与异步轮询；死信可通过 `POST .../generation-jobs/{job_id}/replay` 显式重放。
 - **队列排查**：
   - 业务积压：`GET /api/v1/projects/{project_id}/generation-jobs/queue`
   - Redis 队列长度：`docker compose exec redis redis-cli LLEN generation.interactive`
-  - Worker 路由核对：`docker compose exec worker-scheduler /app/.venv/bin/celery -A arclight.workers.celery_app:celery_app inspect active_queues`
-- **有限任务上下文**：通过 `ARCLIGHT_CONTEXT_LIMITS` 配置（默认 `262144` bytes / `64` 资产 / `100` 故事设定 / 前后 `1` 邻镜 / `5` 历史；硬上限 `524288` bytes / `64` / `100` / `2` / `10`），必需视觉规范与锁定字段绝不静默截断。
+  - Worker 路由核对：`docker compose exec worker-scheduler /app/.venv/bin/celery -A app.workers.celery_app:celery_app inspect active_queues`
+- **有限任务上下文**：通过 `VERSO_CONTEXT_LIMITS` 配置（默认 `262144` bytes / `64` 资产 / `100` 故事设定 / 前后 `1` 邻镜 / `5` 历史；硬上限 `524288` bytes / `64` / `100` / `2` / `10`），必需视觉规范与锁定字段绝不静默截断。
 
 </details>
 
@@ -364,8 +364,8 @@ npm run test:e2e     # 自动启动临时 SQLite + Mock API，不触碰业务库
 
 > [!IMPORTANT]
 > 本项目适用于本地演示、团队内部创作流验证与持续开发。若计划对外公网部署，请务必：
-> 1. 替换所有默认密钥（`ARCLIGHT_JWT_SECRET`、`ARCLIGHT_FILE_GATEWAY_SECRET`、`ARCLIGHT_SERVICE_ENCRYPTION_KEY`、MinIO/PostgreSQL 凭据）并禁用开发令牌；
-> 2. 配置 HTTPS TLS 终止、可信代理（`ARCLIGHT_TRUSTED_PROXY_IPS`）、显式 `ARCLIGHT_AUTH_ALLOWED_ORIGINS` 与出站防火墙；
+> 1. 替换所有默认密钥（`VERSO_JWT_SECRET`、`VERSO_FILE_GATEWAY_SECRET`、`VERSO_SERVICE_ENCRYPTION_KEY`、MinIO/PostgreSQL 凭据）并禁用开发令牌；
+> 2. 配置 HTTPS TLS 终止、可信代理（`VERSO_TRUSTED_PROXY_IPS`）、显式 `VERSO_AUTH_ALLOWED_ORIGINS` 与出站防火墙；
 > 3. 使用独立 PostgreSQL 与启用版本化的私有 S3/MinIO，并定期同步备份数据库与凭证主密钥。
 
 ---
@@ -374,11 +374,11 @@ npm run test:e2e     # 自动启动临时 SQLite + Mock API，不触碰业务库
 
 <br />
 
-<img src="assets/arclight-mark.svg" width="32" height="32" alt="Arclight" />
+<img src="assets/verso-mark.svg" width="32" height="32" alt="Verso" />
 
 <br />
 
-**arclight.** — 面向 AI 漫剧与视觉叙事的多智能体创作平台
+**verso.** — 面向 AI 漫剧与视觉叙事的多智能体创作平台
 
 <p>
   <a href="PRODUCT.md">产品定位</a> &nbsp;·&nbsp;

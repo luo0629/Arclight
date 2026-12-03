@@ -31,19 +31,19 @@ from test_generation_delivery import Provider, deliver
 from test_generation_jobs import capture_ok
 from test_model_gateway import request, route
 
-from arclight.application import agent_limits, gateway_media, model_gateway
-from arclight.application.agent_limits import action_usage, configure_agent_run
-from arclight.application.agent_tools import build_agent_tool_registry, execute_agent_tool
-from arclight.application.gateway_agent import invoke_agent
-from arclight.application.model_gateway import admit, invoke, utc
-from arclight.core.errors import DomainError
-from arclight.domain.agent_limits import AgentExecutionContext, AgentRunLimits
-from arclight.domain.agent_tools import AgentToolCall
-from arclight.domain.model_gateway import GatewayFailure, GatewayPolicy, GatewayUsage
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.base import utcnow
-from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
-from arclight.persistence.models import (
+from app.application import agent_limits, gateway_media, model_gateway
+from app.application.agent_limits import action_usage, configure_agent_run
+from app.application.agent_tools import build_agent_tool_registry, execute_agent_tool
+from app.application.gateway_agent import invoke_agent
+from app.application.model_gateway import admit, invoke, utc
+from app.core.errors import DomainError
+from app.domain.agent_limits import AgentExecutionContext, AgentRunLimits
+from app.domain.agent_tools import AgentToolCall
+from app.domain.model_gateway import GatewayFailure, GatewayPolicy, GatewayUsage
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.base import utcnow
+from app.persistence.model_gateway import GatewayCall, GatewayReceipt
+from app.persistence.models import (
     AgentToolGrant,
     AgentToolInvocation,
     Project,
@@ -740,8 +740,8 @@ def test_media_tool_records_actions_and_gateway_calls_once(
 def test_media_executor_rechecks_authority_and_ignores_historical_caps(
     client, episode, monkeypatch, change
 ):
-    from arclight.persistence.generation import GenerationDispatch
-    from arclight.persistence.generation_scheduling import GenerationDeadLetter
+    from app.persistence.generation import GenerationDispatch
+    from app.persistence.generation_scheduling import GenerationDeadLetter
 
     limits = {}
     if change.startswith("max_"):
@@ -968,7 +968,7 @@ def test_postgres_first_policy_and_first_action_are_atomic(client, episode, sett
         ]
     with client.app.state.session_factory() as db:
         controls = db.scalar(select(func.count()).select_from(AgentRunLimit))
-        from arclight.persistence.agent_limits import AgentAction
+        from app.persistence.agent_limits import AgentAction
 
         actions = db.scalar(select(func.count()).select_from(AgentAction))
     if configured == "AGENT_LIMITS_LATE":

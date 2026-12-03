@@ -8,7 +8,7 @@ export type FormalExportIntent =
   | { timelineId: string; manifestId: string };
 
 const intents = new Map<string, FormalExportIntent[]>();
-const storageKey = (scope: string) => `arclight:formal-export:${scope}`;
+const storageKey = (scope: string) => `verso:formal-export:${scope}`;
 
 function readIntents(scope: string): FormalExportIntent[] {
   const current = intents.get(scope);

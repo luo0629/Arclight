@@ -2,39 +2,39 @@ x-app: &app
   build:
     context: ./backend
   environment: &app-env
-    ARCLIGHT_ENVIRONMENT: development
-    ARCLIGHT_DATABASE_URL: postgresql+psycopg://arclight:arclight@postgres:5432/arclight
-    ARCLIGHT_CHECKPOINT_URL: postgresql://arclight:arclight@postgres:5432/arclight
-    ARCLIGHT_REDIS_URL: redis://redis:6379/0
-    ARCLIGHT_API_TOKEN: ${ARCLIGHT_API_TOKEN:-local-development-token-change-me}
-    ARCLIGHT_JWT_SECRET: ${ARCLIGHT_JWT_SECRET:-arclight-local-jwt-secret-change-before-deploying}
-    ARCLIGHT_ALLOW_REGISTRATION: ${ARCLIGHT_ALLOW_REGISTRATION:-true}
-    ARCLIGHT_AUTH_ALLOWED_ORIGINS: ${ARCLIGHT_AUTH_ALLOWED_ORIGINS:-[]}
-    ARCLIGHT_OBJECT_STORAGE_BACKEND: s3
-    ARCLIGHT_S3_ENDPOINT_URL: http://minio:9000
-    ARCLIGHT_FILE_GATEWAY_SECRET: ${ARCLIGHT_FILE_GATEWAY_SECRET:-local-file-gateway-change-before-deploying}
-    ARCLIGHT_FILE_TRANSFER_BASE_URL: /file-transfers
-    ARCLIGHT_S3_BUCKET: ${ARCLIGHT_S3_BUCKET:-arclight-media}
-    ARCLIGHT_S3_ACCESS_KEY: ${ARCLIGHT_S3_ACCESS_KEY:-arclight-local}
-    ARCLIGHT_S3_SECRET_KEY: ${ARCLIGHT_S3_SECRET_KEY:-arclight-local-storage-change-me}
-    ARCLIGHT_PROVIDER: ${ARCLIGHT_PROVIDER:-account}
-    ARCLIGHT_TEXT_DURATION_TOLERANCE_PERCENT: ${ARCLIGHT_TEXT_DURATION_TOLERANCE_PERCENT:-10}
-    ARCLIGHT_CONTEXT_LIMITS: '${ARCLIGHT_CONTEXT_LIMITS:-{}}'
-    ARCLIGHT_MEDIA_LEASE_SECONDS: ${ARCLIGHT_MEDIA_LEASE_SECONDS:-60}
-    ARCLIGHT_MEDIA_HEARTBEAT_SECONDS: ${ARCLIGHT_MEDIA_HEARTBEAT_SECONDS:-10}
-    ARCLIGHT_MEDIA_POLL_SECONDS: ${ARCLIGHT_MEDIA_POLL_SECONDS:-30}
-    ARCLIGHT_MEDIA_EXECUTION_POLICY: '${ARCLIGHT_MEDIA_EXECUTION_POLICY:-{}}'
-    ARCLIGHT_MODEL_GATEWAY_POLICY: '${ARCLIGHT_MODEL_GATEWAY_POLICY:-{"timeout_seconds":180}}'
+    VERSO_ENVIRONMENT: development
+    VERSO_DATABASE_URL: postgresql+psycopg://verso:verso@postgres:5432/verso
+    VERSO_CHECKPOINT_URL: postgresql://verso:verso@postgres:5432/verso
+    VERSO_REDIS_URL: redis://redis:6379/0
+    VERSO_API_TOKEN: ${VERSO_API_TOKEN:-local-development-token-change-me}
+    VERSO_JWT_SECRET: ${VERSO_JWT_SECRET:-verso-local-jwt-secret-change-before-deploying}
+    VERSO_ALLOW_REGISTRATION: ${VERSO_ALLOW_REGISTRATION:-true}
+    VERSO_AUTH_ALLOWED_ORIGINS: ${VERSO_AUTH_ALLOWED_ORIGINS:-[]}
+    VERSO_OBJECT_STORAGE_BACKEND: s3
+    VERSO_S3_ENDPOINT_URL: http://minio:9000
+    VERSO_FILE_GATEWAY_SECRET: ${VERSO_FILE_GATEWAY_SECRET:-local-file-gateway-change-before-deploying}
+    VERSO_FILE_TRANSFER_BASE_URL: /file-transfers
+    VERSO_S3_BUCKET: ${VERSO_S3_BUCKET:-verso-media}
+    VERSO_S3_ACCESS_KEY: ${VERSO_S3_ACCESS_KEY:-verso-local}
+    VERSO_S3_SECRET_KEY: ${VERSO_S3_SECRET_KEY:-verso-local-storage-change-me}
+    VERSO_PROVIDER: ${VERSO_PROVIDER:-account}
+    VERSO_TEXT_DURATION_TOLERANCE_PERCENT: ${VERSO_TEXT_DURATION_TOLERANCE_PERCENT:-10}
+    VERSO_CONTEXT_LIMITS: '${VERSO_CONTEXT_LIMITS:-{}}'
+    VERSO_MEDIA_LEASE_SECONDS: ${VERSO_MEDIA_LEASE_SECONDS:-60}
+    VERSO_MEDIA_HEARTBEAT_SECONDS: ${VERSO_MEDIA_HEARTBEAT_SECONDS:-10}
+    VERSO_MEDIA_POLL_SECONDS: ${VERSO_MEDIA_POLL_SECONDS:-30}
+    VERSO_MEDIA_EXECUTION_POLICY: '${VERSO_MEDIA_EXECUTION_POLICY:-{}}'
+    VERSO_MODEL_GATEWAY_POLICY: '${VERSO_MODEL_GATEWAY_POLICY:-{"timeout_seconds":180}}'
     # Existing tasks that froze deployment credentials can recover with the original matching secrets.
-    ARCLIGHT_IMAGE_SERVICE: '${ARCLIGHT_IMAGE_SERVICE:-{}}'
-    ARCLIGHT_LLM_API_KEY: ${ARCLIGHT_LLM_API_KEY:-}
-    ARCLIGHT_LLM_TIMEOUT_SECONDS: ${ARCLIGHT_LLM_TIMEOUT_SECONDS:-180}
-    ARCLIGHT_SERVICE_MODEL_POLICIES: '${ARCLIGHT_SERVICE_MODEL_POLICIES:-[]}'
-    ARCLIGHT_LLM_DNS_TIMEOUT_SECONDS: ${ARCLIGHT_LLM_DNS_TIMEOUT_SECONDS:-5}
-    ARCLIGHT_SERVICE_ENCRYPTION_KEY: ${ARCLIGHT_SERVICE_ENCRYPTION_KEY:-}
-    ARCLIGHT_SERVICE_ENCRYPTION_KEY_FILE: ${ARCLIGHT_SERVICE_ENCRYPTION_KEY_FILE:-}
-    ARCLIGHT_SERVICE_ENCRYPTION_PREVIOUS_KEYS: ${ARCLIGHT_SERVICE_ENCRYPTION_PREVIOUS_KEYS:-[]}
-    ARCLIGHT_SERVICE_ENCRYPTION_PREVIOUS_KEYS_FILE: ${ARCLIGHT_SERVICE_ENCRYPTION_PREVIOUS_KEYS_FILE:-}
+    VERSO_IMAGE_SERVICE: '${VERSO_IMAGE_SERVICE:-{}}'
+    VERSO_LLM_API_KEY: ${VERSO_LLM_API_KEY:-}
+    VERSO_LLM_TIMEOUT_SECONDS: ${VERSO_LLM_TIMEOUT_SECONDS:-180}
+    VERSO_SERVICE_MODEL_POLICIES: '${VERSO_SERVICE_MODEL_POLICIES:-[]}'
+    VERSO_LLM_DNS_TIMEOUT_SECONDS: ${VERSO_LLM_DNS_TIMEOUT_SECONDS:-5}
+    VERSO_SERVICE_ENCRYPTION_KEY: ${VERSO_SERVICE_ENCRYPTION_KEY:-}
+    VERSO_SERVICE_ENCRYPTION_KEY_FILE: ${VERSO_SERVICE_ENCRYPTION_KEY_FILE:-}
+    VERSO_SERVICE_ENCRYPTION_PREVIOUS_KEYS: ${VERSO_SERVICE_ENCRYPTION_PREVIOUS_KEYS:-[]}
+    VERSO_SERVICE_ENCRYPTION_PREVIOUS_KEYS_FILE: ${VERSO_SERVICE_ENCRYPTION_PREVIOUS_KEYS_FILE:-}
   volumes: [ &service-secrets "service-secrets:/app/.local/service-secrets" ]
   restart: unless-stopped
 
@@ -42,15 +42,15 @@ services:
   minio:
     build: ./infra/minio
     environment:
-      MINIO_ROOT_USER: ${ARCLIGHT_S3_ACCESS_KEY:-arclight-local}
-      MINIO_ROOT_PASSWORD: ${ARCLIGHT_S3_SECRET_KEY:-arclight-local-storage-change-me}
+      MINIO_ROOT_USER: ${VERSO_S3_ACCESS_KEY:-verso-local}
+      MINIO_ROOT_PASSWORD: ${VERSO_S3_SECRET_KEY:-verso-local-storage-change-me}
     volumes: ["media-objects:/data"]
     restart: unless-stopped
 
   storage-init:
     <<: *app
     restart: "no"
-    command: ["/app/.venv/bin/python", "-m", "arclight.storage.objects"]
+    command: ["/app/.venv/bin/python", "-m", "app.storage.objects"]
     depends_on:
       minio: {condition: service_healthy}
 
@@ -72,12 +72,12 @@ services:
 
   file-gateway:
     build: ./backend
-    command: ["/app/.venv/bin/uvicorn", "arclight.file_gateway:create_gateway", "--factory", "--host", "0.0.0.0", "--port", "8081", "--no-access-log"]
+    command: ["/app/.venv/bin/uvicorn", "app.file_gateway:create_gateway", "--factory", "--host", "0.0.0.0", "--port", "8081", "--no-access-log"]
     environment:
-      ARCLIGHT_ENVIRONMENT: development
-      ARCLIGHT_FILE_GATEWAY_SECRET: ${ARCLIGHT_FILE_GATEWAY_SECRET:-local-file-gateway-change-before-deploying}
-      ARCLIGHT_FILE_GATEWAY_API_URL: http://api:8000
-      ARCLIGHT_S3_ENDPOINT_URL: http://minio:9000
+      VERSO_ENVIRONMENT: development
+      VERSO_FILE_GATEWAY_SECRET: ${VERSO_FILE_GATEWAY_SECRET:-local-file-gateway-change-before-deploying}
+      VERSO_FILE_GATEWAY_API_URL: http://api:8000
+      VERSO_S3_ENDPOINT_URL: http://minio:9000
     restart: unless-stopped
     depends_on:
       api: {condition: service_healthy}
@@ -93,7 +93,7 @@ services:
       context: ./fronted
       target: runner
     environment:
-      ARCLIGHT_API_PROXY: http://api:8000
+      VERSO_API_PROXY: http://api:8000
     restart: unless-stopped
     depends_on:
       api: {condition: service_healthy}
@@ -106,13 +106,13 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: arclight
-      POSTGRES_PASSWORD: arclight
-      POSTGRES_DB: arclight
+      POSTGRES_USER: verso
+      POSTGRES_PASSWORD: verso
+      POSTGRES_DB: verso
     ports: ["127.0.0.1:5432:5432"]
     volumes: ["postgres-data:/var/lib/postgresql/data"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U arclight -d arclight"]
+      test: ["CMD-SHELL", "pg_isready -U verso -d verso"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -131,7 +131,7 @@ services:
   migrate:
     <<: *app
     restart: "no"
-    command: ["/bin/sh", "-c", ".venv/bin/alembic upgrade head && .venv/bin/python -m arclight.workflows.checkpoints"]
+    command: ["/bin/sh", "-c", ".venv/bin/alembic upgrade head && .venv/bin/python -m app.workflows.checkpoints"]
     depends_on:
       postgres: {condition: service_healthy}
       storage-init: {condition: service_completed_successfully}
@@ -141,8 +141,8 @@ services:
     environment:
       <<: *app-env
       # 本地网关覆盖转发头，API 宿主端口仅监听 loopback；公网部署须限制可信代理。
-      FORWARDED_ALLOW_IPS: ${ARCLIGHT_TRUSTED_PROXY_IPS:-*}
-      ARCLIGHT_ASSET_STORAGE_PATH: /app/asset-objects
+      FORWARDED_ALLOW_IPS: ${VERSO_TRUSTED_PROXY_IPS:-*}
+      VERSO_ASSET_STORAGE_PATH: /app/asset-objects
     volumes: ["asset-objects:/app/asset-objects", *service-secrets]
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
@@ -157,7 +157,7 @@ services:
 
   worker:
     <<: *app
-    command: ["/app/.venv/bin/celery", "-A", "arclight.workers.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2", "--queues=workflow", "--hostname=workflow@%h"]
+    command: ["/app/.venv/bin/celery", "-A", "app.workers.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2", "--queues=workflow", "--hostname=workflow@%h"]
     cpus: 1.0
     mem_limit: 1g
     depends_on: &worker-depends
@@ -167,35 +167,35 @@ services:
 
   worker-interactive:
     <<: *app
-    command: ["/app/.venv/bin/celery", "-A", "arclight.workers.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2", "--queues=generation.interactive", "--hostname=interactive@%h"]
+    command: ["/app/.venv/bin/celery", "-A", "app.workers.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2", "--queues=generation.interactive", "--hostname=interactive@%h"]
     cpus: 1.0
     mem_limit: 1g
     depends_on: *worker-depends
 
   worker-batch:
     <<: *app
-    command: ["/app/.venv/bin/celery", "-A", "arclight.workers.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2", "--queues=generation.batch", "--hostname=batch@%h"]
+    command: ["/app/.venv/bin/celery", "-A", "app.workers.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2", "--queues=generation.batch", "--hostname=batch@%h"]
     cpus: 1.0
     mem_limit: 1g
     depends_on: *worker-depends
 
   worker-scheduler:
     <<: *app
-    command: ["/app/.venv/bin/celery", "-A", "arclight.workers.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=1", "--queues=scheduler.control", "--hostname=scheduler@%h"]
+    command: ["/app/.venv/bin/celery", "-A", "app.workers.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=1", "--queues=scheduler.control", "--hostname=scheduler@%h"]
     cpus: 0.5
     mem_limit: 512m
     depends_on: *worker-depends
 
   worker-recovery:
     <<: *app
-    command: ["/app/.venv/bin/celery", "-A", "arclight.workers.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2", "--queues=generation.recovery", "--hostname=recovery@%h"]
+    command: ["/app/.venv/bin/celery", "-A", "app.workers.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2", "--queues=generation.recovery", "--hostname=recovery@%h"]
     cpus: 0.5
     mem_limit: 512m
     depends_on: *worker-depends
 
   beat:
     <<: *app
-    command: ["/app/.venv/bin/celery", "-A", "arclight.workers.celery_app:celery_app", "beat", "--loglevel=info", "--schedule=/tmp/celerybeat-schedule"]
+    command: ["/app/.venv/bin/celery", "-A", "app.workers.celery_app:celery_app", "beat", "--loglevel=info", "--schedule=/tmp/celerybeat-schedule"]
     depends_on:
       migrate: {condition: service_completed_successfully}
       storage-init: {condition: service_completed_successfully}

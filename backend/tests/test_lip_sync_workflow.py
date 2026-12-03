@@ -28,8 +28,8 @@ from test_video_review_admission import lifecycle
 from test_video_temporal_workflow import candidate_endpoint, execute_run, start
 from test_video_timeline_render import actual_movie
 
-from arclight.application import generation_artifacts, video_lip_sync
-from arclight.persistence.models import AssetDependency, AssetVersion, Project, ProjectMember
+from app.application import generation_artifacts, video_lip_sync
+from app.persistence.models import AssetDependency, AssetVersion, Project, ProjectMember
 
 
 def ok(response, status):

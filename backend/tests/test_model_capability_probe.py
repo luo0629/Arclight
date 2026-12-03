@@ -7,9 +7,9 @@ import pytest
 from PIL import Image
 from pydantic import SecretStr
 
-from arclight.domain.model_gateway import GatewayFailure
-from arclight.domain.model_suppliers import supplier_by_id
-from arclight.providers.model_capability_probe import probe_model_capabilities
+from app.domain.model_gateway import GatewayFailure
+from app.domain.model_suppliers import supplier_by_id
+from app.providers.model_capability_probe import probe_model_capabilities
 
 _COLORS = {
     (0, 0, 0): "black",

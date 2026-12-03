@@ -4,7 +4,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from arclight.domain.continuity_reviews import ContinuityReview, review_schema_registration
+from app.domain.continuity_reviews import ContinuityReview, review_schema_registration
 
 UNKNOWN_ID = "00000000-0000-4000-8000-000000000001"
 

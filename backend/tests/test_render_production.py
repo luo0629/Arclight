@@ -6,8 +6,8 @@ import pytest
 from pydantic import ValidationError
 from test_production_status import change, evidence, identity
 
-from arclight.domain.production_state import EpisodeFacts
-from arclight.domain.production_status import episode_state
+from app.domain.production_state import EpisodeFacts
+from app.domain.production_status import episode_state
 
 
 def validated_facts():
@@ -17,7 +17,7 @@ def validated_facts():
     facts["render_validation"] = {
         **facts["delivery_review"],
         "review_id": identity("machine-report"),
-        "actor_id": "arclight-delivery-v1",
+        "actor_id": "verso-delivery-v1",
         "decision": "PASS",
     }
     return facts

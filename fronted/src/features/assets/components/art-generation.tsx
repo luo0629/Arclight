@@ -28,7 +28,7 @@ export default function ArtGeneration({
 }) {
   const episodes = usePagedList<Episode>(`/projects/${projectId}/episodes`);
   const { user } = useAuth();
-  const storageKey = `arclight:art-run:${user.id}:${projectId}`;
+  const storageKey = `verso:art-run:${user.id}:${projectId}`;
   const [episodeId, setEpisodeId] = useState("");
   const [run, setRun] = useState<Run | null>(null);
   const [error, setError] = useState("");

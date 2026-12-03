@@ -3,7 +3,7 @@
 import copy
 import json
 
-from arclight.domain.director_revision import CHECK_TOOL
+from app.domain.director_revision import CHECK_TOOL
 
 
 def respond(seed, payload):

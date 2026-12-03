@@ -8,8 +8,8 @@ from pydantic import SecretStr
 from sqlalchemy import func, select
 from test_model_services import account
 
-from arclight.persistence.models import ServiceCredential
-from arclight.providers import network, service_connection
+from app.persistence.models import ServiceCredential
+from app.providers import network, service_connection
 
 PATH = "/api/v1/me/model-services"
 BASE = "https://independent.example/proxy/v1"

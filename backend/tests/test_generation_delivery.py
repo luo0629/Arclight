@@ -17,18 +17,18 @@ from test_concurrency import require_postgres
 from test_generation_jobs import base, capture, capture_ok, payload
 from test_generation_reconciliation import QueryFake, query
 
-from arclight.application.generation_attempts import request_retry
-from arclight.application.generation_delivery import consume_dispatch, register_receipt
-from arclight.application.generation_events import publish_dispatches
-from arclight.application.generation_jobs import create_job
-from arclight.application.generation_leases import clock
-from arclight.application.generation_state import request_cancel
-from arclight.core.errors import DomainError
-from arclight.domain.generation_requests import GenerationCreate, GenerationResult
-from arclight.persistence.generation import GenerationDispatch
-from arclight.persistence.generation_queues import GenerationPermit
-from arclight.persistence.generation_scheduling import GenerationSchedule
-from arclight.persistence.models import (
+from app.application.generation_attempts import request_retry
+from app.application.generation_delivery import consume_dispatch, register_receipt
+from app.application.generation_events import publish_dispatches
+from app.application.generation_jobs import create_job
+from app.application.generation_leases import clock
+from app.application.generation_state import request_cancel
+from app.core.errors import DomainError
+from app.domain.generation_requests import GenerationCreate, GenerationResult
+from app.persistence.generation import GenerationDispatch
+from app.persistence.generation_queues import GenerationPermit
+from app.persistence.generation_scheduling import GenerationSchedule
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     DependencyManifest,
@@ -36,9 +36,9 @@ from arclight.persistence.models import (
     GenerationJob,
     ProjectMember,
 )
-from arclight.providers.media_capabilities import MOCK_CAPABILITIES
-from arclight.providers.media_query import QueryReceipt
-from arclight.providers.media_submission import SubmissionReceipt, SubmissionUncertain
+from app.providers.media_capabilities import MOCK_CAPABILITIES
+from app.providers.media_query import QueryReceipt
+from app.providers.media_submission import SubmissionReceipt, SubmissionUncertain
 
 
 class Provider:
@@ -339,7 +339,7 @@ def test_event_identity_and_stale_revision_never_start_another_attempt(client, e
 def test_outbox_republishes_until_claim_and_worker_duplicate_is_safe(
     client, episode, settings, monkeypatch
 ):
-    from arclight.workers import tasks
+    from app.workers import tasks
 
     monkeypatch.setattr(tasks, "get_settings", lambda: settings)
     job = capture_ok(client, episode["project_id"])
@@ -357,7 +357,7 @@ def test_outbox_republishes_until_claim_and_worker_duplicate_is_safe(
     tasks.dispatch_outbox()
     tasks.dispatch_outbox()
     assert len(messages) == 1
-    from arclight.application import generation_leases
+    from app.application import generation_leases
 
     original_clock = generation_leases.clock
     monkeypatch.setattr(
@@ -388,7 +388,7 @@ def test_broker_failure_leaves_durable_ready_event(client, episode, monkeypatch)
     received = []
     publish_dispatches(client.app.state.session_factory, lambda *args: received.append(args))
     assert received == []
-    from arclight.application import generation_leases
+    from app.application import generation_leases
 
     original_clock = generation_leases.clock
     monkeypatch.setattr(

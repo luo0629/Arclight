@@ -12,11 +12,11 @@ from PIL import Image
 from pydantic import ValidationError
 from test_render_encoder import clip, profile
 
-from arclight.domain.timeline_audio import ClipAudio
-from arclight.media.execution import execute_media
-from arclight.media.render_plan import RenderAudioClip, RenderAudioSource, RenderPlan
-from arclight.media.timeline_encoder import encode_timeline
-from arclight.media.timeline_mixer import AudioMixer
+from app.domain.timeline_audio import ClipAudio
+from app.media.execution import execute_media
+from app.media.render_plan import RenderAudioClip, RenderAudioSource, RenderPlan
+from app.media.timeline_encoder import encode_timeline
+from app.media.timeline_mixer import AudioMixer
 
 
 def tone(rate=48000, channels=1, duration_ms=1000, amplitude=0.2, frequency=1000):
@@ -237,7 +237,7 @@ def test_actual_aac_overlap_remains_finite_with_fixed_peak_headroom():
 
 
 def test_peak_correction_preserves_exact_video_packets_and_stereo_relative_levels(monkeypatch):
-    from arclight.media import timeline_audio_output, timeline_encoder
+    from app.media import timeline_audio_output, timeline_encoder
 
     original_movies = []
     correction = timeline_audio_output.checked_audio_output
@@ -268,7 +268,7 @@ def test_peak_correction_preserves_exact_video_packets_and_stereo_relative_level
 
 
 def test_encoded_peak_correction_exhaustion_fails_after_bounded_attempts(monkeypatch):
-    from arclight.media import timeline_audio_output
+    from app.media import timeline_audio_output
 
     gains = []
     monkeypatch.setattr(timeline_audio_output, "audio_peak", lambda *_: 2.0)

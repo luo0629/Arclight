@@ -11,12 +11,12 @@ from test_media_validation import wave_bytes
 from test_timeline_saves import save_counts, save_url, saved_case, saved_timeline
 from test_timelines import timeline_case
 
-from arclight.application.render_plans import check_support
-from arclight.application.timelines import save_timeline
-from arclight.domain.render_manifests import RenderManifestSnapshot
-from arclight.domain.timelines import TimelineSave
-from arclight.persistence.models import AssetDependency, AssetVersion
-from arclight.persistence.timelines import Timeline, TimelineClipAudio
+from app.application.render_plans import check_support
+from app.application.timelines import save_timeline
+from app.domain.render_manifests import RenderManifestSnapshot
+from app.domain.timelines import TimelineSave
+from app.persistence.models import AssetDependency, AssetVersion
+from app.persistence.timelines import Timeline, TimelineClipAudio
 
 __all__ = ["review_case", "saved_case", "timeline_case", "audio_timeline_case"]
 
@@ -141,9 +141,9 @@ def test_audio_gain_edit_appends_an_independent_draft_and_stale_cas_has_no_effec
 def test_manifest_freezes_audio_automation_and_source_rights_and_encoder_consumes_mix(
     client, audio_timeline_case
 ):
-    from arclight.application.render_plans import build_plan
-    from arclight.media.render_plan import RenderPlan
-    from arclight.media.timeline_mixer import AudioMixer
+    from app.application.render_plans import build_plan
+    from app.media.render_plan import RenderPlan
+    from app.media.timeline_mixer import AudioMixer
 
     original, body, identity = audio_timeline_case
     timeline = saved_timeline(client, original, body)
@@ -279,7 +279,7 @@ def test_audio_save_and_replay_recheck_membership_and_editor_role(
 ):
     from test_collaboration import register
 
-    from arclight.persistence.models import ProjectMember
+    from app.persistence.models import ProjectMember
 
     original, body, _ = audio_timeline_case
     owner = client.headers["Authorization"]

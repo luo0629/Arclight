@@ -86,7 +86,7 @@ export default function useVideoGeneration({
   unavailable: (cause: unknown) => void;
 }) {
   const { user } = useAuth();
-  const storageKey = `arclight:video-generation:v1:${user.id}:${projectId}:${episodeId}:${storyboardId}:${shotId}`;
+  const storageKey = `verso:video-generation:v1:${user.id}:${projectId}:${episodeId}:${storyboardId}:${shotId}`;
   const root = `/projects/${projectId}`,
     jobs = root + "/generation-jobs";
   const [configuration, setConfiguration] = useState<VideoConfiguration | null>(

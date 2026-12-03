@@ -13,9 +13,9 @@ from test_screenwriter_creation import approve, run_once
 from test_screenwriter_creation import start as start_writer
 from test_text_contract_v2 import make_asset
 
-from arclight.application.runtime import execute_run
-from arclight.domain.versions import digest
-from arclight.persistence.models import (
+from app.application.runtime import execute_run
+from app.domain.versions import digest
+from app.persistence.models import (
     AssetVersion,
     Project,
     ProjectMember,
@@ -145,7 +145,7 @@ def test_working_progress_and_answers_recheck_authority_and_exact_question(
 def test_loop_allowance_is_independent_for_each_director_scene(
     client, episode, settings, model_service, monkeypatch, combined
 ):
-    monkeypatch.setattr("arclight.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 2)
+    monkeypatch.setattr("app.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 2)
     sent, errors = install(model_service, monkeypatch, settings)
     if combined:
         run_id = start_writer(client, episode, professional_director=True)
@@ -169,7 +169,7 @@ def test_loop_allowance_is_independent_for_each_director_scene(
 def test_registered_director_definition_changes_stop_before_more_http(
     client, episode, settings, model_service, monkeypatch
 ):
-    from arclight.domain import director_creation
+    from app.domain import director_creation
 
     sent, errors = install(model_service, monkeypatch, settings, human=2)
     run_id, _ = start(client, episode)

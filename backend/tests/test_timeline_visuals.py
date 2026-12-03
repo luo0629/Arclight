@@ -10,12 +10,12 @@ from test_timeline_saves import save_counts, save_url, saved_case, saved_timelin
 from test_timelines import timeline_case
 from timeline_history_helpers import seed_schema1_timeline
 
-from arclight.application import timeline_store
-from arclight.application.timelines import save_timeline
-from arclight.domain.timeline_visuals import ClipVisual
-from arclight.domain.timelines import TimelineSave, TimelineSnapshot
-from arclight.persistence.models import AssetDependency, AssetVersion, VisualAsset
-from arclight.persistence.timelines import Timeline, TimelineClipVisual
+from app.application import timeline_store
+from app.application.timelines import save_timeline
+from app.domain.timeline_visuals import ClipVisual
+from app.domain.timelines import TimelineSave, TimelineSnapshot
+from app.persistence.models import AssetDependency, AssetVersion, VisualAsset
+from app.persistence.timelines import Timeline, TimelineClipVisual
 
 __all__ = ["review_case", "saved_case", "timeline_case", "visual_case"]
 
@@ -282,7 +282,7 @@ def test_visual_save_uses_existing_membership_roles_and_rechecks_revocation(
 ):
     from test_collaboration import register
 
-    from arclight.persistence.models import ProjectMember
+    from app.persistence.models import ProjectMember
 
     original, body = visual_case
     owner = client.headers["Authorization"]

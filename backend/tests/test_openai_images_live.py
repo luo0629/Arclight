@@ -9,11 +9,11 @@ import pytest
 from test_generation_queues import messages
 from test_openai_images import attempt_for, historical_image_job
 
-from arclight.core.image_service import OPENAI_IMAGE_MODEL, OpenAIImageSettings
-from arclight.workers import tasks
+from app.core.image_service import OPENAI_IMAGE_MODEL, OpenAIImageSettings
+from app.workers import tasks
 
 pytestmark = pytest.mark.skipif(
-    os.getenv("ARCLIGHT_LIVE_IMAGE_APPROVAL") != "single-synthetic-image",
+    os.getenv("VERSO_LIVE_IMAGE_APPROVAL") != "single-synthetic-image",
     reason="Real paid image acceptance requires explicit cost/data authorization",
 )
 
@@ -23,11 +23,11 @@ def test_one_authorized_synthetic_image(settings, client, episode, monkeypatch, 
     assert settings.database_url.startswith("sqlite:///"), (
         "Live acceptance requires isolated SQLite"
     )
-    key_file = Path(os.environ["ARCLIGHT_LIVE_IMAGE_KEY_FILE"])
+    key_file = Path(os.environ["VERSO_LIVE_IMAGE_KEY_FILE"])
     settings.image_service = OpenAIImageSettings(
         enabled=True,
-        base_url=os.getenv("ARCLIGHT_LIVE_IMAGE_BASE_URL", "https://api.openai.com/v1"),
-        model=os.getenv("ARCLIGHT_LIVE_IMAGE_MODEL", OPENAI_IMAGE_MODEL),
+        base_url=os.getenv("VERSO_LIVE_IMAGE_BASE_URL", "https://api.openai.com/v1"),
+        model=os.getenv("VERSO_LIVE_IMAGE_MODEL", OPENAI_IMAGE_MODEL),
         api_key_file=key_file,
         timeout_seconds=180,
     )

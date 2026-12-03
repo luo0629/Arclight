@@ -17,21 +17,21 @@ from test_continuity_rules import ANNOTATIONS
 from test_continuity_rules import rules_case as fixed_rules_case
 from test_continuity_rules import rules_storage as rules_storage
 
-from arclight.application import continuity_reviewer
-from arclight.application.agent_runtime import recovery as recovery
-from arclight.application.continuity_reviewer import (
+from app.application import continuity_reviewer
+from app.application.agent_runtime import recovery as recovery
+from app.application.continuity_reviewer import (
     resume_reviewer,
     review_candidate,
     validate_reviewer_result,
 )
-from arclight.application.gateway_accounting import latest_receipt
-from arclight.core.errors import DomainError
-from arclight.domain.agent_limits import AgentRunLimits
-from arclight.domain.continuity_reviews import ContinuityReview, ReviewTarget
-from arclight.domain.continuity_selection import ADMISSION_RESOURCE
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.models import AgentToolGrant, AssetVersion, VersionBinding
+from app.application.gateway_accounting import latest_receipt
+from app.core.errors import DomainError
+from app.domain.agent_limits import AgentRunLimits
+from app.domain.continuity_reviews import ContinuityReview, ReviewTarget
+from app.domain.continuity_selection import ADMISSION_RESOURCE
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.models import AgentToolGrant, AssetVersion, VersionBinding
 
 
 @pytest.fixture
@@ -535,7 +535,7 @@ def test_final_revalidates_current_authority_and_candidate_after_model_io(
             elif mutation == "stale":
                 db.get(AssetVersion, UUID(reviewer_case["target"]["asset_version_id"])).stale = True
             else:
-                from arclight.persistence.models import Project
+                from app.persistence.models import Project
 
                 db.get(Project, UUID(reviewer_case["project_id"])).archived = True
 

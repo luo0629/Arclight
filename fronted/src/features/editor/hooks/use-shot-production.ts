@@ -27,7 +27,7 @@ export default function useShotProduction(
     `/episodes/${episodeId}/storyboards/${storyboardId}/production?limit=50&offset=${offset}` +
     (shotId ? `&shot_id=${encodeURIComponent(shotId)}` : "");
   const projectPath = `/projects/${projectId}`;
-  const storageKey = `arclight:shot-batch:v1:${user.id}:${projectId}:${episodeId}:${storyboardId}`;
+  const storageKey = `verso:shot-batch:v1:${user.id}:${projectId}:${episodeId}:${storyboardId}`;
   const [data, setData] = useState<ProductionPage | null>(null);
   const [batch, setBatch] = useState<ShotBatch | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,7 +48,7 @@ export default function useShotProduction(
         if (!shotId) {
           try {
             sessionStorage.removeItem(storageKey);
-            const revisionPrefix = `arclight:shot-revision:v1:${user.id}:${projectId}:${episodeId}:${storyboardId}:`;
+            const revisionPrefix = `verso:shot-revision:v1:${user.id}:${projectId}:${episodeId}:${storyboardId}:`;
             for (const key of Object.keys(sessionStorage)) {
               if (key.startsWith(revisionPrefix))
                 sessionStorage.removeItem(key);

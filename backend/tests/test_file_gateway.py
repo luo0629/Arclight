@@ -11,9 +11,9 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from starlette.requests import ClientDisconnect
 
-from arclight import file_gateway
-from arclight.file_gateway import GatewaySettings, create_gateway
-from arclight.storage.transfer_protocol import TransferGrant
+from app import file_gateway
+from app.file_gateway import GatewaySettings, create_gateway
+from app.storage.transfer_protocol import TransferGrant
 
 
 def gateway(authorization, storage):

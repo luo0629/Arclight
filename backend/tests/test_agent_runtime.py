@@ -19,19 +19,19 @@ from test_asset_versions import image_bytes
 from test_collaboration import create_episode, create_project, register
 from test_concurrency import require_postgres
 
-from arclight.application.agent_limits import action_usage
-from arclight.application.agent_runtime import run_agent_loop
-from arclight.application.agent_tools import AgentToolRegistry, build_agent_tool_registry
-from arclight.application.context_evidence import read_trace
-from arclight.application.gateway_text import execution_actor
-from arclight.core.errors import DomainError
-from arclight.domain.agent_limits import AgentRunLimits
-from arclight.domain.agent_runtime import AgentDecision, AgentLoopResult, HumanDecisionRequest
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.domain.versions import digest
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
-from arclight.persistence.models import AgentToolGrant, AgentToolInvocation, User, WorkflowRun
+from app.application.agent_limits import action_usage
+from app.application.agent_runtime import run_agent_loop
+from app.application.agent_tools import AgentToolRegistry, build_agent_tool_registry
+from app.application.context_evidence import read_trace
+from app.application.gateway_text import execution_actor
+from app.core.errors import DomainError
+from app.domain.agent_limits import AgentRunLimits
+from app.domain.agent_runtime import AgentDecision, AgentLoopResult, HumanDecisionRequest
+from app.domain.model_gateway import GatewayPolicy
+from app.domain.versions import digest
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.model_gateway import GatewayCall, GatewayReceipt
+from app.persistence.models import AgentToolGrant, AgentToolInvocation, User, WorkflowRun
 
 
 def final(decision="COMPLETE", **patch):
@@ -372,7 +372,7 @@ def test_mutation_during_model_io_is_rechecked_before_tools(
                 with pytest.raises(DBAPIError, match="IMMUTABLE_HISTORY"), db.begin_nested():
                     run.input_json = run.input_json | {"story": "输入被替换"}
                     db.flush()
-                from arclight.application import agent_limits
+                from app.application import agent_limits
 
                 original = agent_limits.scope_for_run
                 monkeypatch.setattr(
@@ -499,7 +499,7 @@ def test_missing_quote_and_unknown_result_preserve_accounting(
 def test_agent_loop_enforces_the_turn_limit_without_losing_tool_receipts(
     client, episode, settings, model_service, monkeypatch, deliver
 ):
-    monkeypatch.setattr("arclight.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 2)
+    monkeypatch.setattr("app.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 2)
     run_id, _, registry = setup_loop(client, episode, settings)
     entry = create_entry(client, episode["project_id"])
     sent = []

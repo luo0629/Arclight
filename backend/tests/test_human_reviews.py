@@ -11,22 +11,22 @@ from sqlalchemy import func, select
 from test_api_workflow import advance, review, start
 from test_collaboration import register
 
-from arclight.application import human_reviews
-from arclight.application.human_reviews import (
+from app.application import human_reviews
+from app.application.human_reviews import (
     ReviewHandler,
     request_review,
     resume_review,
     submit_decision,
 )
-from arclight.core.errors import DomainError
-from arclight.domain.human_reviews import HumanDecision, ReviewResume, ReviewSnapshot
-from arclight.main import create_app
-from arclight.persistence.human_reviews import (
+from app.core.errors import DomainError
+from app.domain.human_reviews import HumanDecision, ReviewResume, ReviewSnapshot
+from app.main import create_app
+from app.persistence.human_reviews import (
     HumanReviewDecision,
     HumanReviewRequest,
     HumanReviewResume,
 )
-from arclight.persistence.models import (
+from app.persistence.models import (
     AssetVersion,
     OutboxEvent,
     Project,
@@ -36,7 +36,7 @@ from arclight.persistence.models import (
     User,
     WorkflowRun,
 )
-from arclight.providers.text import MockTextProvider
+from app.providers.text import MockTextProvider
 
 
 def count(client, model):
@@ -272,7 +272,7 @@ def test_scope_lifecycle_rechecked_between_decision_and_resume(
     row = contract_review(client, episode)
     saved = decide(client, row).json()
     with client.app.state.session_factory.begin() as db:
-        from arclight.persistence.models import Episode
+        from app.persistence.models import Episode
 
         project = db.get(Project, UUID(episode["project_id"]))
         if change == "ARCHIVE_PROJECT":

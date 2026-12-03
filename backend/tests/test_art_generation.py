@@ -14,12 +14,12 @@ from test_art_protection import acknowledgement
 from test_art_review_workflow import decide, decision, effects, path
 from test_contexts import visual_setup
 
-from arclight.application.art_generation import generate_art_proposal, publish_art_direction
-from arclight.domain.art_generation import DELIVERY_KEY, ArtDeliveryInput
-from arclight.domain.art_protection import ArtComparison
-from arclight.domain.versions import digest
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.art_proposals import ArtProposalVersion
+from app.application.art_generation import generate_art_proposal, publish_art_direction
+from app.domain.art_generation import DELIVERY_KEY, ArtDeliveryInput
+from app.domain.art_protection import ArtComparison
+from app.domain.versions import digest
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.art_proposals import ArtProposalVersion
 
 
 @pytest.mark.parametrize("kind", ["CHARACTER", "SCENE", "PROP", "STYLE", "VISUAL_BIBLE"])

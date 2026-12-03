@@ -11,10 +11,10 @@ from test_art_review_workflow import decide, path
 from test_collaboration import create_episode, create_project, register
 from test_director_workflow import script
 
-from arclight.application.art_direction import propose_art
-from arclight.application.art_generation import generate_art_proposal, publish_art_direction
-from arclight.core.errors import DomainError
-from arclight.persistence.models import (
+from app.application.art_direction import propose_art
+from app.application.art_generation import generate_art_proposal, publish_art_direction
+from app.core.errors import DomainError
+from app.persistence.models import (
     AgentToolGrant,
     AssetVersion,
     Episode,

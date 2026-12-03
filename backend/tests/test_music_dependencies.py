@@ -13,17 +13,17 @@ from test_music_timeline_integration import selected_music_case
 from test_timeline_saves import save_url, saved_case, saved_timeline
 from test_timelines import timeline_case
 
-from arclight.application.invalidation import invalidate
-from arclight.core.errors import DomainError
-from arclight.domain.dependencies import validate_dependency_type
-from arclight.persistence.models import (
+from app.application.invalidation import invalidate
+from app.core.errors import DomainError
+from app.domain.dependencies import validate_dependency_type
+from app.persistence.models import (
     AssetDependency,
     AssetVersion,
     DependencyManifest,
     DependencyOutput,
     VisualAsset,
 )
-from arclight.persistence.timelines import Timeline
+from app.persistence.timelines import Timeline
 
 __all__ = ["review_case", "saved_case", "timeline_case"]
 

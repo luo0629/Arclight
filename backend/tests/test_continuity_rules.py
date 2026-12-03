@@ -25,21 +25,21 @@ from test_generation_delivery import deliver
 from test_generation_jobs import capture_ok, payload
 from test_text_contract_v2 import legacy_script, make_asset, save_script
 
-from arclight.application.agent_runtime_state import scope_for_run
-from arclight.application.agent_tools import (
+from app.application.agent_runtime_state import scope_for_run
+from app.application.agent_tools import (
     build_agent_tool_registry,
     execute_agent_tool,
     grant_agent_tools,
 )
-from arclight.application.asset_objects import object_key, object_path, write_object
-from arclight.application.continuity_rules import check_continuity_rules
-from arclight.application.files import record_asset_file
-from arclight.core.errors import DomainError
-from arclight.domain.agent_state import transition_agent_step
-from arclight.domain.agent_tools import AgentToolCall, AgentToolGrantRequest
-from arclight.domain.continuity_rules import ContinuityRulesParameters
-from arclight.domain.versions import digest
-from arclight.persistence.models import (
+from app.application.asset_objects import object_key, object_path, write_object
+from app.application.continuity_rules import check_continuity_rules
+from app.application.files import record_asset_file
+from app.core.errors import DomainError
+from app.domain.agent_state import transition_agent_step
+from app.domain.agent_tools import AgentToolCall, AgentToolGrantRequest
+from app.domain.continuity_rules import ContinuityRulesParameters
+from app.domain.versions import digest
+from app.persistence.models import (
     AgentToolGrant,
     AssetSelectionLock,
     AssetVersion,
@@ -51,9 +51,9 @@ from arclight.persistence.models import (
     VisualAsset,
     WorkflowRun,
 )
-from arclight.providers.media_outputs import MediaOutput
-from arclight.providers.media_submission import MockMediaSubmissionProvider
-from arclight.storage.objects import ObjectStorage, initialize
+from app.providers.media_outputs import MediaOutput
+from app.providers.media_submission import MockMediaSubmissionProvider
+from app.storage.objects import ObjectStorage, initialize
 
 FIXTURES = Path(__file__).parent / "fixtures" / "continuity_rules"
 ANNOTATIONS = json.loads((FIXTURES / "annotations.json").read_text(encoding="utf-8"))
@@ -75,14 +75,14 @@ RULES = {
 def rules_storage(request, settings):
     storage = getattr(request, "param", "local")
     if storage == "s3":
-        endpoint = os.getenv("ARCLIGHT_TEST_S3_ENDPOINT")
+        endpoint = os.getenv("VERSO_TEST_S3_ENDPOINT")
         if not endpoint:
             pytest.skip("Requires isolated S3 test service")
         settings.object_storage_backend = "s3"
         settings.s3_endpoint_url = endpoint
-        settings.s3_access_key = type(settings.s3_access_key)("arclight-test")
-        settings.s3_secret_key = type(settings.s3_secret_key)("arclight-test-secret")
-        settings.s3_bucket = "arclight-test-qa03-" + uuid4().hex
+        settings.s3_access_key = type(settings.s3_access_key)("verso-test")
+        settings.s3_secret_key = type(settings.s3_secret_key)("verso-test-secret")
+        settings.s3_bucket = "verso-test-qa03-" + uuid4().hex
         initialize(settings)
     try:
         yield storage

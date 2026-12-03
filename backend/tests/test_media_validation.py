@@ -12,10 +12,10 @@ import pytest
 from PIL import Image
 from test_asset_versions import image_bytes
 
-from arclight.core.errors import DomainError
-from arclight.domain.asset_versions import decode_image
-from arclight.domain.file_policy import check_file_policy
-from arclight.media.validation import validate_file
+from app.core.errors import DomainError
+from app.domain.asset_versions import decode_image
+from app.domain.file_policy import check_file_policy
+from app.media.validation import validate_file
 
 
 def wave_bytes(rate=8000, channels=1, seconds=1):
@@ -241,7 +241,7 @@ def test_audio_duration_rate_and_channels_are_bounded():
 
 
 def test_hash_mismatch_and_real_process_timeout(monkeypatch):
-    from arclight.media import validation
+    from app.media import validation
 
     with pytest.raises(DomainError, match="哈希"):
         validate_file(b"text", "STORY", "story.txt", "text/plain", "0" * 64)
@@ -252,7 +252,7 @@ def test_hash_mismatch_and_real_process_timeout(monkeypatch):
 
 def test_os_rejects_excessive_parser_allocation():
     script = (
-        "from arclight.media.limits import restrict_process; restrict_process(); "
+        "from app.media.limits import restrict_process; restrict_process(); "
         "data = bytearray(768 * 1024**2)"
     )
     result = subprocess.run([sys.executable, "-I", "-c", script], capture_output=True, timeout=10)
@@ -262,7 +262,7 @@ def test_os_rejects_excessive_parser_allocation():
 def test_capability_is_not_issued_for_an_inconsistent_declaration(client, episode):
     from sqlalchemy import select
 
-    from arclight.persistence.models import UploadIntent
+    from app.persistence.models import UploadIntent
 
     endpoint = f"/api/v1/projects/{episode['project_id']}/uploads"
     response = client.post(

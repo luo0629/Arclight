@@ -37,13 +37,13 @@ from test_screenwriter_creation import install as install_writer
 from test_screenwriter_creation import run_once, start
 from test_timelines import created_timeline
 
-from arclight.application.continuity_workflow import queue_pending_reviews
-from arclight.application.render_inputs import file_storage
-from arclight.main import create_app
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.models import GenerationAttempt, StoredFile, WorkflowRun
-from arclight.persistence.render_manifests import RenderArtifact
-from arclight.providers.media_submission import MockMediaSubmissionProvider
+from app.application.continuity_workflow import queue_pending_reviews
+from app.application.render_inputs import file_storage
+from app.main import create_app
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.models import GenerationAttempt, StoredFile, WorkflowRun
+from app.persistence.render_manifests import RenderArtifact
+from app.providers.media_submission import MockMediaSubmissionProvider
 
 
 def reference_library(client, settings, episode):

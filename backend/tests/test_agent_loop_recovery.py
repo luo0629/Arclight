@@ -26,39 +26,39 @@ from test_agent_tools import create_entry
 from test_collaboration import create_episode, create_project, register
 from test_concurrency import require_postgres
 
-from arclight.agent_skills import freeze_agent_skills
-from arclight.application.agent_memory import read_agent_memory
-from arclight.application.agent_runtime import recovery as recovery
-from arclight.application.agent_runtime import resume_agent_loop, run_persistent_agent_loop
-from arclight.application.agent_runtime.store import (
+from app.agent_skills import freeze_agent_skills
+from app.application.agent_memory import read_agent_memory
+from app.application.agent_runtime import recovery as recovery
+from app.application.agent_runtime import resume_agent_loop, run_persistent_agent_loop
+from app.application.agent_runtime.store import (
     AgentLoopStore,
     checked_loop,
     claim_loop,
     keep_loop_alive,
     submit_agent_decision,
 )
-from arclight.application.agent_tools import AgentToolRegistry
-from arclight.application.audit import audit
-from arclight.application.context_evidence import read_trace
-from arclight.application.gateway_accounting import reconcile
-from arclight.application.generation_leases import LeasePolicy
-from arclight.core.errors import DomainError
-from arclight.domain.agent_limits import AgentRunLimits
-from arclight.domain.agent_model import AgentUserMessage
-from arclight.domain.agent_runtime import AgentHumanDecision
-from arclight.domain.model_gateway import GatewayUsage
-from arclight.domain.versions import digest
-from arclight.main import create_app
-from arclight.persistence.agent_loops import (
+from app.application.agent_tools import AgentToolRegistry
+from app.application.audit import audit
+from app.application.context_evidence import read_trace
+from app.application.gateway_accounting import reconcile
+from app.application.generation_leases import LeasePolicy
+from app.core.errors import DomainError
+from app.domain.agent_limits import AgentRunLimits
+from app.domain.agent_model import AgentUserMessage
+from app.domain.agent_runtime import AgentHumanDecision
+from app.domain.model_gateway import GatewayUsage
+from app.domain.versions import digest
+from app.main import create_app
+from app.persistence.agent_loops import (
     AgentLoop,
     AgentLoopAction,
     AgentLoopDecision,
     AgentLoopQuestion,
     AgentLoopStamp,
 )
-from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
-from arclight.persistence.models import AgentToolGrant, AuditEvent, ProjectMember, User, WorkflowRun
-from arclight.workflows.checkpoints import open_checkpointer
+from app.persistence.model_gateway import GatewayCall, GatewayReceipt
+from app.persistence.models import AgentToolGrant, AuditEvent, ProjectMember, User, WorkflowRun
+from app.workflows.checkpoints import open_checkpointer
 
 
 def start(client, settings, seed, registry, *, limits=None, **kwargs):
@@ -164,7 +164,7 @@ def test_human_question_survives_app_restart_and_answer_continues_same_thread(
 def test_turn_limit_survives_repeated_human_waits_and_restart(
     client, episode, settings, model_service, monkeypatch
 ):
-    monkeypatch.setattr("arclight.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 2)
+    monkeypatch.setattr("app.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 2)
     run_id, actor, registry = setup_loop(client, episode, settings)
     sent = []
 
@@ -626,13 +626,13 @@ def test_real_process_exit_after_response_replays_without_calling_provider_again
     script = tmp_path / "crash.py"
     script.write_text(
         """import json, os, sys, httpx
-from arclight.core.config import Settings
-from arclight.persistence.session import build_engine, session_factory
-from arclight.application.agent_runtime import recovery as r
-from arclight.application.agent_tools import build_agent_tool_registry
-from arclight.application.generation_leases import LeasePolicy
-from arclight.domain.agent_model import AgentModelRequest
-from arclight.providers import llm_transport
+from app.core.config import Settings
+from app.persistence.session import build_engine, session_factory
+from app.application.agent_runtime import recovery as r
+from app.application.agent_tools import build_agent_tool_registry
+from app.application.generation_leases import LeasePolicy
+from app.domain.agent_model import AgentModelRequest
+from app.providers import llm_transport
 from pydantic import BaseModel, ConfigDict, Field
 class FinalResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -641,7 +641,7 @@ class FinalResult(BaseModel):
 data = json.load(open(sys.argv[1], encoding="utf-8"))
 settings = Settings(
     _env_file=None,
-    service_encryption_key=os.environ["ARCLIGHT_TEST_AGENT_RECOVERY_KEY"],
+    service_encryption_key=os.environ["VERSO_TEST_AGENT_RECOVERY_KEY"],
     **data["settings"],
 )
 llm_transport.PublicHTTPTransport = lambda *a, **kw: httpx.MockTransport(
@@ -664,7 +664,7 @@ r.run_persistent_agent_loop(session_factory(build_engine(settings), settings), s
         timeout=45,
         env={
             **os.environ,
-            "ARCLIGHT_TEST_AGENT_RECOVERY_KEY": settings.service_encryption_key.get_secret_value(),
+            "VERSO_TEST_AGENT_RECOVERY_KEY": settings.service_encryption_key.get_secret_value(),
         },
     )
     assert process.returncode == 51, process.stderr
@@ -775,7 +775,7 @@ def test_response_without_committed_receipt_stays_unknown_and_is_not_resent(
 def test_resume_beyond_old_budget_preserves_pending_cost_and_historical_control(
     client, episode, settings, model_service
 ):
-    from arclight.persistence.agent_limits import AgentRunLimit
+    from app.persistence.agent_limits import AgentRunLimit
 
     run_id, actor, registry = setup_loop(client, episode, settings, quote="1")
     sent = []

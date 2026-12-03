@@ -26,7 +26,7 @@ def docker(*args: str, capture: bool = False) -> str:
 
 
 def main() -> None:
-    project = "arclight-verify-" + uuid4().hex[:12]
+    project = "verso-verify-" + uuid4().hex[:12]
     config = json.loads(docker("config", "--format", "json", capture=True))
     config["name"] = project
     config["networks"] = {"default": {"name": project + "_default"}}
@@ -47,49 +47,45 @@ def main() -> None:
         service.pop("ports", None)
         service["restart"] = "no"
         if name == "web":
-            service["image"] = "arclight-web:latest"
+            service["image"] = "verso-web:latest"
             service["ports"] = [{"target": 80, "published": "0", "host_ip": "127.0.0.1"}]
         elif name == "frontend":
-            service["image"] = "arclight-frontend:latest"
-            service["environment"]["ARCLIGHT_API_PROXY"] = "http://api:8000"
+            service["image"] = "verso-frontend:latest"
+            service["environment"]["VERSO_API_PROXY"] = "http://api:8000"
         elif name == "minio":
-            service["image"] = "arclight-minio:latest"
+            service["image"] = "verso-minio:latest"
             service["environment"] = {
-                "MINIO_ROOT_USER": "arclight-test",
-                "MINIO_ROOT_PASSWORD": "arclight-test-secret",
+                "MINIO_ROOT_USER": "verso-test",
+                "MINIO_ROOT_PASSWORD": "verso-test-secret",
             }
         elif name not in ("postgres", "redis"):
-            service["image"] = "arclight-api:latest"
+            service["image"] = "verso-api:latest"
             service["environment"].update(
-                ARCLIGHT_OBJECT_STORAGE_BACKEND="s3",
-                ARCLIGHT_S3_ENDPOINT_URL="http://minio:9000",
-                ARCLIGHT_S3_ACCESS_KEY="arclight-test",
-                ARCLIGHT_S3_SECRET_KEY="arclight-test-secret",
-                ARCLIGHT_S3_BUCKET="arclight-test-media",
-                ARCLIGHT_ENVIRONMENT="development",
-                ARCLIGHT_PROVIDER="mock",
-                ARCLIGHT_LLM_API_KEY="",
-                ARCLIGHT_SERVICE_ENCRYPTION_KEY="",
-                ARCLIGHT_SERVICE_ENCRYPTION_KEY_FILE="",
-                ARCLIGHT_SERVICE_ENCRYPTION_PREVIOUS_KEYS="[]",
-                ARCLIGHT_SERVICE_ENCRYPTION_PREVIOUS_KEYS_FILE="",
-                ARCLIGHT_JWT_SECRET=jwt_secret,
-                ARCLIGHT_ALLOW_REGISTRATION="true",
-                ARCLIGHT_AUTH_ALLOWED_ORIGINS="[]",
-                ARCLIGHT_DATABASE_URL=(
-                    "postgresql+psycopg://arclight:arclight@postgres:5432/arclight_test"
-                ),
-                ARCLIGHT_CHECKPOINT_URL=(
-                    "postgresql://arclight:arclight@postgres:5432/arclight_test"
-                ),
+                VERSO_OBJECT_STORAGE_BACKEND="s3",
+                VERSO_S3_ENDPOINT_URL="http://minio:9000",
+                VERSO_S3_ACCESS_KEY="verso-test",
+                VERSO_S3_SECRET_KEY="verso-test-secret",
+                VERSO_S3_BUCKET="verso-test-media",
+                VERSO_ENVIRONMENT="development",
+                VERSO_PROVIDER="mock",
+                VERSO_LLM_API_KEY="",
+                VERSO_SERVICE_ENCRYPTION_KEY="",
+                VERSO_SERVICE_ENCRYPTION_KEY_FILE="",
+                VERSO_SERVICE_ENCRYPTION_PREVIOUS_KEYS="[]",
+                VERSO_SERVICE_ENCRYPTION_PREVIOUS_KEYS_FILE="",
+                VERSO_JWT_SECRET=jwt_secret,
+                VERSO_ALLOW_REGISTRATION="true",
+                VERSO_AUTH_ALLOWED_ORIGINS="[]",
+                VERSO_DATABASE_URL=("postgresql+psycopg://verso:verso@postgres:5432/verso_test"),
+                VERSO_CHECKPOINT_URL=("postgresql://verso:verso@postgres:5432/verso_test"),
             )
         if name == "api":
             service["environment"]["FORWARDED_ALLOW_IPS"] = "*"
         if name == "postgres":
-            service["environment"]["POSTGRES_DB"] = "arclight_test"
+            service["environment"]["POSTGRES_DB"] = "verso_test"
             service["healthcheck"]["test"] = [
                 "CMD-SHELL",
-                "pg_isready -U arclight -d arclight_test",
+                "pg_isready -U verso -d verso_test",
             ]
         # 不允许外部卷或 bind mount 混入验收，清理仅作用于本次随机项目。
         for mount in service.get("volumes", []):
@@ -117,7 +113,7 @@ def main() -> None:
                 assert missing.status_code == 404
                 assert missing.headers["x-content-type-options"] == "nosniff"
                 client.get("/health/ready").raise_for_status()
-            env = {**os.environ, "ARCLIGHT_E2E_BASE_URL": base}
+            env = {**os.environ, "VERSO_E2E_BASE_URL": base}
             subprocess.run(
                 ["npm.cmd" if os.name == "nt" else "npm", "run", "test:e2e"],
                 cwd=ROOT / "fronted",
@@ -130,7 +126,7 @@ def main() -> None:
             raise
         finally:
             # 文件内容由本进程生成，无自定义卷名；不接受用户传入的项目名／配置。
-            if not project.startswith("arclight-verify-") or any(
+            if not project.startswith("verso-verify-") or any(
                 not volume["name"].startswith(project + "_")
                 for volume in config["volumes"].values()
             ):

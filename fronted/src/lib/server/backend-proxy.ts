@@ -19,7 +19,7 @@ const hopByHop = new Set([
 // change Host and would break FastAPI's same-origin authentication checks.
 export async function proxyBackend(request: Request): Promise<Response> {
   const backend = new URL(
-    process.env.ARCLIGHT_API_PROXY ?? "http://127.0.0.1:8000",
+    process.env.VERSO_API_PROXY ?? "http://127.0.0.1:8000",
   );
   const incoming = new URL(request.url);
   backend.pathname = incoming.pathname;

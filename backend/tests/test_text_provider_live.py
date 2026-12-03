@@ -13,30 +13,28 @@ from test_api_workflow import advance, review, start
 from test_model_gateway import api
 from text_service_support import use_test_text_service
 
-from arclight.agents.contracts import ScriptContent
-from arclight.application.runtime import execute_run
-from arclight.domain.model_gateway import GatewayFailure, GatewayPolicy
-from arclight.domain.model_suppliers import supplier_by_id
-from arclight.domain.versions import digest
-from arclight.main import create_app
-from arclight.persistence.models import Review, Script, Storyboard, WorkflowRun
-from arclight.providers.network import PublicHTTPTransport
-from arclight.providers.text import MockTextProvider, OpenAICompatibleTextProvider
+from app.agents.contracts import ScriptContent
+from app.application.runtime import execute_run
+from app.domain.model_gateway import GatewayFailure, GatewayPolicy
+from app.domain.model_suppliers import supplier_by_id
+from app.domain.versions import digest
+from app.main import create_app
+from app.persistence.models import Review, Script, Storyboard, WorkflowRun
+from app.providers.network import PublicHTTPTransport
+from app.providers.text import MockTextProvider, OpenAICompatibleTextProvider
 
 
 def test_authorized_deepseek_text_workflow(
     client, episode, settings, monkeypatch, tmp_path, stub_llm
 ):
-    live = os.getenv("ARCLIGHT_LIVE_TEXT_APPROVAL") == "deepseek-synthetic-story"
+    live = os.getenv("VERSO_LIVE_TEXT_APPROVAL") == "deepseek-synthetic-story"
     if live:
         assert settings.database_url.startswith("sqlite:///"), (
             "Use isolated SQLite for live acceptance"
         )
-        key = (
-            Path(os.environ["ARCLIGHT_LIVE_TEXT_KEY_FILE"]).read_text(encoding="utf-8-sig").strip()
-        )
+        key = Path(os.environ["VERSO_LIVE_TEXT_KEY_FILE"]).read_text(encoding="utf-8-sig").strip()
         assert key, "The explicitly supplied local DeepSeek key file is empty"
-        model = os.environ["ARCLIGHT_LIVE_TEXT_MODEL_ID"]
+        model = os.environ["VERSO_LIVE_TEXT_MODEL_ID"]
     else:
         key, model = "synthetic-deepseek-test-key", "exact-deepseek-fixture"
     supplier = supplier_by_id("deepseek")
@@ -56,7 +54,7 @@ def test_authorized_deepseek_text_workflow(
         "制作30秒的一场戏，只有这两名虚构人物和少量对白。"
     )
     evidence_dir = (
-        Path(os.getenv("ARCLIGHT_LIVE_TEXT_EVIDENCE_DIR", str(tmp_path))) if live else tmp_path
+        Path(os.getenv("VERSO_LIVE_TEXT_EVIDENCE_DIR", str(tmp_path))) if live else tmp_path
     )
     evidence_dir.mkdir(parents=True, exist_ok=True)
     evidence_file = evidence_dir / "deepseek-text-evidence.json"
@@ -129,9 +127,7 @@ def test_authorized_deepseek_text_workflow(
         return httpx.Response(200, json=body)
 
     if live:
-        monkeypatch.setattr(
-            "arclight.providers.llm_transport.PublicHTTPTransport", RecordingTransport
-        )
+        monkeypatch.setattr("app.providers.llm_transport.PublicHTTPTransport", RecordingTransport)
     else:
         stub_llm(synthetic_response)
 

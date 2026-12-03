@@ -15,9 +15,9 @@ from test_director_creation import progress, start
 from test_director_revision import answer_body, install_revision
 from test_screenwriter_creation import approve, run_once
 
-from arclight.application.agent_limits import delegation_count
-from arclight.domain.director_collaboration import OBSERVE_OPINION, REQUEST_OPINION
-from arclight.persistence.agent_limits import AgentAction, AgentRunLimit
+from app.application.agent_limits import delegation_count
+from app.domain.director_collaboration import OBSERVE_OPINION, REQUEST_OPINION
+from app.persistence.agent_limits import AgentAction, AgentRunLimit
 
 
 def install_collaboration(
@@ -172,9 +172,9 @@ def test_real_art_advice_precedes_final_storyboard_and_records_exact_choice(
         == {
             "investigate_art",
             "compare_art_options",
-            "arclight_read_content",
-            "arclight_read_shot_context",
-            "arclight_read_visual_references",
+            "verso_read_content",
+            "verso_read_shot_context",
+            "verso_read_visual_references",
         }
         for payload in art_sent
     )
@@ -243,8 +243,8 @@ def test_historical_delegation_quotas_do_not_block_the_original_art_operation(
 ):
     from test_agent_limits import configure_with_historical_limits
 
-    from arclight.application.gateway_text import execution_actor
-    from arclight.persistence.models import WorkflowRun
+    from app.application.gateway_text import execution_actor
+    from app.persistence.models import WorkflowRun
 
     reference_set(client, episode)
     _, art_sent, *errors = install_collaboration(model_service, monkeypatch, settings)
@@ -360,10 +360,10 @@ def test_art_cost_reservations_share_the_original_accounting_without_a_budget_ga
 
     from test_agent_limits import configure_with_historical_limits
 
-    from arclight.application.agent_limits import action_usage
-    from arclight.application.gateway_text import execution_actor
-    from arclight.domain.model_gateway import GatewayPolicy
-    from arclight.persistence.models import WorkflowRun
+    from app.application.agent_limits import action_usage
+    from app.application.gateway_text import execution_actor
+    from app.domain.model_gateway import GatewayPolicy
+    from app.persistence.models import WorkflowRun
 
     reference_set(client, episode)
     _, art_sent, *errors = install_collaboration(model_service, monkeypatch, settings)

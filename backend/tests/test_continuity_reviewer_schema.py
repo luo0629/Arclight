@@ -3,15 +3,15 @@ from copy import deepcopy
 import pytest
 from test_continuity_reviews import review_case as review_case
 
-from arclight.application.continuity_reviews import validate_review_contract
-from arclight.application.production_versions import component
-from arclight.core.errors import DomainError
-from arclight.domain.continuity_reviews import (
+from app.application.continuity_reviews import validate_review_contract
+from app.application.production_versions import component
+from app.core.errors import DomainError
+from app.domain.continuity_reviews import (
     ContinuityReview,
     ReviewReference,
     review_schema_registration,
 )
-from arclight.domain.versions import digest
+from app.domain.versions import digest
 
 
 def test_original_schema_definition_and_digest_remain_exactly_compatible():
@@ -56,7 +56,7 @@ def test_legacy_definition_cannot_claim_to_cover_new_costume_references(client, 
     ref.update(role="REFERENCE", asset_id=review.target.asset_id, asset_type="COSTUME")
     # The version guard is independent of the later asset identity/type guard.
     review.references.append(ReviewReference.model_validate(ref))
-    from arclight.application.continuity_reviews import validate_review_versions
+    from app.application.continuity_reviews import validate_review_versions
 
     with client.app.state.session_factory() as db, pytest.raises(DomainError) as error:
         validate_review_versions(db, review)

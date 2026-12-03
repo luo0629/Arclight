@@ -26,32 +26,32 @@ from test_short_drama_delivery import (
 )
 from test_text_contract_v2 import legacy_script, save_script
 
-from arclight.application.agent_limits import action_usage
-from arclight.application.agent_workflows import WorkflowRecoveryFailed
-from arclight.application.audio_voice_catalog import query_voice_catalog, read_voice_catalog_source
-from arclight.application.gateway_accounting import latest_receipt
-from arclight.application.producer_interaction import command_rows
-from arclight.application.production_versions import find_binding
-from arclight.application.render_execution import execute_render
-from arclight.application.runtime import execute_run
-from arclight.application.short_drama_audio import (
+from app.application.agent_limits import action_usage
+from app.application.agent_workflows import WorkflowRecoveryFailed
+from app.application.audio_voice_catalog import query_voice_catalog, read_voice_catalog_source
+from app.application.gateway_accounting import latest_receipt
+from app.application.producer_interaction import command_rows
+from app.application.production_versions import find_binding
+from app.application.render_execution import execute_render
+from app.application.runtime import execute_run
+from app.application.short_drama_audio import (
     DIALOGUE_PLAN,
     publish_voice_casting,
     read_voice_casting_input,
 )
-from arclight.application.short_drama_delivery import queue_short_drama_delivery
-from arclight.application.short_drama_diagnostics import DETAIL, ShortDramaFailure
-from arclight.application.short_drama_production import advance_pending, set_progress
-from arclight.core.errors import DomainError
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.domain.timelines import TimelineCreate
-from arclight.domain.versions import SHORT_DRAMA_VOICE_INPUT, digest
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.audio_voices import AudioVoiceVersion
-from arclight.persistence.base import utcnow
-from arclight.persistence.human_reviews import HumanReviewDecision, HumanReviewRequest
-from arclight.persistence.models import (
+from app.application.short_drama_delivery import queue_short_drama_delivery
+from app.application.short_drama_diagnostics import DETAIL, ShortDramaFailure
+from app.application.short_drama_production import advance_pending, set_progress
+from app.core.errors import DomainError
+from app.domain.model_gateway import GatewayPolicy
+from app.domain.timelines import TimelineCreate
+from app.domain.versions import SHORT_DRAMA_VOICE_INPUT, digest
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.audio_voices import AudioVoiceVersion
+from app.persistence.base import utcnow
+from app.persistence.human_reviews import HumanReviewDecision, HumanReviewRequest
+from app.persistence.models import (
     AgentToolInvocation,
     AuditEvent,
     OutboxEvent,
@@ -61,9 +61,9 @@ from arclight.persistence.models import (
     WorkflowRecoveryCounter,
     WorkflowRun,
 )
-from arclight.persistence.render_manifests import RenderArtifact
-from arclight.workers import tasks as worker_tasks
-from arclight.workers.tasks import pending_workflow_events
+from app.persistence.render_manifests import RenderArtifact
+from app.workers import tasks as worker_tasks
+from app.workers.tasks import pending_workflow_events
 
 
 def create_short_drama(client, episode, script, *, key=None, **overrides):
@@ -318,7 +318,7 @@ def test_only_project_owner_can_authorize_short_drama(client):
 def test_repeated_recovery_failures_pause_original_delivery_across_broker_messages(
     client, configured_episode, settings, monkeypatch
 ):
-    from arclight.application import producer_execution
+    from app.application import producer_execution
 
     episode = configured_episode
     content = legacy_script()
@@ -444,7 +444,7 @@ def test_scheduler_checks_art_and_storyboard_then_cancels_original_child(
             json=call_response(
                 ("overview", "investigate_project", {"query": {"path": "overview"}}),
                 ("reviews", "investigate_project", {"query": {"path": "reviews"}}),
-                ("status", "arclight_read_production_status", {"run_id": str(root)}),
+                ("status", "verso_read_production_status", {"run_id": str(root)}),
             ),
         )
 
@@ -564,7 +564,7 @@ def test_scheduler_checks_art_and_storyboard_then_cancels_original_child(
                 ("model", "investigate_art", {"query": {"path": "model"}}),
                 (
                     "script",
-                    "arclight_read_content",
+                    "verso_read_content",
                     {"episode_id": episode["id"], "version_id": script["id"]},
                 ),
             )

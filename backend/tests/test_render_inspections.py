@@ -10,8 +10,8 @@ import pytest
 from render_inspection_helpers import movie
 from test_render_encoder import profile
 
-from arclight.application.render_inspections import inspect_candidate
-from arclight.media.execution import MediaExecutionError, command_for, execute_media
+from app.application.render_inspections import inspect_candidate
+from app.media.execution import MediaExecutionError, command_for, execute_media
 
 
 def inspect(data, duration_ms=500, **changes):
@@ -35,11 +35,11 @@ def test_cold_worker_inspects_without_loading_application_modules_after_sealing(
         """
         import importlib.abc
         import sys
-        from arclight.media import isolation, worker
+        from app.media import isolation, worker
 
         class SealedApplicationImports(importlib.abc.MetaPathFinder):
             def find_spec(self, fullname, path, target=None):
-                if fullname.startswith('arclight.domain.'):
+                if fullname.startswith('app.domain.'):
                     raise PermissionError('Application source is outside the sealed runtime')
 
         def seal():
@@ -146,7 +146,7 @@ def test_inspection_preserves_only_allowlisted_child_failures(monkeypatch, reaso
     def fail(*args, **kwargs):
         raise MediaExecutionError(reason)
 
-    monkeypatch.setattr("arclight.application.render_inspections.execute_media", fail)
+    monkeypatch.setattr("app.application.render_inspections.execute_media", fail)
     result = inspect(b"x")
     assert not result.passed and result.measurement is None
     assert (

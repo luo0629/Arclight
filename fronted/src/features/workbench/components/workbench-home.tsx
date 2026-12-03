@@ -18,7 +18,7 @@ export default function WorkbenchHome() {
     if (!loaded || !projects.length) return;
     let live = true;
     void (async () => {
-      const saved = localStorage.getItem("arclight-project");
+      const saved = localStorage.getItem("verso-project");
       let selected = projects.find((row) => row.id === saved) ?? projects[0];
       if (saved && !projects.some((row) => row.id === saved)) {
         try {

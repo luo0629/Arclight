@@ -20,9 +20,9 @@ from test_model_services import account
 from test_native_media_integration import provider_for
 from test_text_contract_v2 import save_script
 
-from arclight.persistence.audio_production import AudioLineBinding
-from arclight.persistence.audio_tts import AudioTTSRequest
-from arclight.persistence.models import (
+from app.persistence.audio_production import AudioLineBinding
+from app.persistence.audio_tts import AudioTTSRequest
+from app.persistence.models import (
     AssetVersion,
     FileRegistration,
     GenerationJob,
@@ -370,8 +370,8 @@ def test_unknown_regeneration_never_resubmits_on_replay(client, settings, tts_ca
 def test_postgres_concurrent_regeneration_replay_has_one_job_and_one_new_version(
     client, settings, tts_case, operation
 ):
-    from arclight.application.audio_tts import regenerate_tts, register_result, require_tts
-    from arclight.domain.audio_tts import AudioTTSRegenerate, AudioTTSRegister
+    from app.application.audio_tts import regenerate_tts, register_result, require_tts
+    from app.domain.audio_tts import AudioTTSRegenerate, AudioTTSRegister
 
     factory = client.app.state.session_factory
     with factory() as db:

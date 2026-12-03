@@ -6,11 +6,11 @@ from pydantic import SecretStr
 from sqlalchemy import select
 from sqlalchemy.engine import make_url
 
-from arclight.application.model_services import require_text_snapshot
-from arclight.application.runtime import execute_run
-from arclight.domain.model_suppliers import SUPPLIERS
-from arclight.persistence.models import ModelService, ServiceCredential, WorkflowRun
-from arclight.providers.text import MockTextProvider
+from app.application.model_services import require_text_snapshot
+from app.application.runtime import execute_run
+from app.domain.model_suppliers import SUPPLIERS
+from app.persistence.models import ModelService, ServiceCredential, WorkflowRun
+from app.providers.text import MockTextProvider
 
 
 def account(client):
@@ -148,7 +148,7 @@ def test_active_text_is_snapshotted_and_used_without_real_calls(client, settings
         captured.append(configuration)
         return MockTextProvider()
 
-    monkeypatch.setattr("arclight.application.runtime.build_provider", provider)
+    monkeypatch.setattr("app.application.runtime.build_provider", provider)
     execute_run(client.app.state.session_factory, settings, run_id, 0)
     assert captured[0].llm_model == "text-model"
     assert captured[0].llm_api_key.get_secret_value() == "first-secret"
@@ -270,7 +270,7 @@ def test_official_supplier_needs_explicit_model_and_key(client, settings, preset
 
 
 def test_destination_change_requires_new_key_and_audit_is_private(client, settings):
-    from arclight.persistence.models import ServiceAudit
+    from app.persistence.models import ServiceAudit
 
     settings.service_encryption_key = SecretStr(Fernet.generate_key().decode())
     uid = account(client)

@@ -25,28 +25,28 @@ from test_story_ledger import approve_ledger, approved_script, ledger_content, s
 from test_writing_context import extended_plan, ledger_baseline, preview
 from test_writing_context import writing_case as writing_case
 
-from arclight.agents.contracts import ScriptContent, ScriptContentV3, read_script_content
-from arclight.application import screenwriter_planning as planning
-from arclight.application.agent_memory_sources import capture_memory_sources
-from arclight.application.agent_runtime_state import initialize_run_state, scope_for_run
-from arclight.application.agent_tools import build_agent_tool_registry
-from arclight.application.context_consumption import consume_context
-from arclight.application.context_sources import validate_sources
-from arclight.application.gateway_text import execution_actor
-from arclight.application.screenwriter_creation import scene_narrative_projections
-from arclight.application.screenwriter_research import investigate_series_story
-from arclight.core.errors import DomainError
-from arclight.domain.agent_state import transition_agent_step
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.domain.screenwriter_planning import SeriesScreenwriterPlan
-from arclight.domain.screenwriter_research import (
+from app.agents.contracts import ScriptContent, ScriptContentV3, read_script_content
+from app.application import screenwriter_planning as planning
+from app.application.agent_memory_sources import capture_memory_sources
+from app.application.agent_runtime_state import initialize_run_state, scope_for_run
+from app.application.agent_tools import build_agent_tool_registry
+from app.application.context_consumption import consume_context
+from app.application.context_sources import validate_sources
+from app.application.gateway_text import execution_actor
+from app.application.screenwriter_creation import scene_narrative_projections
+from app.application.screenwriter_research import investigate_series_story
+from app.core.errors import DomainError
+from app.domain.agent_state import transition_agent_step
+from app.domain.model_gateway import GatewayPolicy
+from app.domain.screenwriter_planning import SeriesScreenwriterPlan
+from app.domain.screenwriter_research import (
     SERIES_RESEARCH_TOOL,
     InvestigateSeriesStoryParameters,
 )
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.human_reviews import HumanReviewRequest
-from arclight.persistence.models import AssetVersion, DependencyManifest, Script, WorkflowRun
-from arclight.persistence.story_ledger import StoryLedgerVersion
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.human_reviews import HumanReviewRequest
+from app.persistence.models import AssetVersion, DependencyManifest, Script, WorkflowRun
+from app.persistence.story_ledger import StoryLedgerVersion
 
 
 @pytest.fixture

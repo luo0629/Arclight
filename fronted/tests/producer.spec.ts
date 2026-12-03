@@ -980,7 +980,7 @@ test("an uncertain Producer answer stays saved while read only and replays uncha
   const retained = () =>
     page.evaluate(() =>
       Object.entries(sessionStorage)
-        .filter(([key]) => key.startsWith("arclight:producer-intent:"))
+        .filter(([key]) => key.startsWith("verso:producer-intent:"))
         .map(([, value]) => JSON.parse(value)),
     );
   const saved = await retained();

@@ -15,14 +15,14 @@ from test_assets import rename
 from test_collaboration import create_episode, create_project, register
 from test_visual_bible import edit, lock
 
-from arclight.application.art_proposals import asset_baseline
-from arclight.application.art_protection import compare_art_proposal, require_art_confirmation
-from arclight.application.visual_bible import snapshot
-from arclight.core.errors import DomainError
-from arclight.domain.art_proposals import ArtProposal
-from arclight.domain.art_protection import ArtComparison, ArtConfirmation
-from arclight.domain.versions import digest
-from arclight.persistence.models import AssetSelectionLock, Project, ProjectMember, VisualAsset
+from app.application.art_proposals import asset_baseline
+from app.application.art_protection import compare_art_proposal, require_art_confirmation
+from app.application.visual_bible import snapshot
+from app.core.errors import DomainError
+from app.domain.art_proposals import ArtProposal
+from app.domain.art_protection import ArtComparison, ArtConfirmation
+from app.domain.versions import digest
+from app.persistence.models import AssetSelectionLock, Project, ProjectMember, VisualAsset
 
 
 def endpoint(project_id):

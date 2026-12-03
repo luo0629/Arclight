@@ -4,8 +4,8 @@ import pytest
 from alembic import command
 from sqlalchemy import inspect
 
-from arclight.persistence.base import Base
-from arclight.persistence.session import build_engine
+from app.persistence.base import Base
+from app.persistence.session import build_engine
 
 
 def test_migration_round_trip(settings, migrated):
@@ -22,7 +22,7 @@ def test_migration_round_trip(settings, migrated):
 
 
 def test_production_rejects_insecure_settings():
-    from arclight.core.config import Settings
+    from app.core.config import Settings
 
     with pytest.raises(ValueError):
         Settings(_env_file=None, environment="production")
@@ -125,7 +125,7 @@ def test_upgrade_preserves_0001_rows_and_backfills_new_columns(settings):
 def test_downgrade_refuses_to_discard_manual_content(client, episode, migrated, revision):
     from sqlalchemy import text
 
-    from arclight.providers.text import MockTextProvider
+    from app.providers.text import MockTextProvider
 
     response = client.post(
         f"/api/v1/episodes/{episode['id']}/scripts",

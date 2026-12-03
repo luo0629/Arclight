@@ -14,23 +14,23 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import create_engine, inspect, text
 
-from arclight.core.config import Settings
-from arclight.main import create_app
-from arclight.providers.llm import LLMService, llm_service
+from app.core.config import Settings
+from app.main import create_app
+from app.providers.llm import LLMService, llm_service
 
 
 @pytest.fixture(autouse=True)
 def mock_speech_catalog_http(request, monkeypatch):
     from speech_catalog_support import catalog_response
 
-    from arclight.providers.speech_catalogs import _public_document
+    from app.providers.speech_catalogs import _public_document
 
     if request.path.name == "test_audio_tts_live.py":
         yield
         return
     _public_document.cache_clear()
     monkeypatch.setattr(
-        "arclight.providers.speech_catalogs.PublicHTTPTransport",
+        "app.providers.speech_catalogs.PublicHTTPTransport",
         lambda _timeout, **_kwargs: httpx.MockTransport(catalog_response),
     )
     try:
@@ -49,7 +49,7 @@ def stub_llm(settings, monkeypatch):
     def respond(handler):
         llm_service.clear()
         monkeypatch.setattr(
-            "arclight.providers.llm_transport.PublicHTTPTransport",
+            "app.providers.llm_transport.PublicHTTPTransport",
             lambda *_args, **_kwargs: httpx.MockTransport(handler),
         )
         # Only direct adapter unit tests use this explicitly offline instance.
@@ -90,7 +90,7 @@ def serve_asgi(app):
 def gateway_server(client):
     import httpx
 
-    from arclight.file_gateway import GatewaySettings, create_gateway
+    from app.file_gateway import GatewaySettings, create_gateway
 
     with ExitStack() as stack:
 
@@ -123,9 +123,9 @@ def historical_content_registry(request, monkeypatch):
     import legacy_outbox
     import legacy_story_sources
 
-    from arclight.api import rights
-    from arclight.api import story_sources as source_api
-    from arclight.application import (
+    from app.api import rights
+    from app.api import story_sources as source_api
+    from app.application import (
         commands,
         script_rewrite,
         story_analysis,
@@ -151,8 +151,8 @@ def historical_content_registry(request, monkeypatch):
     monkeypatch.setattr(story_sources, "save_source", legacy_story_sources.save_source)
     if hasattr(request.module, "StorySource"):
         monkeypatch.setattr(request.module, "StorySource", legacy_story_sources.StorySource)
-    from arclight.api import asset_versions, content
-    from arclight.application import artifacts, content_dependencies
+    from app.api import asset_versions, content
+    from app.application import artifacts, content_dependencies
 
     def after_migration(function):
         def seeded(db, *args, **kwargs):
@@ -162,7 +162,7 @@ def historical_content_registry(request, monkeypatch):
 
         return seeded
 
-    from arclight.application import production_events, production_versions
+    from app.application import production_events, production_versions
 
     original_enqueue_text = production_events.enqueue_text
 
@@ -174,7 +174,7 @@ def historical_content_registry(request, monkeypatch):
     # Historical seeds predate stage notifications; current-schema tests never skip them.
     monkeypatch.setattr(production_events, "enqueue_text", current_stage_events)
 
-    from arclight.application import human_reviews, text_reviews
+    from app.application import human_reviews, text_reviews
 
     def current_reviews(function, *, missing=None):
         def wrapped(db, *args, **kwargs):
@@ -230,7 +230,7 @@ def historical_content_registry(request, monkeypatch):
         monkeypatch.setattr(
             production_versions, name, current_versions(getattr(production_versions, name))
         )
-    from arclight.application import context_snapshots, runtime
+    from app.application import context_snapshots, runtime
 
     original_contexts = context_snapshots.read_contexts
 
@@ -253,7 +253,7 @@ def historical_content_registry(request, monkeypatch):
 
     # Frozen pre-0040 writers have no gateway ledger. Once upgraded, the same
     # historical records use the real admission/ledger with no production bypass.
-    from arclight.application import gateway_text
+    from app.application import gateway_text
 
     original_gateway_call = gateway_text.invoke_text
 
@@ -271,8 +271,8 @@ def historical_content_registry(request, monkeypatch):
 
     monkeypatch.setattr(gateway_text, "invoke_text", legacy_gateway_call)
 
-    from arclight.application import workflow_contracts
-    from arclight.domain.workflow_contracts import RunUsage
+    from app.application import workflow_contracts
+    from app.domain.workflow_contracts import RunUsage
 
     original_binding = workflow_contracts._binding
     original_usage = workflow_contracts._usage
@@ -312,15 +312,15 @@ def historical_content_registry(request, monkeypatch):
 def settings(tmp_path):
     objects = tmp_path / "objects"
     objects.mkdir()
-    test_url = os.getenv("ARCLIGHT_TEST_DATABASE_URL")
+    test_url = os.getenv("VERSO_TEST_DATABASE_URL")
     if test_url:
         from sqlalchemy.engine import make_url
 
-        from arclight.workflows.checkpoints import open_checkpointer
+        from app.workflows.checkpoints import open_checkpointer
 
-        if make_url(test_url).database != "arclight_test":
-            raise ValueError("集成测试只允许连接名为 arclight_test 的专用数据库")
-        schema = "arclight_test_" + uuid4().hex
+        if make_url(test_url).database != "verso_test":
+            raise ValueError("集成测试只允许连接名为 verso_test 的专用数据库")
+        schema = "verso_test_" + uuid4().hex
         engine = create_engine(test_url)
         with engine.begin() as db:
             db.execute(text(f'CREATE SCHEMA "{schema}"'))
@@ -364,7 +364,7 @@ def migrated(settings, request):
     target = "0018" if request.node.get_closest_marker("legacy_schema") else "head"
     command.upgrade(config, target)
     if target == "0018":
-        from arclight.persistence.models import WorkflowRun
+        from app.persistence.models import WorkflowRun
 
         engine = create_engine(settings.database_url)
         try:
@@ -406,9 +406,9 @@ def legacy_execution_deadlines(client):
 
     from sqlalchemy import event
 
-    from arclight.persistence.agent_limits import AgentRunLimit
-    from arclight.persistence.base import utcnow
-    from arclight.persistence.generation_scheduling import GenerationSchedule
+    from app.persistence.agent_limits import AgentRunLimit
+    from app.persistence.base import utcnow
+    from app.persistence.generation_scheduling import GenerationSchedule
 
     def add_legacy_deadlines(session, *_):
         for row in session.new:

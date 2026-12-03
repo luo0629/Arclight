@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from test_collaboration import create_project, register
 from test_text_contract_v2 import make_asset
 
-from arclight.persistence.models import AssetVersion, AuditEvent, ProjectMember, VisualAsset
+from app.persistence.models import AssetVersion, AuditEvent, ProjectMember, VisualAsset
 
 
 def path(project_id):

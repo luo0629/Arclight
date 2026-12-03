@@ -18,8 +18,8 @@ from test_story_ledger import (
 from test_story_outline import save as save_outline
 from test_writing_context import writing_case as writing_case
 
-from arclight.application.dependencies import attach_output
-from arclight.persistence.models import (
+from app.application.dependencies import attach_output
+from app.persistence.models import (
     AssetVersion,
     DependencyInvalidation,
     DependencyManifest,

@@ -91,12 +91,12 @@ test("RENDER-12：存储受限时提交结果未知仍同键重试，刷新恢�
     const get = Storage.prototype.getItem;
     const set = Storage.prototype.setItem;
     Storage.prototype.getItem = function (key) {
-      return key.startsWith("arclight:render-creation:")
+      return key.startsWith("verso:render-creation:")
         ? null
         : get.call(this, key);
     };
     Storage.prototype.setItem = function (key, value) {
-      if (key.startsWith("arclight:render-creation:"))
+      if (key.startsWith("verso:render-creation:"))
         throw new DOMException("Storage is full", "QuotaExceededError");
       return set.call(this, key, value);
     };

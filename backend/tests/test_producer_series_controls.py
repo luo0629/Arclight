@@ -18,10 +18,10 @@ from test_script_state_commit import capture, review, save, screenplay
 from test_series_planning import planned_outline as planned_outline  # noqa: F401
 from test_writing_context import writing_case as writing_case  # noqa: F401
 
-from arclight.application.producer_series_delivery import control_series
-from arclight.core.errors import DomainError
-from arclight.domain.producer_series import SeriesControl, SeriesProducerScope
-from arclight.persistence.models import Episode, StoryLedgerHead, WorkflowRun
+from app.application.producer_series_delivery import control_series
+from app.core.errors import DomainError
+from app.domain.producer_series import SeriesControl, SeriesProducerScope
+from app.persistence.models import Episode, StoryLedgerHead, WorkflowRun
 
 
 @pytest.mark.parametrize("change", ["duplicate", "forward", "cycle"])

@@ -93,7 +93,7 @@ async function setup(page: Page) {
   });
   expect(boardResult.status()).toBe(201);
   await page.addInitScript(
-    (id) => localStorage.setItem("arclight-project", id),
+    (id) => localStorage.setItem("verso-project", id),
     project.id,
   );
   await page.goto("/");

@@ -139,7 +139,7 @@ async function setup(page: Page) {
   }
   async function visit() {
     await page.addInitScript(
-      (id) => localStorage.setItem("arclight-project", id),
+      (id) => localStorage.setItem("verso-project", id),
       project.id,
     );
     await page.goto("/");

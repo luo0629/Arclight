@@ -8,7 +8,7 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import func, select
 
-from arclight.persistence.models import AuditEvent, ProjectMember, StorySource
+from app.persistence.models import AuditEvent, ProjectMember, StorySource
 
 
 def source_payload(raw=b"A story\r\n", **changes):

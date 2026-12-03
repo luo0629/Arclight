@@ -10,10 +10,10 @@ from test_agent_model import model_service as model_service
 from test_screenwriter_creation import install, progress, run_once, start
 from test_screenwriter_research import add_episode
 
-from arclight.application.gateway_accounting import latest_receipt, reconcile
-from arclight.domain.model_gateway import GatewayUsage
-from arclight.evaluation.benchmark_v1 import build_benchmark_v1
-from arclight.evaluation.contracts import (
+from app.application.gateway_accounting import latest_receipt, reconcile
+from app.domain.model_gateway import GatewayUsage
+from app.evaluation.benchmark_v1 import build_benchmark_v1
+from app.evaluation.contracts import (
     AgentRole,
     CaseStatus,
     EvaluationObservation,
@@ -23,14 +23,14 @@ from arclight.evaluation.contracts import (
     UncertaintyLevel,
     UsageObservation,
 )
-from arclight.evaluation.runner import EvaluationRunner
-from arclight.evaluation.screenwriter_creation_v1 import (
+from app.evaluation.runner import EvaluationRunner
+from app.evaluation.screenwriter_creation_v1 import (
     CREATION_CASE_IDS,
     build_creation_benchmark_v1,
 )
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import AgentToolInvocation, Script, StoryOutline, WorkflowRun
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import AgentToolInvocation, Script, StoryOutline, WorkflowRun
 
 
 def test_creation_offline_subset_from_real_execution(

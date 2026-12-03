@@ -5,10 +5,10 @@ import { createAssistantMessageEventStream, getCurrentTools } from '@earendil-wo
 // Python's gateway resolves the model and capabilities. Pi uses this identity
 // only to associate assistant messages with the custom stream.
 const gatewayModel = {
-  id: 'arclight-gateway',
-  name: 'Arclight Model Gateway',
+  id: 'verso-gateway',
+  name: 'Verso Model Gateway',
   api: 'unknown',
-  provider: 'arclight',
+  provider: 'verso',
   baseUrl: '',
   reasoning: false,
   input: [],

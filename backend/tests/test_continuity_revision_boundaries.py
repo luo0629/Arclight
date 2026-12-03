@@ -30,15 +30,15 @@ from test_generation_delivery import Provider, deliver, event_for, retry_due
 from test_generation_reconciliation import QueryFake, query
 from test_generation_scheduling import dead_letter
 
-from arclight.application.continuity_revision_store import revision_record
-from arclight.application.continuity_revisions import request_revision as submit_revision
-from arclight.application.generation_attempts import start_attempt
-from arclight.core.errors import DomainError
-from arclight.domain.continuity_revisions import RevisionRequest
-from arclight.domain.generation_requests import GenerationResult
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.domain.versions import digest
-from arclight.persistence.models import (
+from app.application.continuity_revision_store import revision_record
+from app.application.continuity_revisions import request_revision as submit_revision
+from app.application.generation_attempts import start_attempt
+from app.core.errors import DomainError
+from app.domain.continuity_revisions import RevisionRequest
+from app.domain.generation_requests import GenerationResult
+from app.domain.model_gateway import GatewayPolicy
+from app.domain.versions import digest
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     GenerationAttempt,
@@ -46,8 +46,8 @@ from arclight.persistence.models import (
     ProjectMember,
     VisualAsset,
 )
-from arclight.providers.media_query import QueryReceipt
-from arclight.providers.media_submission import MockMediaSubmissionProvider, SubmissionReceipt
+from app.providers.media_query import QueryReceipt
+from app.providers.media_submission import MockMediaSubmissionProvider, SubmissionReceipt
 
 
 def checked_request(client, case):
@@ -333,7 +333,7 @@ def test_viewer_and_cross_project_cannot_admit_or_read_revision(client, revision
 
 
 def test_revision_and_job_reservation_rollback_together(client, revision_case, monkeypatch):
-    from arclight.application import continuity_revisions
+    from app.application import continuity_revisions
 
     real_audit = continuity_revisions.audit
 

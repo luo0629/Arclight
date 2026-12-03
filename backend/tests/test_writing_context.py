@@ -10,15 +10,15 @@ from test_series_planning import planned_outline as planned_outline
 from test_story_ledger import approve_ledger, approved_script, ledger_content, save_ledger
 from test_story_outline import confirm, save
 
-from arclight.application.agent_memory_sources import capture_memory_sources
-from arclight.application.context_sources import capture_sources, validate_sources
-from arclight.application.writing_context import (
+from app.application.agent_memory_sources import capture_memory_sources
+from app.application.context_sources import capture_sources, validate_sources
+from app.application.writing_context import (
     load_narrative_projection,
     validate_narrative_context,
     validate_narrative_source,
 )
-from arclight.core.errors import DomainError
-from arclight.persistence.models import DependencyManifest, Episode, Project, StoryEntry
+from app.core.errors import DomainError
+from app.persistence.models import DependencyManifest, Episode, Project, StoryEntry
 
 
 @pytest.fixture

@@ -6,8 +6,8 @@ from sqlalchemy import event
 from test_api_workflow import start
 from test_model_gateway import request, route
 
-from arclight.application.model_gateway import admit
-from arclight.domain.model_gateway import GatewayPolicy
+from app.application.model_gateway import admit
+from app.domain.model_gateway import GatewayPolicy
 
 
 def test_run_usage_count_and_rows_share_a_snapshot_during_worker_admission(client, episode):

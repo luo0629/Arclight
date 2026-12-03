@@ -9,7 +9,7 @@ from test_asset_versions import private_objects, save, state, versions  # noqa: 
 from test_assets import archive, create, path
 from test_collaboration import create_project, register
 
-from arclight.persistence.models import AuditEvent, ProjectMember
+from app.persistence.models import AuditEvent, ProjectMember
 
 
 def current(client, row):

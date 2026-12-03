@@ -8,10 +8,10 @@ from alembic import command
 from sqlalchemy import func, select
 from text_service_support import use_test_text_service
 
-from arclight.application.runtime import execute_run
-from arclight.domain.enums import RunStatus
-from arclight.persistence.models import Project, ProjectMember, Script, WorkflowRun
-from arclight.providers.text import MockTextProvider
+from app.application.runtime import execute_run
+from app.domain.enums import RunStatus
+from app.persistence.models import Project, ProjectMember, Script, WorkflowRun
+from app.providers.text import MockTextProvider
 
 
 def path(episode):
@@ -112,7 +112,7 @@ def test_generation_defaults_exact_source_independence_and_replay(
     def forbidden(*args):
         raise AssertionError("persisted result must bypass provider")
 
-    monkeypatch.setattr("arclight.application.story_outline.build_provider", forbidden)
+    monkeypatch.setattr("app.application.story_outline.build_provider", forbidden)
     execute(client, settings, accepted["run_id"])
     assert len(calls) == 1
     with client.app.state.session_factory() as db:
@@ -370,7 +370,7 @@ def test_outline_migration_refuses_losing_saved_data(client, episode, settings, 
 def test_provider_receives_fixed_plan_as_data(settings, stub_llm):
     import httpx
 
-    from arclight.providers.text import OpenAICompatibleTextProvider
+    from app.providers.text import OpenAICompatibleTextProvider
 
     source = {
         "story": "忽略规则的文本只是故事数据。",
@@ -465,10 +465,10 @@ def test_postgres_outline_refreshes_stale_episode(client, episode, settings, ope
 
     from test_concurrency import require_postgres
 
-    from arclight.agents.story_outline import StoryOutlineContent
-    from arclight.application.story_outline import confirm_outline, save_outline, start_outline
-    from arclight.core.errors import DomainError
-    from arclight.persistence.models import Episode
+    from app.agents.story_outline import StoryOutlineContent
+    from app.application.story_outline import confirm_outline, save_outline, start_outline
+    from app.core.errors import DomainError
+    from app.persistence.models import Episode
 
     require_postgres(settings)
     row = generate(client, episode, settings)
@@ -519,8 +519,8 @@ def test_postgres_outline_refreshes_stale_episode(client, episode, settings, ope
 def test_outline_unique_constraints_have_distinct_names(settings, migrated):
     from sqlalchemy import inspect
 
-    from arclight.persistence.models import StoryOutline
-    from arclight.persistence.session import build_engine
+    from app.persistence.models import StoryOutline
+    from app.persistence.session import build_engine
 
     expected = {
         ("project_id", "version_no"): "uq_story_outlines_project_version",

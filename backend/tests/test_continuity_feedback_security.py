@@ -25,12 +25,12 @@ from test_continuity_revisions import revision_case as revision_case
 from test_continuity_rules import rules_storage as rules_storage
 from test_human_reviews import decide, resume
 
-from arclight.application import continuity_feedback as feedback
-from arclight.application.continuity_feedback_store import validate_feedback_record
-from arclight.core.errors import DomainError
-from arclight.domain.continuity_reviews import ReviewRerun
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.models import AssetVersion, Project, ProjectMember
+from app.application import continuity_feedback as feedback
+from app.application.continuity_feedback_store import validate_feedback_record
+from app.core.errors import DomainError
+from app.domain.continuity_reviews import ReviewRerun
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.models import AssetVersion, Project, ProjectMember
 
 
 def human_request(client, result):
@@ -56,7 +56,7 @@ def test_new_review_uncertainty_reuses_qa06_without_calling_feedback_model(
     assert review.conclusion == "HUMAN_REVIEW"
     assert any(u.reason == "OCCLUDED" for u in review.confidence.uncertainty)
     row = human_request(client, result)
-    from arclight.persistence.human_reviews import HumanReviewRequest
+    from app.persistence.human_reviews import HumanReviewRequest
 
     with client.app.state.session_factory() as db:
         original = db.get(HumanReviewRequest, result.record.human_review_request_id)
@@ -252,7 +252,7 @@ def test_already_admitted_manual_revision_is_reused_or_escalated_without_second_
 def test_current_reference_withdrawal_during_feedback_cannot_execute_old_revision(
     client, settings, model_service, feedback_case
 ):
-    from arclight.persistence.models import Storyboard
+    from app.persistence.models import Storyboard
 
     case = feedback_case
 

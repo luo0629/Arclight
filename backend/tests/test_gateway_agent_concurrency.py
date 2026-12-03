@@ -12,11 +12,11 @@ from test_agent_model import model_service as model_service
 from test_agent_tools import grant
 from test_concurrency import require_postgres
 
-from arclight.application import gateway_agent
-from arclight.application.agent_tools import build_agent_tool_registry
-from arclight.application.commands import require_project
-from arclight.application.model_gateway import lock_gate
-from arclight.persistence.models import Project, WorkflowRun
+from app.application import gateway_agent
+from app.application.agent_tools import build_agent_tool_registry
+from app.application.commands import require_project
+from app.application.model_gateway import lock_gate
+from app.persistence.models import Project, WorkflowRun
 
 
 def unlocked_model_response(client, episode, run_id, prepared, completed):

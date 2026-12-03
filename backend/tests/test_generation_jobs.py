@@ -10,7 +10,7 @@ from test_asset_versions import private_objects, save  # noqa: F401
 from test_assets import create, rename
 from test_collaboration import create_project, register
 
-from arclight.persistence.models import (
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     DependencyManifest,
@@ -193,7 +193,7 @@ def test_invalid_target_has_no_partial_job_or_manifest(client, episode, bad):
     elif bad == "pointer":
         body["expected_asset"]["current_version_id"] = str(uuid4())
     elif bad in {"locked", "archived"}:
-        from arclight.persistence.models import VisualAsset
+        from app.persistence.models import VisualAsset
 
         with client.app.state.session_factory.begin() as db:
             db.get(VisualAsset, UUID(target["id"])).status = bad.upper()

@@ -205,7 +205,7 @@ export function asMachineReport(value: unknown): MachineReport | null {
   if (
     !record(value) ||
     value.schema_version !== "render-report/1" ||
-    value.checker !== "arclight-delivery-v1" ||
+    value.checker !== "verso-delivery-v1" ||
     value.render_status !== "passed" ||
     value.profile !== "FORMAL" ||
     !record(value.checks) ||

@@ -13,12 +13,12 @@ from test_producer_research import (
 )
 from test_production_state import finish_text, read
 
-from arclight.application import producer_research
-from arclight.application.commands import require_project
-from arclight.application.gateway_accounting import latest_receipt, reconcile
-from arclight.domain.model_gateway import GatewayUsage
-from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
-from arclight.persistence.models import AssetVersion
+from app.application import producer_research
+from app.application.commands import require_project
+from app.application.gateway_accounting import latest_receipt, reconcile
+from app.domain.model_gateway import GatewayUsage
+from app.persistence.model_gateway import GatewayCall, GatewayReceipt
+from app.persistence.models import AssetVersion
 
 
 def test_postgres_observation_cannot_mix_state_policy_and_bill_across_a_commit(

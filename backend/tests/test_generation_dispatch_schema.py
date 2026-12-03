@@ -12,9 +12,9 @@ from test_generation_jobs import capture_ok
 from test_generation_schema import add_job
 from test_generation_schema import generation_seed as generation_seed
 
-from arclight.persistence.base import Base
-from arclight.persistence.generation import GenerationDispatch
-from arclight.persistence.models import GenerationJob
+from app.persistence.base import Base
+from app.persistence.generation import GenerationDispatch
+from app.persistence.models import GenerationJob
 
 
 def test_duplicate_active_asset_upgrade_refuses_before_any_ddl(client, generation_seed, migrated):
@@ -89,7 +89,9 @@ def test_final_dispatch_receipt_is_immutable_and_downgrade_preserves_head(
     ):
         with pytest.raises(DBAPIError), factory.begin() as db:
             db.execute(text(sql))
-    with pytest.raises(RuntimeError, match="Generation history exists"):
+    with pytest.raises(
+        RuntimeError, match="Generation history exists|Unpriced text history exists"
+    ):
         command.downgrade(migrated, "0030")
     command.check(migrated)
     with factory() as db:

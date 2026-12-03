@@ -10,8 +10,8 @@ from sqlalchemy import inspect, select, text, update
 from sqlalchemy.exc import DBAPIError
 from test_production_events import consume, media
 
-from arclight.persistence.models import OutboxEvent
-from arclight.persistence.production_events import ProductionEvent, ProductionEventReceipt
+from app.persistence.models import OutboxEvent
+from app.persistence.production_events import ProductionEvent, ProductionEventReceipt
 
 
 def snapshot(factory):

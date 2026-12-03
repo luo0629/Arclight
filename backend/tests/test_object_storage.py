@@ -6,15 +6,15 @@ import pytest
 from pydantic import ValidationError
 from storage_helpers import clear_test_bucket
 
-from arclight.core.config import Settings
-from arclight.core.errors import DomainError
-from arclight.storage.objects import ObjectStorage, initialize, safe_key
+from app.core.config import Settings
+from app.core.errors import DomainError
+from app.storage.objects import ObjectStorage, initialize, safe_key
 
 
 @pytest.fixture(params=["local", "s3"])
 def storage(request, tmp_path):
     if request.param == "s3":
-        endpoint = os.getenv("ARCLIGHT_TEST_S3_ENDPOINT")
+        endpoint = os.getenv("VERSO_TEST_S3_ENDPOINT")
         if not endpoint:
             pytest.skip("Requires isolated S3 test service")
         settings = Settings(
@@ -22,9 +22,9 @@ def storage(request, tmp_path):
             environment="test",
             object_storage_backend="s3",
             s3_endpoint_url=endpoint,
-            s3_bucket="arclight-test-" + uuid4().hex,
-            s3_access_key="arclight-test",
-            s3_secret_key="arclight-test-secret",
+            s3_bucket="verso-test-" + uuid4().hex,
+            s3_access_key="verso-test",
+            s3_secret_key="verso-test-secret",
         )
     else:
         settings = Settings(_env_file=None, asset_storage_path=tmp_path / "objects")

@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 from render_manifest_helpers import fixture_actor, manifest
 from test_timeline_saves import saved_timeline
 
-from arclight.persistence.models import Script, Storyboard
+from app.persistence.models import Script, Storyboard
 
 
 def edited(client, timeline, snapshot):
@@ -55,11 +55,11 @@ def render_path(value, suffix):
 
 def request_export(client, value):
     """Seed an exact review record for tests of downstream services."""
-    from arclight.api.human_reviews import serialize
-    from arclight.application.human_reviews import request_review
-    from arclight.application.render_admission import admission_facts
-    from arclight.application.render_manifests import manifest_row
-    from arclight.application.render_reviews import EXPORT_HANDLER, export_snapshot
+    from app.api.human_reviews import serialize
+    from app.application.human_reviews import request_review
+    from app.application.render_admission import admission_facts
+    from app.application.render_manifests import manifest_row
+    from app.application.render_reviews import EXPORT_HANDLER, export_snapshot
 
     with client.app.state.session_factory.begin() as db:
         actor = fixture_actor(client, db)
@@ -73,9 +73,9 @@ def record_export_decision(client, row, decision="APPROVE"):
     """Seed the durable decision independently when testing a later stage."""
     from test_human_reviews import decision_payload
 
-    from arclight.api.human_reviews import DecisionRead
-    from arclight.application.human_reviews import submit_decision
-    from arclight.domain.human_reviews import HumanDecision
+    from app.api.human_reviews import DecisionRead
+    from app.application.human_reviews import submit_decision
+    from app.domain.human_reviews import HumanDecision
 
     payload = HumanDecision.model_validate(decision_payload(row, decision))
     with client.app.state.session_factory.begin() as db:
@@ -85,9 +85,9 @@ def record_export_decision(client, row, decision="APPROVE"):
 
 def record_export_resume(client, row, decision):
     """Seed a resume receipt without starting a job."""
-    from arclight.api.human_reviews import ResumeRead
-    from arclight.application.human_reviews import resume_review
-    from arclight.domain.human_reviews import ReviewResume
+    from app.api.human_reviews import ResumeRead
+    from app.application.human_reviews import resume_review
+    from app.domain.human_reviews import ReviewResume
 
     payload = ReviewResume(decision_id=UUID(decision["id"]), request_sha256=row["request_sha256"])
     with client.app.state.session_factory.begin() as db:

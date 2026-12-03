@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 from test_timeline_contracts import snapshot
 
-from arclight.domain.timelines import TimelineSave
+from app.domain.timelines import TimelineSave
 
 
 @pytest.mark.parametrize("expected", [None, 0, -1, True, "1", 1.0])

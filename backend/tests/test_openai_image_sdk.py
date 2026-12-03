@@ -10,11 +10,11 @@ from openai.resources.images import Images
 from PIL import Image
 from test_native_providers import CANARY, native_request
 
-from arclight.domain.model_gateway import GatewayFailure
-from arclight.domain.service_models import ServiceModelPolicy
-from arclight.providers import network
-from arclight.providers.media_io import JSON_RESPONSE_LIMIT
-from arclight.providers.native_media import NativeMediaProvider
+from app.domain.model_gateway import GatewayFailure
+from app.domain.service_models import ServiceModelPolicy
+from app.providers import network
+from app.providers.media_io import JSON_RESPONSE_LIMIT
+from app.providers.native_media import NativeMediaProvider
 
 
 class Chunks(httpx.SyncByteStream):

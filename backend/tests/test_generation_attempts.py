@@ -14,16 +14,16 @@ from test_concurrency import require_postgres
 from test_generation_jobs import base, capture_ok, payload
 from test_generation_schema import generation_seed as generation_seed
 
-from arclight.application.generation_attempts import (
+from app.application.generation_attempts import (
     finish_attempt,
     record_submission,
     start_attempt,
 )
-from arclight.application.generation_state import request_cancel, transition
-from arclight.core.errors import DomainError
-from arclight.domain.generation import GenerationStatus as Status
-from arclight.domain.generation_requests import GenerationResult
-from arclight.persistence.models import (
+from app.application.generation_state import request_cancel, transition
+from app.core.errors import DomainError
+from app.domain.generation import GenerationStatus as Status
+from app.domain.generation_requests import GenerationResult
+from app.persistence.models import (
     DependencyManifest,
     Episode,
     GenerationAttempt,

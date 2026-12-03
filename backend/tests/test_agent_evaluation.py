@@ -7,8 +7,8 @@ from uuid import UUID
 import pytest
 from pydantic import ValidationError
 
-from arclight.evaluation.benchmark_v1 import build_benchmark_v1
-from arclight.evaluation.contracts import (
+from app.evaluation.benchmark_v1 import build_benchmark_v1
+from app.evaluation.contracts import (
     AgentRole,
     CaseStatus,
     EvaluationCase,
@@ -26,7 +26,7 @@ from arclight.evaluation.contracts import (
     UncertaintyLevel,
     UsageObservation,
 )
-from arclight.evaluation.runner import EvaluationRunner
+from app.evaluation.runner import EvaluationRunner
 
 
 class FakeAdapter:

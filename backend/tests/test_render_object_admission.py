@@ -18,9 +18,9 @@ from render_manifest_helpers import audio_case, render_case, review_case, stored
 from test_media_validation import wave_bytes
 from test_storage_cleanup import gc_setup
 
-from arclight.application.render_inputs import file_storage
-from arclight.persistence.models import Shot, StoredFile
-from arclight.providers.text import MockTextProvider
+from app.application.render_inputs import file_storage
+from app.persistence.models import Shot, StoredFile
+from app.providers.text import MockTextProvider
 
 __all__ = ["audio_case", "gc_setup", "render_case", "review_case", "timeline_case"]
 

@@ -20,13 +20,13 @@ from test_subtitle_production import (
     subtitle_source,
 )
 
-from arclight.application.dependencies import attach_output, input_usable
-from arclight.application.subtitles import generate_subtitles
-from arclight.core.errors import DomainError
-from arclight.domain.dependencies import validate_dependency_type
-from arclight.domain.invalidation import affects_input
-from arclight.domain.subtitles import SubtitleGenerate
-from arclight.persistence.models import AssetDependency, AssetVersion, VisualAsset
+from app.application.dependencies import attach_output, input_usable
+from app.application.subtitles import generate_subtitles
+from app.core.errors import DomainError
+from app.domain.dependencies import validate_dependency_type
+from app.domain.invalidation import affects_input
+from app.domain.subtitles import SubtitleGenerate
+from app.persistence.models import AssetDependency, AssetVersion, VisualAsset
 
 __all__ = [
     "audio_case",

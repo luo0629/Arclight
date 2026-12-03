@@ -1,0 +1,187 @@
+"""One account resolver for job capture and immutable Worker credentials."""
+
+from dataclasses import dataclass
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.application.service_credentials import read_credential
+from app.core.config import Settings
+from app.core.errors import DomainError
+from app.domain.generation_requests import GenerationSpec
+from app.domain.versions import digest
+from app.persistence.models import GenerationJob, GenerationServiceBinding, ModelService
+from app.providers.media_capabilities import (
+    credential_source,
+    parameter_ranges,
+    resolve_capabilities,
+    resolve_parameters,
+)
+from app.providers.native_media import MediaConnection
+from app.providers.native_media_protocols import KINDS, validate_spec
+from app.providers.network import validate_endpoint
+
+SERVICE_KINDS = {"IMAGE": "image", "VIDEO": "video", "AUDIO": "speech"}
+
+
+@dataclass(frozen=True)
+class MediaSelection:
+    configuration: dict
+    credential_id: UUID
+    created_by: str
+    revision: int
+
+    def private_snapshot(self) -> dict:
+        return {
+            "configuration": self.configuration,
+            "credential_id": str(self.credential_id),
+            "created_by": self.created_by,
+            "revision": self.revision,
+        }
+
+
+def account_selection(db: Session, actor: str, task_type: str) -> MediaSelection | None:
+    if actor == "service-owner" or task_type not in SERVICE_KINDS:
+        return None
+    row = db.scalar(
+        select(ModelService)
+        .where(ModelService.user_id == UUID(actor), ModelService.kind == SERVICE_KINDS[task_type])
+        .execution_options(populate_existing=True)
+    )
+    if row is None or row.credential_id is None:
+        return None
+    settings = db.info.get("settings")
+    if settings is None:
+        raise DomainError("MEDIA_SERVICE_NOT_READY", "媒体服务运行配置缺失", 409)
+    if row.protocol not in KINDS or KINDS[row.protocol] != task_type:
+        raise DomainError("INVALID_PROTOCOL", "请重新保存媒体服务以选择原生协议", 422)
+    configuration = {
+        "kind": row.kind,
+        "supplier": row.supplier,
+        "protocol": row.protocol,
+        "provider": row.protocol,
+        "model": row.model,
+        "base_url": validate_endpoint(row.base_url),
+        "config_revision": row.revision,
+    }
+    configuration["configuration_version"] = digest(configuration)
+    return MediaSelection(configuration, row.credential_id, actor, row.revision)
+
+
+def restore_selection(snapshot: dict) -> MediaSelection:
+    config = snapshot["configuration"]
+    if config.get("configuration_version") != digest(
+        {key: value for key, value in config.items() if key != "configuration_version"}
+    ):
+        raise DomainError("MEDIA_SERVICE_CONFIG_CHANGED", "冻结的媒体配置摘要不匹配", 409)
+    return MediaSelection(
+        config, UUID(snapshot["credential_id"]), snapshot["created_by"], snapshot["revision"]
+    )
+
+
+def selection_for_job(db: Session, job: GenerationJob) -> MediaSelection | None:
+    if credential_source(job.provider) != "ACCOUNT_SNAPSHOT":
+        return None
+    binding = db.scalar(
+        select(GenerationServiceBinding).where(GenerationServiceBinding.job_id == job.id)
+    )
+    if binding is None:
+        raise DomainError("MEDIA_SERVICE_BINDING_MISSING", "媒体任务缺少原始账号凭证绑定", 409)
+    if binding.configuration_digest != digest(binding.configuration_json):
+        raise DomainError("MEDIA_SERVICE_CONFIG_CHANGED", "原始媒体凭证绑定不一致", 409)
+    return MediaSelection(
+        binding.configuration_json,
+        binding.credential_id,
+        binding.created_by,
+        binding.configuration_revision,
+    )
+
+
+def select_for_spec(
+    db: Session, actor: str, spec: GenerationSpec, task_type: str, frozen: dict | None = None
+) -> MediaSelection | None:
+    source = credential_source(spec.provider)
+    if source == "SERVER":
+        raise DomainError("SERVICE_INCOMPLETE", "请先在账号设置中配置对应媒体服务", 422)
+    if source != "ACCOUNT_SNAPSHOT":
+        return None
+    selection = restore_selection(frozen) if frozen else account_selection(db, actor, task_type)
+    if selection is None:
+        raise DomainError("SERVICE_INCOMPLETE", "请先在账号设置中配置对应媒体服务", 422)
+    config = selection.configuration
+    if (spec.provider, spec.model, spec.model_config_version) != (
+        config["provider"],
+        config["model"],
+        config["configuration_version"],
+    ):
+        raise DomainError(
+            "MEDIA_SERVICE_CONFIG_CHANGED", "媒体服务已变化，请重新读取配置并创建任务", 409
+        )
+    validate_spec(spec)
+    return selection
+
+
+def bind_selection(db: Session, job: GenerationJob, selection: MediaSelection | None) -> None:
+    if selection is None:
+        return
+    db.add(
+        GenerationServiceBinding(
+            job_id=job.id,
+            created_by=selection.created_by,
+            credential_id=selection.credential_id,
+            configuration_revision=selection.revision,
+            configuration_json=selection.configuration,
+            configuration_digest=digest(selection.configuration),
+        )
+    )
+    db.flush()
+
+
+def credential_for_selection(
+    db: Session, settings: Settings, project_id: UUID, selection: MediaSelection
+) -> str:
+    from app.application.commands import require_project
+    from app.persistence.models import User
+
+    require_project(db, project_id, selection.created_by, write=True)
+    user = db.get(User, UUID(selection.created_by))
+    if user is None or user.disabled:
+        raise DomainError("FORBIDDEN", "原媒体凭证所属账号已停用", 403)
+    return read_credential(db, settings, {"credential_id": str(selection.credential_id)})
+
+
+def connection_for_job(
+    db: Session, job: GenerationJob, settings: Settings, *, for_output: bool = False
+) -> MediaConnection | None:
+    selection = selection_for_job(db, job)
+    if selection is None:
+        return None
+    return MediaConnection(
+        selection.configuration,
+        "" if for_output else credential_for_selection(db, settings, job.project_id, selection),
+    )
+
+
+def capability_details(configuration: dict) -> dict:
+    provider, model = configuration["provider"], configuration["model"]
+    return {
+        "supported_parameters": sorted(resolve_parameters(provider, model)),
+        "parameter_ranges": parameter_ranges(provider, model),
+        "capabilities": resolve_capabilities(provider, model).model_dump(mode="json"),
+    }
+
+
+def public_configuration(db: Session, actor: str, task_type: str) -> dict:
+    selection = account_selection(db, actor, task_type)
+    if selection is not None:
+        configuration = selection.configuration
+        return {
+            **configuration,
+            "configured": True,
+            "enabled": True,
+            "credential_source": "ACCOUNT_SNAPSHOT",
+            **capability_details(configuration),
+            "message": "已配置",
+        }
+    return {"configured": False, "enabled": False, "message": "请先配置该类型的账号服务"}

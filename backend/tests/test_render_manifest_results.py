@@ -16,13 +16,13 @@ from render_manifest_helpers import (
 from sqlalchemy import func, select
 from test_collaboration import create_project
 
-from arclight.application import render_results
-from arclight.application.render_results import bind_render_artifact, bind_render_report
-from arclight.core.errors import DomainError
-from arclight.media.versions import renderer_software
-from arclight.persistence.models import AuditEvent, StoredFile
-from arclight.persistence.render_manifests import RenderArtifact, RenderReportLink
-from arclight.storage.objects import ObjectStorage
+from app.application import render_results
+from app.application.render_results import bind_render_artifact, bind_render_report
+from app.core.errors import DomainError
+from app.media.versions import renderer_software
+from app.persistence.models import AuditEvent, StoredFile
+from app.persistence.render_manifests import RenderArtifact, RenderReportLink
+from app.storage.objects import ObjectStorage
 
 __all__ = ["render_case", "report_case", "result_case", "review_case", "timeline_case"]
 
@@ -275,7 +275,7 @@ def test_changed_encoder_requires_new_manifest_but_does_not_rewrite_history(
 ):
     value, _ = manifest(client, render_case)
     file_id, _, _ = stored_file(client, episode["project_id"], b"output", "video/mp4")
-    changed = renderer_software().model_copy(update={"renderer_version": "arclight-pyav/next"})
+    changed = renderer_software().model_copy(update={"renderer_version": "verso-pyav/next"})
     monkeypatch.setattr(render_results, "renderer_software", lambda: changed)
     with (
         pytest.raises(DomainError, match="软件已变更"),

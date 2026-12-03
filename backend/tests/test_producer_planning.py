@@ -13,15 +13,15 @@ from test_agent_model import call_response
 from test_agent_model import model_service as model_service
 from test_agent_runtime import final, tool_feedback
 
-from arclight.application import producer_planning as planning
-from arclight.core.errors import DomainError
-from arclight.domain import producer_planning as planning_contract
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.domain.versions import digest
-from arclight.main import create_app
-from arclight.persistence.agent_limits import AgentAction, AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopQuestion
-from arclight.persistence.models import (
+from app.application import producer_planning as planning
+from app.core.errors import DomainError
+from app.domain import producer_planning as planning_contract
+from app.domain.model_gateway import GatewayPolicy
+from app.domain.versions import digest
+from app.main import create_app
+from app.persistence.agent_limits import AgentAction, AgentRunLimit
+from app.persistence.agent_loops import AgentLoop, AgentLoopQuestion
+from app.persistence.models import (
     AgentToolGrant,
     OutboxEvent,
     Project,
@@ -88,7 +88,7 @@ def install_plan_model(
             )
             if status_run and not feedback:
                 value = call_response(
-                    ("status", "arclight_read_production_status", {"run_id": str(status_run)})
+                    ("status", "verso_read_production_status", {"run_id": str(status_run)})
                 )
             elif not any(item["tool_name"] == "investigate_project" for item in feedback):
                 value = call_response(
@@ -174,9 +174,9 @@ def test_producer_start_has_frozen_scope_and_grants_without_dispatch(client, epi
         assert set(grant.allowed_tools_json) == {
             "investigate_project",
             "delegate_production",
-            "arclight_read_production_status",
-            "arclight_read_review_evidence",
-            "arclight_preview_change_impact",
+            "verso_read_production_status",
+            "verso_read_review_evidence",
+            "verso_preview_change_impact",
         }
         assert db.scalar(select(func.count()).select_from(OutboxEvent)) == 0
         assert db.scalar(select(func.count()).select_from(AgentAction)) == 0
@@ -192,7 +192,7 @@ def test_producer_uses_shared_status_in_its_real_runtime(client, episode, settin
     status = next(
         item
         for item in tool_feedback(sent[-1])
-        if item["tool_name"] == "arclight_read_production_status"
+        if item["tool_name"] == "verso_read_production_status"
     )
     assert status["status"] == "SUCCEEDED"
     assert status["result"]["data"]["run_id"] == str(run_id)

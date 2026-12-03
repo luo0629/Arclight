@@ -9,8 +9,8 @@ from test_api_workflow import advance, start
 from test_collaboration import register
 from test_text_contract_v2 import make_asset
 
-from arclight.persistence.models import AssetVersion, WorkflowRun
-from arclight.providers.text import MockTextProvider
+from app.persistence.models import AssetVersion, WorkflowRun
+from app.providers.text import MockTextProvider
 
 
 def path(episode):
@@ -208,11 +208,11 @@ def test_archived_project_and_active_run_block_all_mutations(client, episode):
 
 
 def test_context_bounds_reject_atomically_without_truncation(client, episode, monkeypatch):
-    monkeypatch.setattr("arclight.application.story_context.MAX_STORY_ENTRIES", 1)
+    monkeypatch.setattr("app.application.story_context.MAX_STORY_ENTRIES", 1)
     row = create(client, episode)
     assert client.post(path(episode), json={"kind": "WORLD", "name": "overflow"}).status_code == 422
     assert len(client.get(path(episode)).json()) == 1
-    monkeypatch.setattr("arclight.application.story_context.MAX_STORY_CONTEXT_CHARS", 50)
+    monkeypatch.setattr("app.application.story_context.MAX_STORY_CONTEXT_CHARS", 50)
     assert replace(client, episode, row, description="overflow").status_code == 422
     persisted = client.get(path(episode) + "/" + row["id"]).json()
     assert persisted["description"] == ""
@@ -235,7 +235,7 @@ def test_snapshot_retry_idempotency_and_new_runs(client, episode, settings, monk
                 raise RuntimeError("transient fixture failure")
             return super().script(story, style, duration_ms)
 
-    monkeypatch.setattr("arclight.application.runtime.build_provider", lambda _: Recording())
+    monkeypatch.setattr("app.application.runtime.build_provider", lambda _: Recording())
     run_id = start(client, episode, key="story-context").json()["run_id"]
     assert advance(client, settings, run_id)["status"] == "FAILED"
     assert replace(client, episode, row, rules=["新规则"]).status_code == 200

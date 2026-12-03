@@ -23,17 +23,17 @@ from test_series_planning import planned_outline as planned_outline  # noqa: F40
 from test_series_screenwriter_runtime import install_series
 from test_writing_context import writing_case as writing_case  # noqa: F401
 
-from arclight.application import producer_planning as planning
-from arclight.application.agent_limits import action_usage
-from arclight.application.gateway_accounting import reconcile
-from arclight.application.producer_replanning import replan_producer
-from arclight.application.producer_series_delivery import CONTROL_KIND, control_series
-from arclight.domain.model_gateway import GatewayPolicy, GatewayUsage
-from arclight.domain.producer_series import SeriesControl
-from arclight.main import create_app
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import (
+from app.application import producer_planning as planning
+from app.application.agent_limits import action_usage
+from app.application.gateway_accounting import reconcile
+from app.application.producer_replanning import replan_producer
+from app.application.producer_series_delivery import CONTROL_KIND, control_series
+from app.domain.model_gateway import GatewayPolicy, GatewayUsage
+from app.domain.producer_series import SeriesControl
+from app.main import create_app
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import (
     DependencyManifest,
     StoryLedgerHead,
     VersionBinding,

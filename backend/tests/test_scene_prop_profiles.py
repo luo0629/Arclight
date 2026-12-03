@@ -12,7 +12,7 @@ from test_assets import archive, create, path, rename
 from test_collaboration import create_project, register
 from test_text_contract_v2 import board_content, make_asset, save_board, save_script
 
-from arclight.persistence.models import AssetVersion, ProjectMember, VisualAsset
+from app.persistence.models import AssetVersion, ProjectMember, VisualAsset
 
 
 def save_profile(client, row, profile, kind="scene", **extra):

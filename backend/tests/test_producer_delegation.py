@@ -17,18 +17,18 @@ from test_producer_planning import completed_plan, writer_task
 from test_screenwriter_creation import run_once
 from test_screenwriter_revision import install_revision as install_writer
 
-from arclight.application import producer_planning as planning
-from arclight.application.agent_limits import action_usage, configure_agent_run
-from arclight.application.agent_tools import execute_agent_tool, grant_agent_tools
-from arclight.application.gateway_accounting import reconcile
-from arclight.core.errors import DomainError
-from arclight.domain.agent_limits import AgentRunLimits
-from arclight.domain.agent_tools import AgentToolCall, AgentToolGrantRequest
-from arclight.domain.model_gateway import GatewayPolicy, GatewayUsage
-from arclight.domain.versions import digest
-from arclight.persistence.agent_limits import AgentAction, AgentRunLimit
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import (
+from app.application import producer_planning as planning
+from app.application.agent_limits import action_usage, configure_agent_run
+from app.application.agent_tools import execute_agent_tool, grant_agent_tools
+from app.application.gateway_accounting import reconcile
+from app.core.errors import DomainError
+from app.domain.agent_limits import AgentRunLimits
+from app.domain.agent_tools import AgentToolCall, AgentToolGrantRequest
+from app.domain.model_gateway import GatewayPolicy, GatewayUsage
+from app.domain.versions import digest
+from app.persistence.agent_limits import AgentAction, AgentRunLimit
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import (
     AgentToolGrant,
     AssetVersion,
     OutboxEvent,

@@ -25,20 +25,20 @@ from test_continuity_routing import new_review_run, route
 from test_continuity_rules import rules_storage as rules_storage
 from test_generation_delivery import Provider, deliver
 
-from arclight.application.continuity_routing import read_routed_review
-from arclight.application.generation_attempts import start_attempt
-from arclight.core.errors import DomainError
-from arclight.domain.continuity_reviews import ReviewRerun
-from arclight.domain.continuity_revisions import REVISION_RESOURCE
-from arclight.domain.versions import digest
-from arclight.persistence.models import (
+from app.application.continuity_routing import read_routed_review
+from app.application.generation_attempts import start_attempt
+from app.core.errors import DomainError
+from app.domain.continuity_reviews import ReviewRerun
+from app.domain.continuity_revisions import REVISION_RESOURCE
+from app.domain.versions import digest
+from app.persistence.models import (
     GenerationAttempt,
     ProjectMember,
     User,
     VersionBinding,
     WorkflowRun,
 )
-from arclight.providers.media_submission import SubmissionReceipt
+from app.providers.media_submission import SubmissionReceipt
 
 
 @pytest.mark.parametrize("difference", [None, ("PROP", "HIGH")])
@@ -160,7 +160,7 @@ def test_fresh_application_replays_original_receipt_without_new_work(
 ):
     from fastapi.testclient import TestClient
 
-    from arclight.main import create_app
+    from app.main import create_app
 
     response = request_revision(client, revision_case, key="restart")
     assert response.status_code == 201, response.text

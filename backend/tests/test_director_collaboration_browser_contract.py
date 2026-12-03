@@ -9,7 +9,7 @@ from test_director_creation import approved_script, progress
 from test_director_revision import answer_body
 from test_screenwriter_creation import approve, run_once
 
-from arclight.domain.model_gateway import GatewayPolicy
+from app.domain.model_gateway import GatewayPolicy
 
 
 @pytest.mark.parametrize(

@@ -4,9 +4,9 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import func, select
 
-from arclight.application.runtime import execute_run
-from arclight.main import create_app
-from arclight.persistence.models import OutboxEvent, Review, Script, Shot, Storyboard, WorkflowRun
+from app.application.runtime import execute_run
+from app.main import create_app
+from app.persistence.models import OutboxEvent, Review, Script, Shot, Storyboard, WorkflowRun
 
 
 def start(client, episode, key="first", story="雨夜，主角在街角发现一封信。"):
@@ -99,7 +99,7 @@ def test_uniform_run_contract_freezes_inputs_reports_versions_usage_and_results(
         for value in ("api_key", "encrypted_key", "input_json", "resume_json")
     )
 
-    from arclight.persistence.models import Project, WorkflowRun
+    from app.persistence.models import Project, WorkflowRun
 
     with client.app.state.session_factory.begin() as db:
         run = db.get(WorkflowRun, UUID(run_id))
@@ -142,7 +142,7 @@ def test_uniform_run_contract_freezes_inputs_reports_versions_usage_and_results(
 
 
 def test_agent_state_persists_with_runtime_and_remains_private(client, episode, settings):
-    from arclight.persistence.models import WorkflowRun
+    from app.persistence.models import WorkflowRun
 
     story = "agent-state-secret-input"
     run_id = start(client, episode, key="agent-state", story=story).json()["run_id"]
@@ -164,7 +164,7 @@ def test_agent_state_persists_with_runtime_and_remains_private(client, episode, 
 
     from fastapi.testclient import TestClient
 
-    from arclight.main import create_app
+    from app.main import create_app
 
     with TestClient(create_app(settings)) as restarted:
         restarted.headers["Authorization"] = "Bearer test-token"
@@ -188,7 +188,7 @@ def test_agent_state_migration_preserves_legacy_run_and_is_protected_on_downgrad
     from fastapi.testclient import TestClient
     from sqlalchemy import create_engine, inspect, text
 
-    from arclight.application.workflow_contracts import serialize_run
+    from app.application.workflow_contracts import serialize_run
 
     with TestClient(create_app(settings)) as client:
         client.headers["Authorization"] = "Bearer test-token"
@@ -252,9 +252,9 @@ def test_agent_state_migration_preserves_legacy_run_and_is_protected_on_downgrad
 
 
 def test_checkpoint_cannot_replace_frozen_input_before_resume(client, episode, settings):
-    from arclight.providers.text import MockTextProvider
-    from arclight.workflows.checkpoints import open_checkpointer
-    from arclight.workflows.production import Artifacts, build_graph
+    from app.providers.text import MockTextProvider
+    from app.workflows.checkpoints import open_checkpointer
+    from app.workflows.production import Artifacts, build_graph
 
     run_id = start(client, episode).json()["run_id"]
     pending = advance(client, settings, run_id)
@@ -269,11 +269,11 @@ def test_checkpoint_cannot_replace_frozen_input_before_resume(client, episode, s
 
 
 def test_legacy_text_checkpoint_migrates_and_resumes_in_actual_runtime(client, episode, settings):
-    from arclight.application.artifacts import ArtifactStore
-    from arclight.application.context_sources import public_startup
-    from arclight.providers.text import MockTextProvider
-    from arclight.workflows.checkpoints import open_checkpointer
-    from arclight.workflows.production import build_graph
+    from app.application.artifacts import ArtifactStore
+    from app.application.context_sources import public_startup
+    from app.providers.text import MockTextProvider
+    from app.workflows.checkpoints import open_checkpointer
+    from app.workflows.production import build_graph
 
     run_id = start(client, episode).json()["run_id"]
     with client.app.state.session_factory.begin() as db:
@@ -306,10 +306,10 @@ def test_legacy_text_checkpoint_migrates_and_resumes_in_actual_runtime(client, e
 
 
 def test_run_and_checkpoint_state_from_another_project_is_rejected(client, episode, settings):
-    from arclight.application.production_versions import input_summary
-    from arclight.domain.agent_state import AgentRunScope, initial_agent_state
-    from arclight.domain.versions import digest
-    from arclight.persistence.models import Episode
+    from app.application.production_versions import input_summary
+    from app.domain.agent_state import AgentRunScope, initial_agent_state
+    from app.domain.versions import digest
+    from app.persistence.models import Episode
 
     project = client.post("/api/v1/projects", json={"name": "隔离项目"})
     other_episode = client.post(
@@ -342,7 +342,7 @@ def test_run_and_checkpoint_state_from_another_project_is_rejected(client, episo
 
 
 def test_legacy_run_without_version_binding_remains_readable(client, episode):
-    from arclight.persistence.models import WorkflowRun
+    from app.persistence.models import WorkflowRun
 
     with client.app.state.session_factory.begin() as db:
         run = WorkflowRun(
@@ -386,7 +386,7 @@ def test_legacy_run_without_version_binding_remains_readable(client, episode):
 
 
 def test_invalid_legacy_contract_returns_a_sanitized_error(client, episode):
-    from arclight.persistence.models import WorkflowRun
+    from app.persistence.models import WorkflowRun
 
     with client.app.state.session_factory.begin() as db:
         run = WorkflowRun(
@@ -412,8 +412,8 @@ def test_invalid_legacy_contract_returns_a_sanitized_error(client, episode):
 def test_professional_delivery_rejects_wrong_contract_without_running_standard_graph(
     client, episode, settings, monkeypatch
 ):
-    from arclight.application import runtime
-    from arclight.workflows.production import WORKFLOW_VERSION
+    from app.application import runtime
+    from app.workflows.production import WORKFLOW_VERSION
 
     run_id = uuid4()
     with client.app.state.session_factory.begin() as db:
@@ -514,8 +514,8 @@ def test_cancel_queued_run_and_unknown_resource(client, episode, settings):
 
 
 def test_failure_is_sanitized_and_explicit_retry_recovers(client, episode, settings, monkeypatch):
-    from arclight.application import runtime
-    from arclight.providers.text import MockTextProvider
+    from app.application import runtime
+    from app.providers.text import MockTextProvider
 
     class BrokenProvider(MockTextProvider):
         def script(
@@ -552,7 +552,7 @@ def test_failure_is_sanitized_and_explicit_retry_recovers(client, episode, setti
 
 
 def test_outbox_redelivers_until_consumed(client, episode, settings, monkeypatch):
-    from arclight.workers import tasks
+    from app.workers import tasks
 
     run_id = start(client, episode).json()["run_id"]
     deliveries = []
@@ -574,7 +574,7 @@ def test_outbox_redelivers_until_consumed(client, episode, settings, monkeypatch
 
 
 def test_recovers_checkpoint_after_business_transaction_loss(client, episode, settings):
-    from arclight.persistence.models import WorkflowRun
+    from app.persistence.models import WorkflowRun
 
     run_id = start(client, episode).json()["run_id"]
     state = advance(client, settings, run_id)
@@ -596,7 +596,7 @@ def test_recovers_checkpoint_after_business_transaction_loss(client, episode, se
 
 
 def test_failed_run_cannot_retry_when_another_run_is_active(client, episode):
-    from arclight.persistence.models import WorkflowRun
+    from app.persistence.models import WorkflowRun
 
     run_id = start(client, episode).json()["run_id"]
     with client.app.state.session_factory.begin() as db:
@@ -613,8 +613,8 @@ def test_postgres_concurrent_duplicate_delivery(client, episode, settings, monke
 
     import pytest
 
-    from arclight.application import runtime
-    from arclight.providers.text import MockTextProvider
+    from app.application import runtime
+    from app.providers.text import MockTextProvider
 
     if not settings.database_url.startswith("postgresql"):
         pytest.skip("数据库行锁并发保障需要真实 PostgreSQL")

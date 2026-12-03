@@ -26,22 +26,22 @@ from test_story_ledger import approve_ledger, save_ledger
 from test_text_contract_v2 import make_asset, save_board
 from test_writing_context import writing_case as writing_case
 
-from arclight.agents.contracts import legacy_script_view, read_script_content
-from arclight.application.audio_production import validate_audio_line
-from arclight.application.dependencies import attach_output, capture_manifest
-from arclight.application.timeline_store import append_timeline
-from arclight.core.errors import DomainError
-from arclight.domain.dependencies import DependencyInput, ManifestCreate
-from arclight.domain.timelines import TRACK_KINDS, ClipSnapshot, TimelineSnapshot, TrackSnapshot
-from arclight.persistence.generation import GenerationDispatch
-from arclight.persistence.models import (
+from app.agents.contracts import legacy_script_view, read_script_content
+from app.application.audio_production import validate_audio_line
+from app.application.dependencies import attach_output, capture_manifest
+from app.application.timeline_store import append_timeline
+from app.core.errors import DomainError
+from app.domain.dependencies import DependencyInput, ManifestCreate
+from app.domain.timelines import TRACK_KINDS, ClipSnapshot, TimelineSnapshot, TrackSnapshot
+from app.persistence.generation import GenerationDispatch
+from app.persistence.models import (
     AssetVersion,
     DependencyInvalidation,
     DependencyManifest,
     Episode,
     VisualAsset,
 )
-from arclight.providers.text import MockTextProvider
+from app.providers.text import MockTextProvider
 
 
 def post(client, url, body, status=201):

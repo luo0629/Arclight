@@ -22,9 +22,9 @@ from render_job_helpers import (
 )
 from test_collaboration import register
 
-from arclight.application import render_execution
-from arclight.persistence.human_reviews import HumanReviewResume
-from arclight.persistence.models import Project, ProjectMember, User
+from app.application import render_execution
+from app.persistence.human_reviews import HumanReviewResume
+from app.persistence.models import Project, ProjectMember, User
 
 __all__ = ["job_case", "render_case", "review_case", "timeline_case"]
 

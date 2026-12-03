@@ -17,9 +17,9 @@ from test_assets import create, rename
 from test_collaboration import create_project, register
 from test_immutable_history import changed
 
-from arclight.core.errors import DomainError
-from arclight.persistence.base import Base
-from arclight.persistence.models import (
+from app.core.errors import DomainError
+from app.persistence.base import Base
+from app.persistence.models import (
     AssetDependency,
     AssetVersion,
     AuditEvent,
@@ -280,7 +280,7 @@ def test_import_without_manifest_preserves_legacy_request_fingerprint(client, ep
 def test_output_and_edges_roll_back_together_with_private_file(
     client, episode, monkeypatch, settings
 ):
-    import arclight.api.asset_versions as api
+    import app.api.asset_versions as api
 
     source = create(client, episode["project_id"])
     reference = approved(client, source)
@@ -308,7 +308,7 @@ def test_output_and_edges_roll_back_together_with_private_file(
 
 
 def test_existing_output_cannot_claim_a_new_manifest(client, episode):
-    from arclight.application.dependencies import attach_output
+    from app.application.dependencies import attach_output
 
     source = create(client, episode["project_id"])
     reference = approved(client, source)

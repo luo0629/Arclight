@@ -15,18 +15,18 @@ from test_generation_delivery import Provider
 from test_generation_jobs import base, capture, capture_ok, payload
 from test_generation_scheduling import configure, execute, fresh
 
-from arclight.application import generation_leases as leases
-from arclight.application.generation_delivery import consume_dispatch
-from arclight.application.generation_events import publish_dispatches
-from arclight.application.generation_queues import issue_permits
-from arclight.domain.generation_scheduling import ExecutionPolicy
-from arclight.persistence.generation_queues import (
+from app.application import generation_leases as leases
+from app.application.generation_delivery import consume_dispatch
+from app.application.generation_events import publish_dispatches
+from app.application.generation_queues import issue_permits
+from app.domain.generation_scheduling import ExecutionPolicy
+from app.persistence.generation_queues import (
     GenerationLane,
     GenerationPermit,
     GenerationPermitEvent,
     GenerationQueueState,
 )
-from arclight.persistence.generation_scheduling import GenerationCall
+from app.persistence.generation_scheduling import GenerationCall
 
 
 def new(client, project_id, lane="INTERACTIVE"):
@@ -138,7 +138,7 @@ def test_projects_rotate_and_a_full_project_does_not_hide_another(client, episod
         project_concurrency=1,
     )
     busy = new(client, project_id)
-    from arclight.providers.media_submission import SubmissionReceipt
+    from app.providers.media_submission import SubmissionReceipt
 
     assert (
         execute(
@@ -147,8 +147,8 @@ def test_projects_rotate_and_a_full_project_does_not_hide_another(client, episod
         == "SUBMITTED"
     )
     # More than the old first-100 outbox window must not head-block another project.
-    from arclight.application.generation_jobs import create_job
-    from arclight.domain.generation_requests import GenerationCreate
+    from app.application.generation_jobs import create_job
+    from app.domain.generation_requests import GenerationCreate
 
     with client.app.state.session_factory.begin() as db:
         for number in range(105):
@@ -190,7 +190,7 @@ def test_expiry_and_late_epoch_cannot_duplicate_attempt_or_release_unknown_capac
     provider = Provider()
     assert send(client, old, provider) == "CREATED"
     assert not provider.requests and fresh(client, job)["attempt_count"] == 0
-    from arclight.providers.media_submission import SubmissionReceipt
+    from app.providers.media_submission import SubmissionReceipt
 
     unknown = Provider(
         receipt=SubmissionReceipt(status="RESULT_UNKNOWN", error_code="RESULT_UNKNOWN")
@@ -231,7 +231,7 @@ def test_production_worker_refuses_legacy_message_without_permit(
 ):
     from test_generation_delivery import event_for
 
-    from arclight.workers import tasks
+    from app.workers import tasks
 
     monkeypatch.setattr(tasks, "get_settings", lambda: settings)
     provider = Provider()
@@ -260,7 +260,7 @@ def test_projects_rotate_within_each_lane(client, episode):
 def test_legacy_budget_does_not_hide_a_project_from_the_fair_queue(client, episode):
     from decimal import Decimal
 
-    from arclight.persistence.models import Project
+    from app.persistence.models import Project
 
     first = episode["project_id"]
     other = create_project(client)["id"]
@@ -281,7 +281,7 @@ def test_legacy_budget_does_not_hide_a_project_from_the_fair_queue(client, episo
 
 
 def test_duplicate_expiry_and_unknown_submit_once(client, episode, monkeypatch):
-    from arclight.providers.media_submission import SubmissionReceipt
+    from app.providers.media_submission import SubmissionReceipt
 
     project = episode["project_id"]
     job = new(client, project)
@@ -302,7 +302,7 @@ def test_duplicate_expiry_and_unknown_submit_once(client, episode, monkeypatch):
 
 def test_permission_revocation_after_publication_cannot_create_attempt(client):
 
-    from arclight.persistence.models import ProjectMember
+    from app.persistence.models import ProjectMember
 
     owner = register(client, "queue-owner@example.com")
     project = create_project(client)
@@ -327,7 +327,7 @@ def test_permission_revocation_after_publication_cannot_create_attempt(client):
     provider = Provider()
     assert send(client, message, provider) == "FAILED" and not provider.requests
     with client.app.state.session_factory() as db:
-        from arclight.persistence.generation import GenerationJob
+        from app.persistence.generation import GenerationJob
 
         assert db.get(GenerationJob, UUID(job["id"])).attempt_count == 0
     assert owner["user"]["id"] != editor["user"]["id"]
@@ -413,11 +413,11 @@ def test_upgrade_classifies_legacy_conservatively_without_rewriting_inputs(setti
 
     from alembic.config import Config
 
-    from arclight.persistence.base import utcnow
-    from arclight.persistence.generation import GenerationDispatch, GenerationJob
-    from arclight.persistence.generation_scheduling import GenerationSchedule
-    from arclight.persistence.models import DependencyManifest, Project
-    from arclight.persistence.session import build_engine, session_factory
+    from app.persistence.base import utcnow
+    from app.persistence.generation import GenerationDispatch, GenerationJob
+    from app.persistence.generation_scheduling import GenerationSchedule
+    from app.persistence.models import DependencyManifest, Project
+    from app.persistence.session import build_engine, session_factory
 
     config = Config(str(Path(__file__).parents[1] / "alembic.ini"))
     config.attributes["database_url"] = settings.database_url
@@ -495,7 +495,7 @@ def test_postgres_schedulers_and_consumers_share_one_atomic_capacity(client, epi
     with ThreadPoolExecutor(max_workers=4) as pool:
         assert sum(pool.map(schedule, range(4))) == 2
     received = messages(client)
-    from arclight.providers.media_submission import SubmissionReceipt
+    from app.providers.media_submission import SubmissionReceipt
 
     class AsyncProvider(Provider):
         def submit(self, request):
@@ -537,8 +537,8 @@ def test_postgres_schedulers_and_consumers_share_one_atomic_capacity(client, epi
 def test_reconciliation_remains_available_during_submission_bursts(client, episode):
     from test_generation_reconciliation import QueryFake, query
 
-    from arclight.providers.media_query import QueryReceipt
-    from arclight.providers.media_submission import SubmissionReceipt
+    from app.providers.media_query import QueryReceipt
+    from app.providers.media_submission import SubmissionReceipt
 
     configure(client, provider_concurrency=6, project_concurrency=6)
     running = new(client, episode["project_id"], "BATCH")
@@ -582,7 +582,7 @@ def test_paused_queue_keeps_work_until_resumed(client, episode, monkeypatch):
 
 
 def test_recovery_scan_is_coalesced_across_scheduler_sessions(client, monkeypatch):
-    from arclight.application.generation_queues import claim_recovery_scan
+    from app.application.generation_queues import claim_recovery_scan
 
     factory = client.app.state.session_factory
     assert claim_recovery_scan(factory)
@@ -607,7 +607,7 @@ def test_postgres_expiry_cancel_and_old_message_prevent_dispatch(
     client, episode, settings, monkeypatch
 ):
     require_postgres(settings)
-    from arclight.application.generation_state import find_job, request_cancel
+    from app.application.generation_state import find_job, request_cancel
 
     cancelled = new(client, episode["project_id"])
     remaining = new(client, episode["project_id"])
@@ -639,7 +639,7 @@ def test_postgres_reissue_expired_permit_while_old_consumer_holds_business_locks
     client, episode, settings, monkeypatch
 ):
     require_postgres(settings)
-    from arclight.application import generation_queues, generation_scheduling
+    from app.application import generation_queues, generation_scheduling
 
     job = new(client, episode["project_id"])
     old_message = messages(client)[0]
@@ -677,7 +677,7 @@ def test_postgres_reissue_expired_permit_while_old_consumer_holds_business_locks
 
 
 def test_expired_permit_reclamation_survives_failed_reissue(client, episode, monkeypatch):
-    from arclight.application import generation_queues
+    from app.application import generation_queues
 
     job = new(client, episode["project_id"])
     old_message = messages(client)[0]

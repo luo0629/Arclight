@@ -5,9 +5,9 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from arclight.domain.continuity_feedback import FeedbackDecision
-from arclight.domain.continuity_reviewer import review_operation
-from arclight.domain.continuity_reviews import ReviewRerun, ReviewTarget
+from app.domain.continuity_feedback import FeedbackDecision
+from app.domain.continuity_reviewer import review_operation
+from app.domain.continuity_reviews import ReviewRerun, ReviewTarget
 
 
 def decision_value(action="READY_FOR_REVIEW"):

@@ -13,7 +13,7 @@ from test_story_analysis import start as start_analysis
 from test_story_outline import confirm, generate
 from test_story_sources import source_payload, sources_path
 
-from arclight.persistence.models import (
+from app.persistence.models import (
     AuditEvent,
     StorySource,
     StorySourceBinding,

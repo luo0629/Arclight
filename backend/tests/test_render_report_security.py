@@ -25,14 +25,14 @@ from sqlalchemy import func, select
 from test_collaboration import register
 from test_human_reviews import decide, decision_payload, resume
 
-from arclight.application.render_reports import report_warning, report_warnings
-from arclight.domain.render_manifests import LineAudioDecision, RenderManifestSnapshot
-from arclight.domain.render_reports import RenderMachineReport, RenderWarning
-from arclight.domain.versions import digest
-from arclight.persistence.human_reviews import HumanReviewDecision, HumanReviewResume
-from arclight.persistence.models import AssetVersion, Project, ProjectMember, StoredFile
-from arclight.persistence.render_manifests import RenderReportLink
-from arclight.storage.objects import ObjectStorage
+from app.application.render_reports import report_warning, report_warnings
+from app.domain.render_manifests import LineAudioDecision, RenderManifestSnapshot
+from app.domain.render_reports import RenderMachineReport, RenderWarning
+from app.domain.versions import digest
+from app.persistence.human_reviews import HumanReviewDecision, HumanReviewResume
+from app.persistence.models import AssetVersion, Project, ProjectMember, StoredFile
+from app.persistence.render_manifests import RenderReportLink
+from app.storage.objects import ObjectStorage
 
 __all__ = [
     "formal_report_case",

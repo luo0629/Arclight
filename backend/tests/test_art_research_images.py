@@ -18,13 +18,13 @@ from test_assets import path as asset_path
 from test_generation_candidates import candidates, generate, ingest
 from test_text_contract_v2 import make_asset
 
-from arclight.application.agent_runtime import run_agent_loop
-from arclight.application.agent_tools import build_agent_tool_registry
-from arclight.application.asset_objects import object_path
-from arclight.application.context_images import load_context_images
-from arclight.core.errors import DomainError
-from arclight.persistence.models import AssetVersion, WorkflowRun
-from arclight.storage.objects import ObjectStorage, initialize
+from app.application.agent_runtime import run_agent_loop
+from app.application.agent_tools import build_agent_tool_registry
+from app.application.asset_objects import object_path
+from app.application.context_images import load_context_images
+from app.core.errors import DomainError
+from app.persistence.models import AssetVersion, WorkflowRun
+from app.storage.objects import ObjectStorage, initialize
 
 
 def test_eight_explicit_references_are_kept_without_silent_batch_trimming(
@@ -56,14 +56,14 @@ def test_multiple_exact_images_have_real_bytes_and_safe_frozen_sources(
     client, episode, settings, storage, include_images, caplog
 ):
     if storage == "s3":
-        endpoint = os.getenv("ARCLIGHT_TEST_S3_ENDPOINT")
+        endpoint = os.getenv("VERSO_TEST_S3_ENDPOINT")
         if not endpoint:
             pytest.skip("Requires isolated S3 test service")
         settings.object_storage_backend = "s3"
         settings.s3_endpoint_url = endpoint
-        settings.s3_access_key = type(settings.s3_access_key)("arclight-test")
-        settings.s3_secret_key = type(settings.s3_secret_key)("arclight-test-secret")
-        settings.s3_bucket = "arclight-test-art-" + uuid4().hex
+        settings.s3_access_key = type(settings.s3_access_key)("verso-test")
+        settings.s3_secret_key = type(settings.s3_secret_key)("verso-test-secret")
+        settings.s3_bucket = "verso-test-art-" + uuid4().hex
         initialize(settings)
     try:
         asset = create_asset(client, episode["project_id"])
@@ -206,7 +206,7 @@ def test_object_loss_is_frozen_as_missing_and_old_evidence_is_preserved(
 def test_model_object_loading_rechecks_lifecycle_and_episode_scope(
     client, episode, settings, change, code
 ):
-    from arclight.persistence.models import VisualAsset
+    from app.persistence.models import VisualAsset
 
     asset = create_asset(client, episode["project_id"])
     version = add_image(client, asset)

@@ -14,17 +14,17 @@ from test_art_direction import facts
 from test_art_review_workflow import effects
 from test_concurrency import require_postgres
 
-from arclight.application import art_generation as generation
-from arclight.application.art_direction import propose_art, resume_art_direction
-from arclight.core.errors import DomainError
-from arclight.domain.art_generation import DELIVERY_KEY
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.art_proposals import (
+from app.application import art_generation as generation
+from app.application.art_direction import propose_art, resume_art_direction
+from app.core.errors import DomainError
+from app.domain.art_generation import DELIVERY_KEY
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.art_proposals import (
     ArtProposalRecord,
     ArtProposalReview,
     ArtProposalVersion,
 )
-from arclight.persistence.human_reviews import HumanReviewRequest
+from app.persistence.human_reviews import HumanReviewRequest
 
 
 @pytest.mark.parametrize("mode", ["human", "missing-images", "limit", "model-error"])
@@ -37,7 +37,7 @@ def test_incomplete_direction_creates_no_candidate_or_review(
         model_service, human=mode == "human", include_images=mode != "missing-images"
     )
     if mode == "limit":
-        monkeypatch.setattr("arclight.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
+        monkeypatch.setattr("app.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
     if mode == "model-error":
         import httpx
 

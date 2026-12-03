@@ -9,9 +9,9 @@ from sqlalchemy import select
 from test_collaboration import register
 from test_native_media_integration import mp4_bytes
 
-from arclight.application import local_video_uploads
-from arclight.core.errors import DomainError
-from arclight.persistence.models import (
+from app.application import local_video_uploads
+from app.core.errors import DomainError
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     Project,
@@ -20,7 +20,7 @@ from arclight.persistence.models import (
     UploadIntent,
     User,
 )
-from arclight.storage.objects import ObjectStorage
+from app.storage.objects import ObjectStorage
 
 
 @pytest.fixture(scope="module")

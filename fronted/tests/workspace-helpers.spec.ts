@@ -31,7 +31,7 @@ async function selectedProject(page: Page, withEpisode = false) {
   }
   // 固定选中项目，不依赖项目排序或其他用例的导航行为。
   await page.addInitScript((id) => {
-    localStorage.setItem("arclight-project", id);
+    localStorage.setItem("verso-project", id);
   }, project.id);
   return project;
 }
@@ -75,7 +75,7 @@ test("工作区辅助函数：无剧集项目刷新后仍可展开目录", async
       project.name,
     );
     await expect
-      .poll(() => page.evaluate(() => localStorage.getItem("arclight-project")))
+      .poll(() => page.evaluate(() => localStorage.getItem("verso-project")))
       .toBe(project.id);
     await expect(
       page.getByRole("button", { name: "关闭项目目录", exact: true }),

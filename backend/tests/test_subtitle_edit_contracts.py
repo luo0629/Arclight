@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 from test_subtitle_contracts import cue, document
 
-from arclight.domain.subtitles import (
+from app.domain.subtitles import (
     EditedSubtitleDocument,
     SubtitleCueEdit,
     SubtitleEdit,

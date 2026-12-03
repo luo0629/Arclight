@@ -20,18 +20,18 @@ from test_series_planning import planned_outline as planned_outline  # noqa: F40
 from test_series_screenwriter_runtime import install_series
 from test_writing_context import writing_case as writing_case  # noqa: F401
 
-from arclight.application import producer_planning as planning
-from arclight.application.agent_limits import action_usage, validate_agent_execution
-from arclight.application.agent_project_reads import ProjectReads
-from arclight.application.producer_series_delivery import control_series, paused
-from arclight.core.errors import DomainError
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.domain.producer_series import SeriesControl, SeriesProducerScope
-from arclight.main import create_app
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.base import utcnow
-from arclight.persistence.models import (
+from app.application import producer_planning as planning
+from app.application.agent_limits import action_usage, validate_agent_execution
+from app.application.agent_project_reads import ProjectReads
+from app.application.producer_series_delivery import control_series, paused
+from app.core.errors import DomainError
+from app.domain.model_gateway import GatewayPolicy
+from app.domain.producer_series import SeriesControl, SeriesProducerScope
+from app.main import create_app
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.base import utcnow
+from app.persistence.models import (
     DependencyManifest,
     OutboxEvent,
     Project,
@@ -207,7 +207,7 @@ def test_cross_episode_delegation_and_restart_replay_keep_root_limits(
         )
         assert policy.root_run_id == run_id and policy.parent_run_id == run_id
         assert policy.limits_json == root.limits_json and policy.deadline_at == root.deadline_at
-        status = ProjectReads(db, actor).arclight_read_production_status(run_id)
+        status = ProjectReads(db, actor).verso_read_production_status(run_id)
         tasks = {task["task_key"]: task for task in status["latest_plan"]["tasks"]}
         assert tasks["second"]["episode_id"] == series_case["later"]["id"]
         assert tasks["second"]["child_run_id"] == first["child_run_id"]
@@ -287,7 +287,7 @@ def test_pause_resume_republishes_the_original_interrupted_child_delivery(
         with pytest.raises(DomainError) as failure:
             validate_agent_execution(db, run_id, "producer")
         assert failure.value.code == "PRODUCER_PAUSED"
-    from arclight.application.agent_workflows import WorkflowExecutionDeferred
+    from app.application.agent_workflows import WorkflowExecutionDeferred
 
     with pytest.raises(WorkflowExecutionDeferred):
         run_once(client, settings, child_id)
@@ -344,7 +344,7 @@ def test_pause_rejects_live_model_lease_and_can_resume_after_a_long_wait(
             "paused",
         )
     future = utcnow() + timedelta(hours=2)
-    monkeypatch.setattr("arclight.application.producer_series_delivery.utcnow", lambda: future)
+    monkeypatch.setattr("app.application.producer_series_delivery.utcnow", lambda: future)
     with factory.begin() as db:
         run = db.get(WorkflowRun, run_id)
         control_series(

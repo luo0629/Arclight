@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from arclight.persistence.models import User
+from app.persistence.models import User
 
 PREFIX = "/api/v1"
 PASSWORD = " a very good password "
@@ -44,21 +44,19 @@ def test_auth_register_login_refresh_logout(client):
     assert owner["user"]["email"] == "owner@example.com"
     assert "refresh_token" not in owner
     assert client.get(PREFIX + "/auth/me").json()["id"] == owner["user"]["id"]
-    original = client.cookies.get("arclight_refresh")
+    original = client.cookies.get("verso_refresh")
     refreshed = client.post(PREFIX + "/auth/refresh")
     assert refreshed.status_code == 200, refreshed.text
-    assert client.cookies.get("arclight_refresh") != original
+    assert client.cookies.get("verso_refresh") != original
     assert "HttpOnly" in refreshed.headers["set-cookie"]
     assert "SameSite=strict" in refreshed.headers["set-cookie"]
     assert refreshed.headers["cache-control"] == "no-store"
-    fresh = client.cookies.get("arclight_refresh")
-    replay = client.post(
-        PREFIX + "/auth/refresh", headers={"Cookie": f"arclight_refresh={original}"}
-    )
+    fresh = client.cookies.get("verso_refresh")
+    replay = client.post(PREFIX + "/auth/refresh", headers={"Cookie": f"verso_refresh={original}"})
     assert replay.status_code == 401
     assert (
         client.post(
-            PREFIX + "/auth/refresh", headers={"Cookie": f"arclight_refresh={fresh}"}
+            PREFIX + "/auth/refresh", headers={"Cookie": f"verso_refresh={fresh}"}
         ).status_code
         == 200
     )

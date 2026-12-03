@@ -18,7 +18,7 @@ test("真实 API：注册、创建项目剧集、双审核、画布保存、人�
   await page
     .getByLabel("邮箱", { exact: true })
     .fill(`creator-${Date.now()}@example.com`);
-  await page.getByLabel("密码", { exact: true }).fill("arclight-test-password");
+  await page.getByLabel("密码", { exact: true }).fill("verso-test-password");
   await page.getByRole("button", { name: "注册并开始创作" }).click();
   await page.getByRole("button", { name: "创建第一个项目" }).click();
   await expect(page.getByLabel("项目名称")).toBeFocused();
@@ -136,7 +136,7 @@ test("真实 API：成员角色、只读权限、归档恢复与移除成员", a
   baseURL,
 }) => {
   const stamp = Date.now();
-  const password = "arclight-collaboration-test";
+  const password = "verso-collaboration-test";
   const ownerResponse = await page.request.post("/api/v1/auth/register", {
     data: {
       email: `owner-${stamp}@example.com`,
@@ -312,7 +312,7 @@ test("真实 API：从零人工剧本、独立审核、指定版本导演任务�
   const response = await page.request.post("/api/v1/auth/register", {
     data: {
       email: `manual-${Date.now()}@example.com`,
-      password: "arclight-manual-test",
+      password: "verso-manual-test",
       display_name: "星星编剧",
     },
   });

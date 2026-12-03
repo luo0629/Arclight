@@ -20,38 +20,38 @@ from test_model_services import account
 from test_native_media_integration import attempt_for, catalog_version, configure, provider_for
 from test_text_contract_v2 import legacy_script, make_asset, save_script
 
-from arclight.application.agent_runtime_state import initialize_run_state, scope_for_run
-from arclight.application.generation_artifacts import import_attempt
-from arclight.application.generation_state import transition
-from arclight.application.production_versions import find_binding
-from arclight.application.render_execution import execute_render
-from arclight.application.render_inputs import bundled_font_receipt
-from arclight.application.short_drama_audio import (
+from app.application.agent_runtime_state import initialize_run_state, scope_for_run
+from app.application.generation_artifacts import import_attempt
+from app.application.generation_state import transition
+from app.application.production_versions import find_binding
+from app.application.render_execution import execute_render
+from app.application.render_inputs import bundled_font_receipt
+from app.application.short_drama_audio import (
     DIALOGUE_PLAN,
     advance_short_drama_audio,
     dialogue_reconciliation,
     preflight_dialogue,
 )
-from arclight.application.short_drama_budget import bind_media_job
-from arclight.application.short_drama_delivery import queue_short_drama_delivery
-from arclight.application.short_drama_diagnostics import ShortDramaFailure, public_issue
-from arclight.application.short_drama_visuals import bind_visual_rights
-from arclight.core.errors import DomainError
-from arclight.domain.agent_limits import AgentRunLimits
-from arclight.domain.agent_state import transition_agent_step
-from arclight.domain.generation import GenerationStatus
-from arclight.domain.producer_planning import WORKFLOW_VERSION
-from arclight.domain.timelines import TimelineCreate
-from arclight.domain.versions import digest
-from arclight.media.bundled_font import BUNDLED_FONT_SHA256
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.audio_production import AudioLineBinding, AudioSnapshot
-from arclight.persistence.audio_tts import AudioTTSRequest
-from arclight.persistence.audio_voices import AudioVoiceVersion
-from arclight.persistence.base import utcnow
-from arclight.persistence.human_reviews import HumanReviewDecision, HumanReviewRequest
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import (
+from app.application.short_drama_budget import bind_media_job
+from app.application.short_drama_delivery import queue_short_drama_delivery
+from app.application.short_drama_diagnostics import ShortDramaFailure, public_issue
+from app.application.short_drama_visuals import bind_visual_rights
+from app.core.errors import DomainError
+from app.domain.agent_limits import AgentRunLimits
+from app.domain.agent_state import transition_agent_step
+from app.domain.generation import GenerationStatus
+from app.domain.producer_planning import WORKFLOW_VERSION
+from app.domain.timelines import TimelineCreate
+from app.domain.versions import digest
+from app.media.bundled_font import BUNDLED_FONT_SHA256
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.audio_production import AudioLineBinding, AudioSnapshot
+from app.persistence.audio_tts import AudioTTSRequest
+from app.persistence.audio_voices import AudioVoiceVersion
+from app.persistence.base import utcnow
+from app.persistence.human_reviews import HumanReviewDecision, HumanReviewRequest
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     GenerationAttempt,
@@ -65,7 +65,7 @@ from arclight.persistence.models import (
     Storyboard,
     WorkflowRun,
 )
-from arclight.persistence.render_manifests import RenderManifest
+from app.persistence.render_manifests import RenderManifest
 
 __all__ = ["review_case", "timeline_case"]
 

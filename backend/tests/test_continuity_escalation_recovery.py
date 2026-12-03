@@ -17,24 +17,24 @@ from test_continuity_rules import rules_storage as rules_storage
 from test_continuity_selection import approve, target_rows
 from test_human_reviews import decide, resume
 
-import arclight.application.continuity_escalations as escalations
-import arclight.application.human_reviews as human_reviews
-from arclight.application.agent_limits import configure_agent_run
-from arclight.application.continuity_review_store import require_review_record
-from arclight.application.continuity_selection import require_shot_review
-from arclight.application.production_events import consume_stage_event
-from arclight.core.errors import DomainError
-from arclight.domain.continuity_escalations import ESCALATION_RESOURCE
-from arclight.domain.continuity_reviews import ReviewRerun
-from arclight.domain.versions import digest
-from arclight.main import create_app
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.human_reviews import (
+import app.application.continuity_escalations as escalations
+import app.application.human_reviews as human_reviews
+from app.application.agent_limits import configure_agent_run
+from app.application.continuity_review_store import require_review_record
+from app.application.continuity_selection import require_shot_review
+from app.application.production_events import consume_stage_event
+from app.core.errors import DomainError
+from app.domain.continuity_escalations import ESCALATION_RESOURCE
+from app.domain.continuity_reviews import ReviewRerun
+from app.domain.versions import digest
+from app.main import create_app
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.human_reviews import (
     HumanReviewDecision,
     HumanReviewRequest,
     HumanReviewResume,
 )
-from arclight.persistence.models import (
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     Project,
@@ -254,7 +254,7 @@ def test_new_exhaustion_blocks_old_result_even_before_request_repair_and_valid_r
 
     with monkeypatch.context() as patch:
         patch.setattr(escalations, "request_escalation", crash)
-        patch.setattr("arclight.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
+        patch.setattr("app.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
         with pytest.raises(RuntimeError, match="stop persisted"):
             run_review(client, settings, next_case)
     assert len(sent) == 1 and not errors

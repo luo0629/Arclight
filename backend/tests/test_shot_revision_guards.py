@@ -37,13 +37,13 @@ from test_shot_revisions import (
 from test_storyboard_table import board_fixture
 from test_visual_bible import edit, lock
 
-from arclight.application.continuity_reviews import require_review_target
-from arclight.application.continuity_revisions import request_shot_revision
-from arclight.core.errors import DomainError
-from arclight.domain.continuity_reviews import ReviewTarget
-from arclight.domain.shot_revisions import ShotRevisionCommand
-from arclight.persistence.models import DependencyManifest, GenerationAttempt
-from arclight.providers.media_submission import MockMediaSubmissionProvider
+from app.application.continuity_reviews import require_review_target
+from app.application.continuity_revisions import request_shot_revision
+from app.core.errors import DomainError
+from app.domain.continuity_reviews import ReviewTarget
+from app.domain.shot_revisions import ShotRevisionCommand
+from app.persistence.models import DependencyManifest, GenerationAttempt
+from app.providers.media_submission import MockMediaSubmissionProvider
 
 
 @pytest.mark.parametrize("role", ["viewer", "editor"])
@@ -245,7 +245,7 @@ def test_new_revision_preserves_selected_old_image_and_requires_its_own_review(
 def test_audit_failure_rolls_back_job_manifest_budget_and_dispatch(
     client, shot_revision_case, monkeypatch
 ):
-    import arclight.application.continuity_revisions as revisions
+    import app.application.continuity_revisions as revisions
 
     case = shot_revision_case
     command, _ = preview_command(client, case)
@@ -346,7 +346,7 @@ def test_qa_revision_of_human_output_uses_its_own_current_source(
 def test_capability_changes_cannot_silently_fall_back_or_reuse_a_preview(
     client, shot_revision_case, monkeypatch, change
 ):
-    from arclight.providers.media_capabilities import resolve_capabilities
+    from app.providers.media_capabilities import resolve_capabilities
 
     case = shot_revision_case
     command, _ = preview_command(client, case)
@@ -359,7 +359,7 @@ def test_capability_changes_cannot_silently_fall_back_or_reuse_a_preview(
         )
     )
     monkeypatch.setattr(
-        "arclight.application.shot_revision_sources.resolve_capabilities", lambda *args: updated
+        "app.application.shot_revision_sources.resolve_capabilities", lambda *args: updated
     )
     before = row_counts(client)
     response = submit(client, case, command)
@@ -373,7 +373,7 @@ def test_capability_changes_cannot_silently_fall_back_or_reuse_a_preview(
 def test_human_revision_can_retry_original_job_but_cannot_create_a_replay(
     client, shot_revision_case
 ):
-    from arclight.providers.media_submission import SubmissionReceipt
+    from app.providers.media_submission import SubmissionReceipt
 
     case = shot_revision_case
     command, _ = preview_command(client, case)

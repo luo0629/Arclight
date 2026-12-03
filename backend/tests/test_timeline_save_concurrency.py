@@ -14,9 +14,9 @@ from test_continuity_reviews import review_case  # noqa: F401
 from test_timeline_saves import duration_edit, save_url, saved_case  # noqa: F401
 from test_timelines import timeline_case  # noqa: F401
 
-from arclight.main import create_app
-from arclight.persistence.models import AuditEvent
-from arclight.persistence.timelines import Timeline, TimelineRevision
+from app.main import create_app
+from app.persistence.models import AuditEvent
+from app.persistence.timelines import Timeline, TimelineRevision
 
 __all__ = ["review_case", "timeline_case", "saved_case"]
 

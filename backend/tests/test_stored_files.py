@@ -9,8 +9,8 @@ from sqlalchemy.exc import IntegrityError
 from storage_helpers import clear_test_bucket
 from test_asset_versions import draft, image_bytes
 
-from arclight.persistence.models import StoredFile
-from arclight.storage.objects import ObjectStorage, initialize
+from app.persistence.models import StoredFile
+from app.storage.objects import ObjectStorage, initialize
 
 
 @pytest.fixture(params=["local", "s3"])
@@ -18,14 +18,14 @@ def files_setup(request, client, episode, tmp_path):
     settings = client.app.state.settings
     settings.asset_storage_path = tmp_path / "images"
     if request.param == "s3":
-        endpoint = os.getenv("ARCLIGHT_TEST_S3_ENDPOINT")
+        endpoint = os.getenv("VERSO_TEST_S3_ENDPOINT")
         if not endpoint:
             pytest.skip("Requires isolated S3 test service")
         settings.object_storage_backend = "s3"
         settings.s3_endpoint_url = endpoint
-        settings.s3_access_key = type(settings.s3_access_key)("arclight-test")
-        settings.s3_secret_key = type(settings.s3_secret_key)("arclight-test-secret")
-        settings.s3_bucket = "arclight-test-" + uuid4().hex
+        settings.s3_access_key = type(settings.s3_access_key)("verso-test")
+        settings.s3_secret_key = type(settings.s3_secret_key)("verso-test-secret")
+        settings.s3_bucket = "verso-test-" + uuid4().hex
         initialize(settings)
     project_id = episode["project_id"]
     asset = client.post(
@@ -107,12 +107,12 @@ def test_file_history_is_immutable_and_migration_refuses_loss(client, files_setu
 
 
 def test_file_metadata_failure_rolls_back_version_and_object(client, files_setup, monkeypatch):
-    from arclight.api import asset_versions
+    from app.api import asset_versions
 
     settings, asset, url, files_url = files_setup
 
     def fail(*_args):
-        from arclight.core.errors import DomainError
+        from app.core.errors import DomainError
 
         raise DomainError("STORAGE_UNAVAILABLE", "文件登记失败", 503)
 

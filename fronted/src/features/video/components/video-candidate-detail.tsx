@@ -63,7 +63,7 @@ export default function VideoCandidateDetail({
     null,
   );
   const storageKey =
-    "arclight:video-replacement:v1:" +
+    "verso:video-replacement:v1:" +
     user.id +
     ":" +
     projectId +

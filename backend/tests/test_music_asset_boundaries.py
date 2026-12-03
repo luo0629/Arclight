@@ -22,9 +22,9 @@ from test_music_assets import (
     output_file,
 )
 
-from arclight.application.music_assets import music_resource_facts
-from arclight.core.errors import DomainError
-from arclight.persistence.models import (
+from app.application.music_assets import music_resource_facts
+from app.core.errors import DomainError
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     FileRegistration,
@@ -33,7 +33,7 @@ from arclight.persistence.models import (
     StoredFile,
     VisualAsset,
 )
-from arclight.storage.objects import ObjectStorage
+from app.storage.objects import ObjectStorage
 
 
 def import_endpoint(asset, file_id):
@@ -258,7 +258,7 @@ def test_music_reads_and_owner_approval_obey_current_membership(client, episode,
 def test_music_failure_after_object_write_rolls_back_and_retries_same_key(
     client, episode, monkeypatch
 ):
-    import arclight.application.music_assets as music
+    import app.application.music_assets as music
 
     asset = create_music(client, episode)
     source_id = music_source(client, episode)
@@ -369,7 +369,7 @@ def test_music_facts_have_no_object_io_but_positive_review_rechecks_actual_bytes
 
 
 def overlapping_music_imports(client, asset, source_id, payloads, monkeypatch):
-    import arclight.api.upload_completion as uploads
+    import app.api.upload_completion as uploads
 
     entering = Queue()
     original_gate = uploads.require_project

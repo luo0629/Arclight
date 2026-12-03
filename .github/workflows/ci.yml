@@ -1,4 +1,4 @@
-name: Arclight CI
+name: Verso CI
 on:
   push:
   pull_request:
@@ -42,7 +42,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-          ARCLIGHT_FORCE_FULL: ${{ github.event_name == 'workflow_dispatch' && inputs.full || startsWith(github.ref, 'refs/tags/') }}
+          VERSO_FORCE_FULL: ${{ github.event_name == 'workflow_dispatch' && inputs.full || startsWith(github.ref, 'refs/tags/') }}
         run: python backend/scripts/ci_scope.py --base "$BASE_SHA" --head "$HEAD_SHA"
       - uses: actions/upload-artifact@v4
         with:
@@ -75,13 +75,13 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: arclight
+          POSTGRES_USER: verso
           POSTGRES_PASSWORD: ci-only-password
-          POSTGRES_DB: arclight_test
+          POSTGRES_DB: verso_test
         ports: ["5432:5432"]
         options: >-
           --shm-size=512m
-          --health-cmd "pg_isready -U arclight -d arclight_test"
+          --health-cmd "pg_isready -U verso -d verso_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -122,35 +122,35 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: backend
-          tags: arclight-backend:test
+          tags: verso-backend:test
           load: true
-          cache-from: type=gha,scope=arclight-backend
-          cache-to: type=gha,scope=arclight-backend,mode=max,ignore-error=true
+          cache-from: type=gha,scope=verso-backend
+          cache-to: type=gha,scope=verso-backend,mode=max,ignore-error=true
       - name: Verify packaged Pi runtime
         if: matrix.database == 'sqlite' && matrix.shard == 1 && needs.scope.outputs.mode == 'full'
         run: |
           start='{"type":"start","agent":{"name":"director","stage":"planning","instruction":"Check the runtime."},"messages":[{"role":"user","text":"{}"}]}'
           prepared='{"type":"continue","tools":[],"messages":[]}'
           reply=$(printf '%s\n' "$start" "$prepared" '{"type":"stop"}' | \
-            docker run --rm -i --network none arclight-backend:test node /app/pi_runtime/runner.mjs)
+            docker run --rm -i --network none verso-backend:test node /app/pi_runtime/runner.mjs)
           test "$reply" = "$(printf '%s\n' '{"type":"prepare"}' '{"type":"model","messages":[{"role":"user","text":"{}"}],"tools":[]}' '{"type":"done"}')"
       - name: Build isolated S3 test service
         uses: docker/build-push-action@v7
         with:
           context: infra/minio
-          tags: arclight-minio:test
+          tags: verso-minio:test
           load: true
-          cache-from: type=gha,scope=arclight-minio
+          cache-from: type=gha,scope=verso-minio
           # Matrix jobs share restore cache; only one writes to avoid concurrent exports.
-          cache-to: ${{ matrix.database == 'sqlite' && matrix.shard == 1 && 'type=gha,scope=arclight-minio,mode=max,ignore-error=true' || '' }}
+          cache-to: ${{ matrix.database == 'sqlite' && matrix.shard == 1 && 'type=gha,scope=verso-minio,mode=max,ignore-error=true' || '' }}
       - name: Start isolated S3 test service
         run: |
-          docker run -d --name arclight-test-minio -p 127.0.0.1:19000:9000 -e MINIO_ROOT_USER=arclight-test -e MINIO_ROOT_PASSWORD=arclight-test-secret arclight-minio:test
+          docker run -d --name verso-test-minio -p 127.0.0.1:19000:9000 -e MINIO_ROOT_USER=verso-test -e MINIO_ROOT_PASSWORD=verso-test-secret verso-minio:test
           for attempt in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:19000/minio/health/ready; then exit 0; fi
             sleep 1
           done
-          docker logs arclight-test-minio
+          docker logs verso-test-minio
           exit 1
       - name: Ensure independent FFprobe media verification
         run: |
@@ -182,14 +182,14 @@ jobs:
           SHARDS: ${{ matrix.shards }}
           CI_MODE: ${{ needs.scope.outputs.mode }}
           SELECTED_TESTS: ${{ needs.scope.outputs.backend_tests }}
-          ARCLIGHT_TEST_S3_ENDPOINT: http://127.0.0.1:19000
-          ARCLIGHT_TEST_DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgresql+psycopg://arclight:ci-only-password@localhost:5432/arclight_test' || '' }}
-          ARCLIGHT_TEST_REDIS_URL: redis://127.0.0.1:16379/15
+          VERSO_TEST_S3_ENDPOINT: http://127.0.0.1:19000
+          VERSO_TEST_DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgresql+psycopg://verso:ci-only-password@localhost:5432/verso_test' || '' }}
+          VERSO_TEST_REDIS_URL: redis://127.0.0.1:16379/15
       - name: Verify fast backend cases actually passed
         if: needs.scope.outputs.mode == 'fast'
         run: python scripts/ci_scope.py --verify-report backend --report test-results/pytest.xml
         env:
-          ARCLIGHT_CI_SELECTED_TESTS: ${{ needs.scope.outputs.backend_tests }}
+          VERSO_CI_SELECTED_TESTS: ${{ needs.scope.outputs.backend_tests }}
       - run: docker compose config --quiet
         if: matrix.shard == 1 && (matrix.database == 'sqlite' || needs.scope.outputs.mode == 'fast')
         working-directory: .
@@ -253,13 +253,13 @@ jobs:
           SHARDS: ${{ matrix.shards }}
           CI_MODE: ${{ needs.scope.outputs.mode }}
           SELECTED_TESTS: ${{ needs.scope.outputs.web_tests }}
-          ARCLIGHT_E2E_PRODUCTION: "1"
+          VERSO_E2E_PRODUCTION: "1"
       - name: Verify fast browser cases actually passed
         if: needs.scope.outputs.mode == 'fast'
         working-directory: fronted
         run: python ../backend/scripts/ci_scope.py --verify-report web --report test-results/playwright-report.json
         env:
-          ARCLIGHT_CI_SELECTED_TESTS: ${{ needs.scope.outputs.web_tests }}
+          VERSO_CI_SELECTED_TESTS: ${{ needs.scope.outputs.web_tests }}
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
@@ -281,7 +281,7 @@ jobs:
         run: test "$BACKEND_RESULT" = success && test "$WEB_RESULT" = success
 
   ci:
-    name: Arclight CI passed
+    name: Verso CI passed
     if: ${{ always() }}
     needs: [scope, check, web, full_checkpoint]
     runs-on: ubuntu-latest

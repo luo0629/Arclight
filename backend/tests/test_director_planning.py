@@ -12,16 +12,16 @@ from test_agent_model import model_service as model_service
 from test_agent_runtime import final, tool_feedback
 from test_director_workflow import script
 
-from arclight.application import director_planning as planning
-from arclight.application.agent_runtime_state import scope_for_run
-from arclight.application.agent_tools import build_agent_tool_registry, grant_agent_tools
-from arclight.application.gateway_text import execution_actor
-from arclight.domain.agent_state import transition_agent_step
-from arclight.domain.agent_tools import AgentToolGrantRequest
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.domain.versions import digest
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.models import Review, Script, Storyboard, WorkflowRun
+from app.application import director_planning as planning
+from app.application.agent_runtime_state import scope_for_run
+from app.application.agent_tools import build_agent_tool_registry, grant_agent_tools
+from app.application.gateway_text import execution_actor
+from app.domain.agent_state import transition_agent_step
+from app.domain.agent_tools import AgentToolGrantRequest
+from app.domain.model_gateway import GatewayPolicy
+from app.domain.versions import digest
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.models import Review, Script, Storyboard, WorkflowRun
 
 
 def prepare(client, episode, settings, source=None):

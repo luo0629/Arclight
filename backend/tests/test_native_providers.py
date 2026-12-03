@@ -14,23 +14,23 @@ from pydantic import SecretStr
 from test_agent_model import FinalResult, declaration, model_request
 from test_asset_versions import image_bytes
 
-from arclight.core.errors import DomainError
-from arclight.domain.agent_model import (
+from app.core.errors import DomainError
+from app.domain.agent_model import (
     AgentAssistantMessage,
     AgentModelCapabilities,
     AgentToolMessage,
 )
-from arclight.domain.agent_tools import AgentToolFeedback
-from arclight.domain.generation_requests import GenerationSpec
-from arclight.domain.model_gateway import GatewayFailure
-from arclight.domain.versions import digest
-from arclight.providers import native_media_protocols
-from arclight.providers.agent_model import OpenAICompatibleAgentProvider
-from arclight.providers.media_query import ProviderLookup
-from arclight.providers.media_submission import MediaImageInput, MediaSubmission
-from arclight.providers.native_media import MediaConnection, NativeMediaProvider
-from arclight.providers.native_media_protocols import ASYNC, KINDS
-from arclight.providers.native_media_protocols import submission as media_submission
+from app.domain.agent_tools import AgentToolFeedback
+from app.domain.generation_requests import GenerationSpec
+from app.domain.model_gateway import GatewayFailure
+from app.domain.versions import digest
+from app.providers import native_media_protocols
+from app.providers.agent_model import OpenAICompatibleAgentProvider
+from app.providers.media_query import ProviderLookup
+from app.providers.media_submission import MediaImageInput, MediaSubmission
+from app.providers.native_media import MediaConnection, NativeMediaProvider
+from app.providers.native_media_protocols import ASYNC, KINDS
+from app.providers.native_media_protocols import submission as media_submission
 
 CANARY = "native-http-private-key"
 
@@ -602,7 +602,7 @@ def test_download_rejection_cannot_mark_completed_generation_free(settings, tmp_
 
 
 def test_wan27_uses_current_native_resolution_and_ratio():
-    from arclight.providers.native_media_protocols import submission
+    from app.providers.native_media_protocols import submission
 
     spec = GenerationSpec(
         provider="wan",

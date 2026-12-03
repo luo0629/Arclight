@@ -15,8 +15,8 @@ from test_generation_schema import add_attempt, add_job
 from test_generation_schema import generation_seed as generation_seed
 from test_immutable_history import changed
 
-from arclight.persistence.base import Base
-from arclight.persistence.models import DependencyManifest, GenerationAttempt
+from app.persistence.base import Base
+from app.persistence.models import DependencyManifest, GenerationAttempt
 
 JOB_MUTABLE = {
     "updated_at",

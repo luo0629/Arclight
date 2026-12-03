@@ -20,16 +20,16 @@ from test_director_creation import progress
 from test_director_revision import answer_body
 from test_screenwriter_creation import approve, run_once
 
-from arclight.application.agent_external_waits import queue_ready_external
-from arclight.application.agent_limits import delegation_count
-from arclight.application.agent_workflows import WorkflowExecutionDeferred
-from arclight.application.runtime import execute_run
-from arclight.domain.director_collaboration import OBSERVE_OPINION, REQUEST_OPINION
-from arclight.main import create_app
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoopDecision
-from arclight.persistence.model_gateway import GatewayReceipt
-from arclight.persistence.models import (
+from app.application.agent_external_waits import queue_ready_external
+from app.application.agent_limits import delegation_count
+from app.application.agent_workflows import WorkflowExecutionDeferred
+from app.application.runtime import execute_run
+from app.domain.director_collaboration import OBSERVE_OPINION, REQUEST_OPINION
+from app.main import create_app
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoopDecision
+from app.persistence.model_gateway import GatewayReceipt
+from app.persistence.models import (
     AgentToolGrant,
     AgentToolInvocation,
     AssetVersion,
@@ -309,7 +309,7 @@ def test_current_authority_and_versions_rechecked_after_opinion_and_before_decis
 def test_worker_crash_preserves_original_delegation_and_committed_art_calls(
     client, episode, settings, model_service, monkeypatch, crash_at
 ):
-    from arclight.application import art_direction, director_collaboration
+    from app.application import art_direction, director_collaboration
 
     reference_set(client, episode)
     _, art_sent, *errors = install_collaboration(model_service, monkeypatch, settings)
@@ -364,7 +364,7 @@ def test_worker_crash_preserves_original_delegation_and_committed_art_calls(
 def test_changed_registered_collaboration_definition_blocks_resume_before_io(
     client, episode, settings, model_service, monkeypatch
 ):
-    from arclight.domain import director_collaboration
+    from app.domain import director_collaboration
 
     reference_set(client, episode)
     _, art_sent, *_ = install_collaboration(model_service, monkeypatch, settings, art_human=True)
@@ -474,8 +474,8 @@ def test_postgres_parallel_opinion_answers_resume_original_question_once(
     client, episode, settings, model_service, monkeypatch
 ):
     require_postgres(settings)
-    from arclight.application.agent_workflows import queue_answer
-    from arclight.domain.agent_runtime import AgentHumanDecision
+    from app.application.agent_workflows import queue_answer
+    from app.domain.agent_runtime import AgentHumanDecision
 
     reference_set(client, episode)
     install_collaboration(model_service, monkeypatch, settings, art_human=True)

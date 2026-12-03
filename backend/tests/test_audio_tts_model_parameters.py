@@ -13,8 +13,8 @@ from test_audio_tts import create_ok, declaration, finish_audio, tts_case
 from test_audio_tts_boundaries import boundary_state
 from test_native_media_integration import attempt_for, catalog_version
 
-from arclight.persistence.audio_voices import AudioVoiceVersion
-from arclight.persistence.models import DependencyManifest, GenerationAttempt
+from app.persistence.audio_voices import AudioVoiceVersion
+from app.persistence.models import DependencyManifest, GenerationAttempt
 
 __all__ = ["tts_case"]
 
@@ -118,7 +118,7 @@ def test_known_tts_model_still_admits_frozen_voice_and_line_speed(
     tts_case["payload"]["voice_version_id"] = response.json()["id"]
     row, _ = create_ok(client, tts_case, performance_parameters={"speed": 0.8})
     assert frozen_parameters(client, row) == {"voice": "alloy", "speed": 0.8}
-    assert len(boundary_state(client)["reserved"]) == 1
+    assert boundary_state(client)["counts"][:2] == (1, 1)
 
 
 @pytest.mark.parametrize("model", ["gpt-4o-mini-tts", "tts-1-compatible"])
@@ -136,7 +136,7 @@ def test_supported_and_unknown_compatible_tts_keep_voice_and_line_instructions(
         "speed": 1.1,
         "instructions": "坚定地说话。",
     }
-    assert len(boundary_state(client)["reserved"]) == 1
+    assert boundary_state(client)["counts"][:2] == (1, 1)
 
 
 @pytest.mark.parametrize(
@@ -199,7 +199,7 @@ def test_siliconflow_known_models_admit_valid_frozen_output_to_line_budget(
         generation = manifest.snapshot_json["context"]["generation"]
         assert generation["output_spec"] == output
         assert generation["model"] == model
-    assert len(boundary_state(client)["reserved"]) == 1
+    assert boundary_state(client)["counts"][:2] == (1, 1)
 
 
 @pytest.mark.parametrize(

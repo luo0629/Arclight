@@ -14,10 +14,10 @@ from test_director_creation import fragment_value, progress, start
 from test_director_creation import install as install_creation
 from test_screenwriter_creation import approve, run_once
 
-from arclight.domain.director_revision import CHECK_TOOL, WORKING_VERSION
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoopAction
-from arclight.persistence.models import Review, Script, Storyboard, WorkflowRun
+from app.domain.director_revision import CHECK_TOOL, WORKING_VERSION
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoopAction
+from app.persistence.models import Review, Script, Storyboard, WorkflowRun
 
 
 def install_revision(

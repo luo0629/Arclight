@@ -15,12 +15,12 @@ from test_collaboration import create_episode, create_project, register
 from test_concurrency import require_postgres
 from test_director_planning import install_model, prepare
 
-from arclight.application import director_planning as planning
-from arclight.core.errors import DomainError
-from arclight.main import create_app
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction, AgentLoopQuestion
-from arclight.persistence.models import AssetVersion, Project, Storyboard, User, WorkflowRun
+from app.application import director_planning as planning
+from app.core.errors import DomainError
+from app.main import create_app
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction, AgentLoopQuestion
+from app.persistence.models import AssetVersion, Project, Storyboard, User, WorkflowRun
 
 
 @pytest.mark.parametrize("decision", ["ANSWER", "STOP"])

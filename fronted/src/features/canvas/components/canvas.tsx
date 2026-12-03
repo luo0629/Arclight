@@ -252,7 +252,7 @@ export default function Canvas({
   onRemove: (node: GraphNode) => void;
 }) {
   const { user } = useAuth();
-  const storageKey = `arclight-canvas-removed:${user.id}:${episodeId}`;
+  const storageKey = `verso-canvas-removed:${user.id}:${episodeId}`;
   // The workspace mounts the canvas after loading its graph on the client.
   const [removedIds, setRemovedIds] = useState(() =>
     readRemovedNodes(storageKey),

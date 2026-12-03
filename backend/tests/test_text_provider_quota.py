@@ -14,14 +14,14 @@ from test_api_workflow import advance, review, start
 from test_model_gateway import api, request, route
 from text_service_support import use_test_text_service
 
-from arclight.agents.contracts import ScriptContent
-from arclight.application.gateway_accounting import reconcile
-from arclight.application.model_gateway import invoke
-from arclight.domain.model_gateway import GatewayPolicy, GatewayUsage
-from arclight.domain.model_suppliers import supplier_by_id
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import WorkflowRun
-from arclight.providers.text import MockTextProvider
+from app.agents.contracts import ScriptContent
+from app.application.gateway_accounting import reconcile
+from app.application.model_gateway import invoke
+from app.domain.model_gateway import GatewayPolicy, GatewayUsage
+from app.domain.model_suppliers import supplier_by_id
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import WorkflowRun
+from app.providers.text import MockTextProvider
 
 
 @pytest.fixture
@@ -93,8 +93,8 @@ def test_pre_stage_schema_still_protects_unpriced_text_history(
     from legacy_outbox import OutboxEvent as LegacyOutboxEvent
     from test_collaboration import create_project
 
-    from arclight.application import commands, production_events
-    from arclight.main import create_app
+    from app.application import commands, production_events
+    from app.main import create_app
 
     # Seed the actual schema immediately before stage notifications existed.
     # These patches model only the old writer; current-schema coverage above
@@ -102,7 +102,7 @@ def test_pre_stage_schema_still_protects_unpriced_text_history(
     command.downgrade(migrated, "0047")
     monkeypatch.setattr(commands, "OutboxEvent", LegacyOutboxEvent)
     monkeypatch.setattr(production_events, "enqueue_text", lambda db, run: None)
-    from arclight.application import text_reviews
+    from app.application import text_reviews
 
     # Explicit pre-0048 schema has no unified review journal either.
     monkeypatch.setattr(text_reviews, "pause_for_run", lambda db, run: None)

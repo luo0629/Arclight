@@ -21,26 +21,26 @@ from test_generation_leases import expire
 from test_generation_reconciliation import QueryFake, query
 from test_generation_scheduling import fresh
 
-from arclight.application import generation_jobs
-from arclight.application import generation_leases as leases
-from arclight.application.generation_attempts import finish_attempt, start_attempt
-from arclight.application.generation_delivery import consume_dispatch
-from arclight.application.generation_recovery import recover_job
-from arclight.application.generation_state import request_cancel
-from arclight.core.errors import DomainError
-from arclight.domain.generation import GenerationStatus as Status
-from arclight.domain.generation_requests import GenerationCreate, GenerationResult, GenerationSpec
-from arclight.domain.media_capabilities import MediaCapabilities, validate_capabilities
-from arclight.persistence.generation import GenerationAttempt, GenerationJob
-from arclight.persistence.models import DependencyManifest
-from arclight.providers.media_cancel import CancellationReceipt
-from arclight.providers.media_capabilities import (
+from app.application import generation_jobs
+from app.application import generation_leases as leases
+from app.application.generation_attempts import finish_attempt, start_attempt
+from app.application.generation_delivery import consume_dispatch
+from app.application.generation_recovery import recover_job
+from app.application.generation_state import request_cancel
+from app.core.errors import DomainError
+from app.domain.generation import GenerationStatus as Status
+from app.domain.generation_requests import GenerationCreate, GenerationResult, GenerationSpec
+from app.domain.media_capabilities import MediaCapabilities, validate_capabilities
+from app.persistence.generation import GenerationAttempt, GenerationJob
+from app.persistence.models import DependencyManifest
+from app.providers.media_cancel import CancellationReceipt
+from app.providers.media_capabilities import (
     MOCK_CAPABILITIES,
     resolve_capabilities,
     resolve_parameters,
 )
-from arclight.providers.media_query import QueryReceipt
-from arclight.providers.media_submission import MockMediaSubmissionProvider, SubmissionReceipt
+from app.providers.media_query import QueryReceipt
+from app.providers.media_submission import MockMediaSubmissionProvider, SubmissionReceipt
 
 
 def profile(**changes):
@@ -498,7 +498,7 @@ def test_idempotency_and_execution_mode_declarations_are_enforced(client, episod
 def test_legacy_job_is_validated_without_rewriting_old_capability_metadata(
     client, episode, monkeypatch
 ):
-    from arclight.application.generation_events import enqueue_dispatch
+    from app.application.generation_events import enqueue_dispatch
 
     current = capture_ok(client, episode["project_id"])
     legacy = manifest(client, current)

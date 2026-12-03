@@ -102,7 +102,7 @@ async function setup(
   );
   expect(approved.status(), await approved.text()).toBe(200);
   await page.addInitScript(
-    (id) => localStorage.setItem("arclight-project", id),
+    (id) => localStorage.setItem("verso-project", id),
     project.id,
   );
   async function openVersion(id: string) {

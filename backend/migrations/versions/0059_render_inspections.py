@@ -17,7 +17,7 @@ def result_matches():
     if op.get_bind().dialect.name == "sqlite":
         return (
             "json_extract(NEW.result_json,'$.schema_version')=1 "
-            "AND json_extract(NEW.result_json,'$.checker')='arclight-ffmpeg-decode-v1' "
+            "AND json_extract(NEW.result_json,'$.checker')='verso-ffmpeg-decode-v1' "
             "AND json_extract(NEW.result_json,'$.output_sha256')=NEW.output_sha256 "
             "AND json_extract(NEW.result_json,'$.byte_size')=NEW.byte_size "
             "AND json_type(NEW.result_json,'$.checks')='array' "
@@ -35,7 +35,7 @@ def result_matches():
         )
     return (
         "NEW.result_json->>'schema_version'='1' "
-        "AND NEW.result_json->>'checker'='arclight-ffmpeg-decode-v1' "
+        "AND NEW.result_json->>'checker'='verso-ffmpeg-decode-v1' "
         "AND NEW.result_json->>'output_sha256'=NEW.output_sha256 "
         "AND NEW.result_json->>'byte_size'=NEW.byte_size::text "
         "AND jsonb_typeof(NEW.result_json->'checks')='array' "

@@ -1,4 +1,4 @@
-from arclight.providers.text import MockTextProvider
+from app.providers.text import MockTextProvider
 
 
 def test_manual_versions_immutable_approved_reference_and_canvas(client, episode):
@@ -19,7 +19,7 @@ def test_manual_versions_immutable_approved_reference_and_canvas(client, episode
         ).status_code
         == 409
     )
-    from arclight.agents.contracts import ScriptContent
+    from app.agents.contracts import ScriptContent
 
     board = MockTextProvider().storyboard(ScriptContent.model_validate(content), 30000).model_dump()
     body = {"expected_version_no": 0, "script_version_id": second.json()["id"], "content": board}
@@ -75,7 +75,7 @@ def test_manual_versions_immutable_approved_reference_and_canvas(client, episode
 def test_workflow_content_cannot_bypass_version_bound_review(client, episode, settings):
     from uuid import UUID
 
-    from arclight.application.runtime import execute_run
+    from app.application.runtime import execute_run
 
     prefix = f"/api/v1/episodes/{episode['id']}"
     run = client.post(

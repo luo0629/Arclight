@@ -10,23 +10,23 @@ from test_collaboration import register
 from test_director_workflow import script
 from test_visual_bible import edit
 
-from arclight.application.agent_runtime_state import scope_for_run
-from arclight.application.agent_tools import (
+from app.application.agent_runtime_state import scope_for_run
+from app.application.agent_tools import (
     AgentToolContext,
     AgentToolRegistry,
     available_agent_tools,
     grant_agent_tools,
 )
-from arclight.application.shared_agent_reads import (
+from app.application.shared_agent_reads import (
     agent_tool_declarations,
     grant_professional_agent_tools,
     with_project_reads,
 )
-from arclight.domain.agent_state import initial_agent_state, transition_agent_step
-from arclight.domain.agent_tools import AgentToolGrantRequest
-from arclight.mcp.client import project_read_session
-from arclight.mcp.server import create_project_read_server
-from arclight.persistence.models import (
+from app.domain.agent_state import initial_agent_state, transition_agent_step
+from app.domain.agent_tools import AgentToolGrantRequest
+from app.mcp.client import project_read_session
+from app.mcp.server import create_project_read_server
+from app.persistence.models import (
     AgentToolInvocation,
     DependencyManifest,
     Episode,
@@ -35,9 +35,9 @@ from arclight.persistence.models import (
     WorkflowRun,
 )
 
-READ_SCRIPT = "arclight_read_content"
-READ_VISUAL = "arclight_read_visual_references"
-PREVIEW_IMPACT = "arclight_preview_change_impact"
+READ_SCRIPT = "verso_read_content"
+READ_VISUAL = "verso_read_visual_references"
+PREVIEW_IMPACT = "verso_preview_change_impact"
 
 
 def active_run(db, episode, workflow_type, stage):
@@ -140,7 +140,7 @@ def test_runtime_discovers_only_mcp_tools_granted_to_role_and_stage(
         registry = with_project_reads(registry)
         definitions = available_agent_tools(db, registry, run.id, role, actor, stage)
         declarations = agent_tool_declarations(definitions)
-        assert {tool.name for tool in declarations} == {f"arclight_{name}" for name in expected}
+        assert {tool.name for tool in declarations} == {f"verso_{name}" for name in expected}
         assert all(tool.parameters["additionalProperties"] is False for tool in declarations)
 
         kept = declarations[0].name
@@ -169,7 +169,7 @@ def test_private_mcp_checks_agent_scope_and_returns_read_only_evidence(client, e
         request = {"episode_id": episode_id, "version_id": approved["id"], "scene_no": 1}
         server = create_project_read_server(names, context=context)
         async with project_read_session(server) as session:
-            denied = await session.call_tool("arclight_read_production_status", {})
+            denied = await session.call_tool("verso_read_production_status", {})
             assert denied.is_error and denied.content[0].text == "AGENT_NOT_ALLOWED"
             tools = (await session.list_tools()).tools
             assert {tool.name for tool in tools} == set(names)

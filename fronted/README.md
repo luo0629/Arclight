@@ -1,4 +1,4 @@
-# Arclight 前端
+# Verso 前端
 
 前端使用 Next.js 16 App Router、React 19、TypeScript、shadcn/ui（Radix）、Tailwind CSS v4 和 React Flow。UI 组件、视觉样式及业务交互沿用原实现。
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-访问 `http://127.0.0.1:3000`。FastAPI 默认位于 `http://127.0.0.1:8000`，可用 `ARCLIGHT_API_PROXY` 更换地址；API 服务与 Worker 仍按仓库开发指南独立启动。
+访问 `http://127.0.0.1:3000`。FastAPI 默认位于 `http://127.0.0.1:8000`，可用 `VERSO_API_PROXY` 更换地址；API 服务与 Worker 仍按仓库开发指南独立启动。
 
 ```powershell
 npm run typecheck
@@ -26,7 +26,7 @@ npm run start
 # 开发模式
 npm run test:e2e
 # 正式构建模式（先运行 npm run build；CI 默认覆盖此模式）
-$env:ARCLIGHT_E2E_PRODUCTION = "1"
+$env:VERSO_E2E_PRODUCTION = "1"
 npm run test:e2e
 ```
 
@@ -97,7 +97,7 @@ FastAPI 仍负责认证和业务数据。浏览器保持访问同源 `/api/v1`�
 
 ## 部署
 
-本机正式运行使用 `npm run build` 和 `npm run start`。Docker 构建设置 `ARCLIGHT_STANDALONE=1`，生成 Next.js standalone 服务，并复制 `_next/static`；Compose 中 `frontend` 提供 Node.js 服务，`web` 保留 Nginx 网关和 8080 端口。Nginx 继续处理 API/健康检查代理、请求大小和账户限流，将页面与 Next.js 静态资源转发至 `frontend:3000`。
+本机正式运行使用 `npm run build` 和 `npm run start`。Docker 构建设置 `VERSO_STANDALONE=1`，生成 Next.js standalone 服务，并复制 `_next/static`；Compose 中 `frontend` 提供 Node.js 服务，`web` 保留 Nginx 网关和 8080 端口。Nginx 继续处理 API/健康检查代理、请求大小和账户限流，将页面与 Next.js 静态资源转发至 `frontend:3000`。
 
 Next.js 的 `proxy.ts` 为每个文档生成 CSP nonce，布局按请求渲染，让内联启动脚本在原有安全策略下运行；不通过全局放开内联脚本来绕过限制。Next.js 路由播报器也有 `alert` 角色，因此浏览器测试中的全局业务错误断言同时限定 `[data-slot="alert"]`。
 

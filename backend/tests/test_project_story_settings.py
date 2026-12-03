@@ -11,10 +11,10 @@ from sqlalchemy import MetaData, select
 from test_api_workflow import advance, review, start
 from test_collaboration import register
 
-from arclight.domain.project_settings import ProjectStorySettings
-from arclight.persistence.models import AuditEvent, Project, WorkflowRun
-from arclight.persistence.session import build_engine
-from arclight.providers.text import MockTextProvider, OpenAICompatibleTextProvider
+from app.domain.project_settings import ProjectStorySettings
+from app.persistence.models import AuditEvent, Project, WorkflowRun
+from app.persistence.session import build_engine
+from app.providers.text import MockTextProvider, OpenAICompatibleTextProvider
 
 BRIEF = {
     "description": "街角旧书店的故事",
@@ -190,9 +190,7 @@ def test_snapshot_retry_and_history_are_isolated(client, episode, settings, monk
                 raise RuntimeError("transient fake failure")
             return super().script(story, style, duration_ms, story_settings=story_settings)
 
-    monkeypatch.setattr(
-        "arclight.application.runtime.build_provider", lambda _: RecordingProvider()
-    )
+    monkeypatch.setattr("app.application.runtime.build_provider", lambda _: RecordingProvider())
     run_id = start(client, episode, key="brief-snapshot").json()["run_id"]
     failed = advance(client, settings, run_id)
     assert failed["status"] == "FAILED"
@@ -239,7 +237,7 @@ def test_legacy_run_without_brief_does_not_load_current_settings(
             calls.append((story, style, duration_ms))
             return super().script(story, style, duration_ms)
 
-    monkeypatch.setattr("arclight.application.runtime.build_provider", lambda _: LegacyProvider())
+    monkeypatch.setattr("app.application.runtime.build_provider", lambda _: LegacyProvider())
     assert advance(client, settings, run_id)["status"] == "WAITING_REVIEW"
     assert len(calls) == 1
 

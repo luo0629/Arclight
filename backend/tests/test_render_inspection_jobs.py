@@ -20,10 +20,10 @@ from sqlalchemy import select
 from test_collaboration import register
 from test_media_execution import recorded_children
 
-from arclight.application import render_execution, render_inspections
-from arclight.application.render_leases import claim
-from arclight.domain.render_inspections import RenderInspectionResult
-from arclight.persistence.models import (
+from app.application import render_execution, render_inspections
+from app.application.render_leases import claim
+from app.domain.render_inspections import RenderInspectionResult
+from app.persistence.models import (
     AssetVersion,
     Project,
     ProjectMember,
@@ -31,8 +31,8 @@ from arclight.persistence.models import (
     RenderInspection,
     StoredFile,
 )
-from arclight.storage.cleanup import snapshot
-from arclight.storage.objects import ObjectStorage
+from app.storage.cleanup import snapshot
+from app.storage.objects import ObjectStorage
 
 __all__ = ["job_case", "render_case", "review_case", "timeline_case", "recorded_children"]
 

@@ -5,10 +5,10 @@ from uuid import UUID
 import pytest
 from render_job_helpers import job_case, read, render_case, review_case, timeline_case
 
-from arclight.application.render_dispatch import candidates
-from arclight.application.rendering import execute_preview
-from arclight.core.errors import DomainError
-from arclight.workers import tasks
+from app.application.render_dispatch import candidates
+from app.application.rendering import execute_preview
+from app.core.errors import DomainError
+from app.workers import tasks
 
 __all__ = ["job_case", "render_case", "review_case", "timeline_case"]
 

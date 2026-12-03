@@ -9,9 +9,9 @@ from sqlalchemy.exc import DBAPIError
 from test_continuity_reviews import review_case
 from test_dependency_validation import registry_version
 
-from arclight.domain.timelines import TRACK_KINDS
-from arclight.persistence.models import AssetVersion, VisualAsset
-from arclight.persistence.timelines import Timeline, TimelineClip, TimelineClipAudio, TimelineTrack
+from app.domain.timelines import TRACK_KINDS
+from app.persistence.models import AssetVersion, VisualAsset
+from app.persistence.timelines import Timeline, TimelineClip, TimelineClipAudio, TimelineTrack
 
 __all__ = ["review_case"]
 

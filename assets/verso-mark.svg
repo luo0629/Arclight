@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" fill="none">
+  <rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="#292b24" />
+  <!-- Turned story page (recto in warm paper white) -->
+  <path d="M 11 9.5 C 11 8.67 11.67 8 12.5 8 H 22.5 L 30.5 16 V 30.5 C 30.5 31.33 29.83 32 29 32 H 12.5 C 11.67 32 11 31.33 11 30.5 Z" fill="#fdfdf9" />
+  <!-- Subtle cinema frame rule on page -->
+  <rect x="14.5" y="19.5" width="12.5" height="8" rx="1.6" fill="#292b24" fill-opacity="0.12" stroke="#292b24" stroke-opacity="0.35" stroke-width="1" />
+  <!-- Turned-down verso corner glowing in sunlit lime -->
+  <path d="M 22.5 8 L 30.5 16 H 24.5 C 23.4 16 22.5 15.1 22.5 14 Z" fill="#d6f64c" />
+  <!-- Editorial registration dot -->
+  <circle cx="16.5" cy="14" r="1.7" fill="#292b24" />
+</svg>

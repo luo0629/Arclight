@@ -11,12 +11,12 @@ from sqlalchemy.exc import DBAPIError
 from test_api_workflow import advance, review, start
 from test_human_reviews import decide, pending_review, resume
 
-from arclight.persistence.human_reviews import (
+from app.persistence.human_reviews import (
     HumanReviewDecision,
     HumanReviewRequest,
     HumanReviewResume,
 )
-from arclight.persistence.models import OutboxEvent
+from app.persistence.models import OutboxEvent
 
 
 def test_0049_roundtrip_keeps_existing_workflow_outbox(client, episode, migrated):
@@ -36,7 +36,7 @@ def test_0049_roundtrip_keeps_existing_workflow_outbox(client, episode, migrated
 def test_upgrade_resumes_pre_journal_text_pause_without_changing_original_identity(
     client, episode, settings, migrated, monkeypatch
 ):
-    from arclight.application import text_reviews
+    from app.application import text_reviews
 
     command.downgrade(migrated, "0048")
     with monkeypatch.context() as old_writer:

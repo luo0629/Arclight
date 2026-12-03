@@ -13,17 +13,17 @@ from test_collaboration import create_project, register
 from test_file_transfers import upload_payload, upload_to_s3
 from test_upload_completion import DECLARATION
 
-from arclight.application import storage_cleanup as cleanup
-from arclight.core.errors import DomainError
-from arclight.persistence.models import (
+from app.application import storage_cleanup as cleanup
+from app.core.errors import DomainError
+from app.persistence.models import (
     AssetSelectionLock,
     AssetVersion,
     StoredFile,
     UploadIntent,
     WorkflowRun,
 )
-from arclight.storage.cleanup import snapshot
-from arclight.storage.objects import ObjectStorage, initialize
+from app.storage.cleanup import snapshot
+from app.storage.objects import ObjectStorage, initialize
 
 
 @pytest.fixture(params=["local", "s3"])
@@ -32,13 +32,13 @@ def gc_setup(request, client, episode, tmp_path, monkeypatch):
     settings.asset_storage_path = tmp_path / "objects"
     settings.object_storage_backend = request.param
     if request.param == "s3":
-        endpoint = os.getenv("ARCLIGHT_TEST_S3_ENDPOINT")
+        endpoint = os.getenv("VERSO_TEST_S3_ENDPOINT")
         if not endpoint:
             pytest.skip("Requires isolated S3 test service")
         settings.s3_endpoint_url = endpoint
-        settings.s3_access_key = type(settings.s3_access_key)("arclight-test")
-        settings.s3_secret_key = type(settings.s3_secret_key)("arclight-test-secret")
-        settings.s3_bucket = "arclight-test-" + uuid4().hex
+        settings.s3_access_key = type(settings.s3_access_key)("verso-test")
+        settings.s3_secret_key = type(settings.s3_secret_key)("verso-test-secret")
+        settings.s3_bucket = "verso-test-" + uuid4().hex
     initialize(settings)
     clock = [datetime.now(UTC)]
     monkeypatch.setattr(cleanup, "utcnow", lambda: clock[0])
@@ -478,7 +478,7 @@ def test_local_scan_is_bounded_and_never_deletes_during_scan(client, gc_setup):
 def test_s3_replacement_after_final_head_never_deletes_new_version(
     client, gc_setup, monkeypatch, replacement
 ):
-    from arclight.storage import cleanup as adapter
+    from app.storage import cleanup as adapter
 
     settings, store, root, clock = gc_setup
     if store.client is None:
@@ -548,7 +548,7 @@ def test_hidden_orphan_versions_are_reclaimed_and_referenced_versions_retained(c
 
 
 def test_local_replacement_in_final_rename_is_restored(client, gc_setup, monkeypatch):
-    from arclight.storage import cleanup as adapter
+    from app.storage import cleanup as adapter
 
     settings, store, root, clock = gc_setup
     if store.client is not None:
@@ -571,7 +571,7 @@ def test_local_replacement_in_final_rename_is_restored(client, gc_setup, monkeyp
 
 
 def test_local_new_write_after_capture_survives_cleanup(client, gc_setup, monkeypatch):
-    from arclight.storage import cleanup as adapter
+    from app.storage import cleanup as adapter
 
     settings, store, root, clock = gc_setup
     if store.client is not None:
@@ -595,7 +595,7 @@ def test_local_new_write_after_capture_survives_cleanup(client, gc_setup, monkey
 def test_interrupted_local_capture_recovers_before_late_reference_check(
     client, gc_setup, monkeypatch
 ):
-    from arclight.storage import cleanup as adapter
+    from app.storage import cleanup as adapter
 
     settings, store, root, clock = gc_setup
     if store.client is not None:

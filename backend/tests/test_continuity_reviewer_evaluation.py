@@ -12,16 +12,16 @@ from test_continuity_reviewer import reviewer_case as reviewer_case
 from test_continuity_reviewer import run_review
 from test_continuity_rules import rules_storage as rules_storage
 
-from arclight.application.continuity_reviewer import resume_reviewer
-from arclight.application.gateway_accounting import latest_receipt, reconcile
-from arclight.domain.model_gateway import GatewayUsage
-from arclight.evaluation.benchmark_v1 import build_benchmark_v1
-from arclight.evaluation.continuity_reviewer_v1 import (
+from app.application.continuity_reviewer import resume_reviewer
+from app.application.gateway_accounting import latest_receipt, reconcile
+from app.domain.model_gateway import GatewayUsage
+from app.evaluation.benchmark_v1 import build_benchmark_v1
+from app.evaluation.continuity_reviewer_v1 import (
     REVIEW_CASE_IDS,
     REVIEW_MODES,
     build_continuity_reviewer_benchmark_v1,
 )
-from arclight.evaluation.contracts import (
+from app.evaluation.contracts import (
     AgentRole,
     CaseStatus,
     EvaluationObservation,
@@ -31,10 +31,10 @@ from arclight.evaluation.contracts import (
     UncertaintyLevel,
     UsageObservation,
 )
-from arclight.evaluation.runner import EvaluationRunner
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import WorkflowRun
+from app.evaluation.runner import EvaluationRunner
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import WorkflowRun
 
 
 @pytest.mark.parametrize(

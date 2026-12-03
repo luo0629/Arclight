@@ -11,13 +11,13 @@ from test_screenwriter_revision import install_revision
 from test_script_rewrite import body as rewrite_body
 from test_script_rewrite import start as start_rewrite
 
-from arclight.persistence.models import Review, Script, Storyboard
+from app.persistence.models import Review, Script, Storyboard
 
 
 def test_crash_after_saved_repair_rebuilds_from_receipt_before_publishing_once(
     client, episode, settings, model_service, monkeypatch
 ):
-    from arclight.application import screenwriter_revision as revision
+    from app.application import screenwriter_revision as revision
 
     sent, errors, ordinary_errors = install_revision(model_service, monkeypatch, settings)
     original = revision._round
@@ -54,7 +54,7 @@ def test_crash_after_saved_repair_rebuilds_from_receipt_before_publishing_once(
 def test_registered_revision_change_blocks_continuation_with_approved_history_preserved(
     client, episode, settings, model_service, monkeypatch
 ):
-    from arclight.application import production_versions as versions
+    from app.application import production_versions as versions
 
     sent, errors, ordinary_errors = install_revision(model_service, monkeypatch, settings)
     run_id = start(client, episode, revision_rounds=3)

@@ -17,10 +17,10 @@ from test_continuity_workflow import make_job, work_for
 from test_continuity_workflow_recovery import run_work
 from test_generation_candidates import candidates
 
-from arclight.application.commands import require_project
-from arclight.application.continuity_neighbors import selected_neighbor
-from arclight.application.continuity_workflow import queue_pending_reviews
-from arclight.persistence.models import AssetVersion, VisualAsset, WorkflowEvent, WorkflowRun
+from app.application.commands import require_project
+from app.application.continuity_neighbors import selected_neighbor
+from app.application.continuity_workflow import queue_pending_reviews
+from app.persistence.models import AssetVersion, VisualAsset, WorkflowEvent, WorkflowRun
 
 
 def test_postgres_selection_locks_run_before_project_and_finishes_once(

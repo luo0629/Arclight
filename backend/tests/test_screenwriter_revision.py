@@ -17,13 +17,13 @@ from test_script_rewrite import body as rewrite_body
 from test_script_rewrite import source as rewrite_source
 from test_script_rewrite import start as start_rewrite
 
-from arclight.agents.script_rewrite import RewriteRequest
-from arclight.application.rewrite_content import content_hash
-from arclight.domain.screenwriter_revision import CHECKS, PATCH_TOOL, ScriptCritique
-from arclight.main import create_app
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction, AgentLoopQuestion
-from arclight.persistence.models import Review, Script, Storyboard
+from app.agents.script_rewrite import RewriteRequest
+from app.application.rewrite_content import content_hash
+from app.domain.screenwriter_revision import CHECKS, PATCH_TOOL, ScriptCritique
+from app.main import create_app
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction, AgentLoopQuestion
+from app.persistence.models import Review, Script, Storyboard
 
 
 def install_revision(
@@ -484,9 +484,7 @@ def test_critique_loop_has_its_own_limit_and_keeps_the_failed_check_receipt(
     def limit_critique(payload):
         seed = json.loads(payload["messages"][1]["content"]).get("data", {})
         if seed.get("phase") == "CRITIQUE_SCRIPT":
-            monkeypatch.setattr(
-                "arclight.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1
-            )
+            monkeypatch.setattr("app.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
 
     sent, errors, ordinary_errors = install_revision(
         model_service,

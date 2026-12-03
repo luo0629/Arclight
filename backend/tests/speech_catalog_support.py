@@ -2,7 +2,7 @@
 
 import httpx
 
-from arclight.providers.speech_catalog_documents import (
+from app.providers.speech_catalog_documents import (
     OPENAI_VOICE_DOCUMENT,
     QWEN_VOICE_DOCUMENT,
     SILICONFLOW_VOICE_DOCUMENT,

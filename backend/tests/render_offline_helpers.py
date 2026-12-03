@@ -18,8 +18,8 @@ from test_render_captions import caption_font
 from test_render_mixing import tone
 from test_timeline_saves import saved_timeline
 
-from arclight.persistence.models import AssetVersion, StoredFile
-from arclight.storage.objects import ObjectStorage
+from app.persistence.models import AssetVersion, StoredFile
+from app.storage.objects import ObjectStorage
 
 __all__ = ["audio_case", "render_case", "review_case", "timeline_case"]
 DATASET = "render-offline/1"

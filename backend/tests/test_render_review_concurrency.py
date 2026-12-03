@@ -15,12 +15,12 @@ from render_manifest_helpers import render_case, review_case, timeline_case
 from sqlalchemy import func, select
 from test_concurrency import race, require_postgres
 
-from arclight.main import create_app
-from arclight.persistence.human_reviews import (
+from app.main import create_app
+from app.persistence.human_reviews import (
     HumanReviewDecision,
     HumanReviewResume,
 )
-from arclight.persistence.models import AuditEvent
+from app.persistence.models import AuditEvent
 
 __all__ = ["render_case", "review_case", "timeline_case"]
 

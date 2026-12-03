@@ -19,13 +19,13 @@ from render_manifest_helpers import audio_case, render_case, review_case, stored
 from sqlalchemy import func, select
 from test_timeline_saves import duration_edit
 
-from arclight.application import render_manifests
-from arclight.application.render_plans import build_plan
-from arclight.domain.render_manifests import RenderManifestSnapshot
-from arclight.media.execution import command_for
-from arclight.media.render_plan import MAX_FRAMES, MAX_PIXEL_FRAMES, RenderPlan
-from arclight.media.versions import renderer_software
-from arclight.persistence.models import Project, RenderExecution, RenderJob
+from app.application import render_manifests
+from app.application.render_plans import build_plan
+from app.domain.render_manifests import RenderManifestSnapshot
+from app.media.execution import command_for
+from app.media.render_plan import MAX_FRAMES, MAX_PIXEL_FRAMES, RenderPlan
+from app.media.versions import renderer_software
+from app.persistence.models import Project, RenderExecution, RenderJob
 
 __all__ = ["audio_case", "render_case", "review_case", "timeline_case"]
 
@@ -109,7 +109,7 @@ def test_public_submission_rejects_audio_decoder_work_before_creating_execution(
 def test_historical_software_manifest_remains_readable_but_cannot_execute(
     client, render_case, monkeypatch
 ):
-    old = renderer_software().model_copy(update={"renderer_version": "arclight-pyav/1"})
+    old = renderer_software().model_copy(update={"renderer_version": "verso-pyav/1"})
     with monkeypatch.context() as patch:
         patch.setattr(render_manifests, "renderer_software", lambda: old)
         manifest, _ = ready_manifest(client, render_case)

@@ -9,11 +9,11 @@ from test_agent_model import model_service as model_service
 from test_art_review_workflow import decide
 from test_art_workflow import drive, progress, proposal
 
-from arclight.application.agent_external_waits import queue_ready_external
-from arclight.application.art_concept_jobs import concept_jobs, concept_origin
-from arclight.main import create_app
-from arclight.persistence.art_proposals import ArtApprovedVersion
-from arclight.persistence.models import AssetVersion, VisualAsset, WorkflowRun
+from app.application.agent_external_waits import queue_ready_external
+from app.application.art_concept_jobs import concept_jobs, concept_origin
+from app.main import create_app
+from app.persistence.art_proposals import ArtApprovedVersion
+from app.persistence.models import AssetVersion, VisualAsset, WorkflowRun
 
 
 def test_two_concept_rounds_wait_restart_compare_revise_and_approve_exact_references(

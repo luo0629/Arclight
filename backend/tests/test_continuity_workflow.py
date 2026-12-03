@@ -14,13 +14,13 @@ from test_continuity_selection import approve, target_rows
 from test_generation_candidates import candidates, deliver, ingest
 from test_generation_jobs import capture_ok, payload
 
-from arclight.application.continuity_review_store import REVIEW_RESOURCE
-from arclight.application.continuity_workflow import queue_pending_reviews
-from arclight.application.runtime import execute_run
-from arclight.persistence.models import GenerationAttempt, VersionBinding
-from arclight.providers.media_outputs import MediaOutput
-from arclight.providers.media_submission import MockMediaSubmissionProvider
-from arclight.workers import tasks
+from app.application.continuity_review_store import REVIEW_RESOURCE
+from app.application.continuity_workflow import queue_pending_reviews
+from app.application.runtime import execute_run
+from app.persistence.models import GenerationAttempt, VersionBinding
+from app.providers.media_outputs import MediaOutput
+from app.providers.media_submission import MockMediaSubmissionProvider
+from app.workers import tasks
 
 
 class BatchImages(FixedImageProvider):
@@ -81,7 +81,7 @@ def test_normal_worker_reviews_each_checked_batch_candidate(
         if legacy:
             # Seed an old frozen manifest without reopening the old request contract.
             historical.setattr(
-                "arclight.application.continuity_workflow.freeze_review_binding", lambda *_: None
+                "app.application.continuity_workflow.freeze_review_binding", lambda *_: None
             )
         job, _ = make_job(
             client, episode, reviewer_case, count=2, legacy=legacy, import_images=False
@@ -210,11 +210,11 @@ def test_archived_context_binding_projects_onto_one_current_request_without_muta
 ):
     from copy import deepcopy
 
-    from arclight.application.continuity_workflow import (
+    from app.application.continuity_workflow import (
         frozen_review_binding,
         generation_spec_for_new_job,
     )
-    from arclight.domain.generation_requests import GenerationCreate
+    from app.domain.generation_requests import GenerationCreate
 
     body = bound_body(episode, reviewer_case, legacy=True)
     context = {"generation": body["spec"]}

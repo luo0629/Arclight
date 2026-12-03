@@ -15,11 +15,11 @@ from test_script_rewrite import body as rewrite_body
 from test_script_rewrite import source as rewrite_source
 from test_script_rewrite import start as start_rewrite
 
-from arclight.application.gateway_accounting import latest_receipt, reconcile
-from arclight.domain.model_gateway import GatewayUsage
-from arclight.domain.screenwriter_revision import PATCH_TOOL
-from arclight.evaluation.benchmark_v1 import build_benchmark_v1
-from arclight.evaluation.contracts import (
+from app.application.gateway_accounting import latest_receipt, reconcile
+from app.domain.model_gateway import GatewayUsage
+from app.domain.screenwriter_revision import PATCH_TOOL
+from app.evaluation.benchmark_v1 import build_benchmark_v1
+from app.evaluation.contracts import (
     AgentRole,
     CaseStatus,
     EvaluationObservation,
@@ -29,14 +29,14 @@ from arclight.evaluation.contracts import (
     UncertaintyLevel,
     UsageObservation,
 )
-from arclight.evaluation.runner import EvaluationRunner
-from arclight.evaluation.screenwriter_revision_v1 import (
+from app.evaluation.runner import EvaluationRunner
+from app.evaluation.screenwriter_revision_v1 import (
     REVISION_CASE_IDS,
     build_revision_benchmark_v1,
 )
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import AgentToolInvocation, Script, WorkflowRun
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import AgentToolInvocation, Script, WorkflowRun
 
 
 def test_revision_offline_subset_observes_real_tools_patches_recovery_and_escalation(

@@ -20,10 +20,10 @@ from test_native_media_integration import (
 )
 from test_text_contract_v2 import save_script
 
-from arclight.application.generation_artifacts import import_attempt
-from arclight.persistence.audio_production import AudioLineBinding
-from arclight.persistence.audio_tts import AudioTTSRequest
-from arclight.persistence.models import (
+from app.application.generation_artifacts import import_attempt
+from app.persistence.audio_production import AudioLineBinding
+from app.persistence.audio_tts import AudioTTSRequest
+from app.persistence.models import (
     AssetVersion,
     DependencyManifest,
     FileRegistration,
@@ -204,8 +204,8 @@ def test_tts_creation_replay_keeps_budget_and_frozen_voice_after_new_defaults(
 def test_tts_freezes_deployment_execution_policy_and_replay_preserves_it(
     client, settings, tts_case
 ):
-    from arclight.domain.generation_scheduling import ExecutionPolicy
-    from arclight.persistence.generation_scheduling import GenerationSchedule
+    from app.domain.generation_scheduling import ExecutionPolicy
+    from app.persistence.generation_scheduling import GenerationSchedule
 
     policy = ExecutionPolicy(
         retry_errors=frozenset(),
@@ -300,8 +300,8 @@ def test_native_dialogue_flow_reuses_each_existing_tts_protocol(
 def test_postgres_duplicate_tts_operations_have_one_job_or_exact_version(
     client, settings, tts_case, operation
 ):
-    from arclight.application.audio_tts import create_tts, register_result, require_tts
-    from arclight.domain.audio_tts import AudioTTSCreate, AudioTTSRegister
+    from app.application.audio_tts import create_tts, register_result, require_tts
+    from app.domain.audio_tts import AudioTTSCreate, AudioTTSRegister
 
     factory = client.app.state.session_factory
     with factory() as db:

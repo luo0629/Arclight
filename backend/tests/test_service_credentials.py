@@ -17,24 +17,24 @@ from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import DBAPIError
 from test_model_services import account, profile
 
-from arclight.application.model_services import run_settings, text_snapshot
-from arclight.application.service_credentials import (
+from app.application.model_services import run_settings, text_snapshot
+from app.application.service_credentials import (
     key_state,
     read_credential,
     rotate_credentials,
     store_credential,
     verify_credentials,
 )
-from arclight.core.config import Settings
-from arclight.core.errors import DomainError
-from arclight.core.service_keys import keyring
-from arclight.persistence.models import (
+from app.core.config import Settings
+from app.core.errors import DomainError
+from app.core.service_keys import keyring
+from app.persistence.models import (
     ServiceAudit,
     ServiceCredential,
     ServiceKeyState,
     WorkflowRun,
 )
-from arclight.persistence.session import build_engine, session_factory
+from app.persistence.session import build_engine, session_factory
 
 
 def new_key():
@@ -43,9 +43,9 @@ def new_key():
 
 def test_environment_and_secret_file_injection(monkeypatch, tmp_path):
     active, previous = new_key(), new_key()
-    monkeypatch.setenv("ARCLIGHT_SERVICE_ENCRYPTION_KEY", active.get_secret_value())
+    monkeypatch.setenv("VERSO_SERVICE_ENCRYPTION_KEY", active.get_secret_value())
     monkeypatch.setenv(
-        "ARCLIGHT_SERVICE_ENCRYPTION_PREVIOUS_KEYS", json.dumps([previous.get_secret_value()])
+        "VERSO_SERVICE_ENCRYPTION_PREVIOUS_KEYS", json.dumps([previous.get_secret_value()])
     )
     direct = Settings(_env_file=None)
     token = Fernet(previous.get_secret_value()).encrypt(b"test-secret").decode()
@@ -53,10 +53,10 @@ def test_environment_and_secret_file_injection(monkeypatch, tmp_path):
     active_file, previous_file = tmp_path / "active", tmp_path / "previous.json"
     active_file.write_text(active.get_secret_value() + "\n", encoding="utf-8")
     previous_file.write_text(json.dumps([previous.get_secret_value()]), encoding="utf-8")
-    monkeypatch.setenv("ARCLIGHT_SERVICE_ENCRYPTION_KEY", "")
-    monkeypatch.setenv("ARCLIGHT_SERVICE_ENCRYPTION_PREVIOUS_KEYS", "[]")
-    monkeypatch.setenv("ARCLIGHT_SERVICE_ENCRYPTION_KEY_FILE", str(active_file))
-    monkeypatch.setenv("ARCLIGHT_SERVICE_ENCRYPTION_PREVIOUS_KEYS_FILE", str(previous_file))
+    monkeypatch.setenv("VERSO_SERVICE_ENCRYPTION_KEY", "")
+    monkeypatch.setenv("VERSO_SERVICE_ENCRYPTION_PREVIOUS_KEYS", "[]")
+    monkeypatch.setenv("VERSO_SERVICE_ENCRYPTION_KEY_FILE", str(active_file))
+    monkeypatch.setenv("VERSO_SERVICE_ENCRYPTION_PREVIOUS_KEYS_FILE", str(previous_file))
     mounted = Settings(_env_file=None)
     assert keyring(mounted).decrypt(token) == "test-secret"
     assert keyring(mounted).key_id == keyring(direct).key_id
@@ -323,7 +323,7 @@ def test_secret_file_and_database_backup_restore_drill(tmp_path):
 
 
 def test_operator_cli_never_prints_driver_parameters(monkeypatch, capsys):
-    from arclight.workers import service_keys
+    from app.workers import service_keys
 
     monkeypatch.setattr("sys.argv", ["service_keys", "check"])
     monkeypatch.setattr(service_keys, "get_settings", lambda: Settings(_env_file=None))

@@ -6,9 +6,9 @@ from uuid import UUID
 import sqlalchemy as sa
 from alembic import context, op
 
-from arclight.core.config import get_settings
-from arclight.core.errors import DomainError
-from arclight.storage.objects import ObjectStorage
+from app.core.config import get_settings
+from app.core.errors import DomainError
+from app.storage.objects import ObjectStorage
 
 revision = "0026"
 down_revision = "0025"

@@ -21,26 +21,26 @@ from test_generation_jobs import base, capture, capture_ok
 from test_generation_leases import expire
 from test_generation_reconciliation import QueryFake, query
 
-from arclight.application import generation_leases as leases
-from arclight.application.generation_delivery import consume_dispatch
-from arclight.application.generation_events import publish_dispatches
-from arclight.application.generation_recovery import recover_job
-from arclight.application.generation_state import find_job
-from arclight.core.config import Settings
-from arclight.domain.generation_scheduling import ERROR_CATEGORIES, ExecutionPolicy
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.persistence.generation_scheduling import (
+from app.application import generation_leases as leases
+from app.application.generation_delivery import consume_dispatch
+from app.application.generation_events import publish_dispatches
+from app.application.generation_recovery import recover_job
+from app.application.generation_state import find_job
+from app.core.config import Settings
+from app.domain.generation_scheduling import ERROR_CATEGORIES, ExecutionPolicy
+from app.domain.model_gateway import GatewayPolicy
+from app.persistence.generation_scheduling import (
     GenerationCall,
     GenerationDeadLetter,
     GenerationReplay,
     GenerationSchedule,
 )
-from arclight.persistence.models import ProjectMember
-from arclight.providers.media_cancel import CancellationReceipt
-from arclight.providers.media_capabilities import MOCK_CAPABILITIES
-from arclight.providers.media_io import bounded_call
-from arclight.providers.media_query import QueryReceipt
-from arclight.providers.media_submission import SubmissionReceipt
+from app.persistence.models import ProjectMember
+from app.providers.media_cancel import CancellationReceipt
+from app.providers.media_capabilities import MOCK_CAPABILITIES
+from app.providers.media_io import bounded_call
+from app.providers.media_query import QueryReceipt
+from app.providers.media_submission import SubmissionReceipt
 
 
 def configure(client, **values):
@@ -100,7 +100,7 @@ def test_policy_rejects_invalid_or_unbounded_configuration(values):
 
 
 def test_environment_policy_and_exponential_cap(monkeypatch):
-    monkeypatch.setenv("ARCLIGHT_MEDIA_EXECUTION_POLICY", '{"retry_max_seconds":5}')
+    monkeypatch.setenv("VERSO_MEDIA_EXECUTION_POLICY", '{"retry_max_seconds":5}')
     policy = Settings(_env_file=None).media_execution_policy
     assert policy.retry_max_seconds == 5
     assert [policy.backoff(n) for n in (1, 2, 3, 20)] == [2, 4, 5, 5]
@@ -541,7 +541,9 @@ def test_database_guards_and_migration_preserve_diagnostics(client, episode, mig
     ):
         with pytest.raises(DBAPIError, match="IMMUTABLE_HISTORY"), factory.begin() as db:
             db.execute(update(model).values(**changes))
-    with pytest.raises(RuntimeError, match="Generation history exists"):
+    with pytest.raises(
+        RuntimeError, match="Generation history exists|Unpriced text history exists"
+    ):
         command.downgrade(migrated, "0033")
     command.check(migrated)
     with factory() as db:
@@ -644,7 +646,7 @@ def test_cancel_can_lose_to_authoritative_success(client, episode):
         def cancel(self, _):
             return CancellationReceipt(status="REQUESTED")
 
-    from arclight.domain.generation_requests import GenerationResult
+    from app.domain.generation_requests import GenerationResult
 
     query_provider = QueryFake(
         QueryReceipt(status="SUCCEEDED", result=GenerationResult(output_handles=["late-success"]))
@@ -675,7 +677,7 @@ def test_sequential_jobs_are_not_counted_as_a_creator_quota(client, episode):
 def test_scheduler_postgres_offline_sql_and_refused_offline_downgrade(migrated):
     output = io.StringIO()
     configuration = Config(str(migrated.config_file_name), output_buffer=output)
-    configuration.attributes["database_url"] = "postgresql+psycopg://unused/arclight_test"
+    configuration.attributes["database_url"] = "postgresql+psycopg://unused/verso_test"
     command.upgrade(configuration, "0033:0034", sql=True)
     sql = output.getvalue()
     assert "generation_scheduler_gate" in sql and "generation_replays" in sql

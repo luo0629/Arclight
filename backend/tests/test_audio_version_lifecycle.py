@@ -18,11 +18,11 @@ from test_audio_tts_output import output_voice, wave_data
 from test_media_validation import wave_bytes as silent_wave
 from test_model_services import account
 
-from arclight.application.dependencies import attach_output
-from arclight.application.render_inputs import file_storage
-from arclight.persistence.audio_production import AudioLineBinding
-from arclight.persistence.models import AssetVersion, ProjectMember, StoredFile
-from arclight.storage.objects import ObjectStorage
+from app.application.dependencies import attach_output
+from app.application.render_inputs import file_storage
+from app.persistence.audio_production import AudioLineBinding
+from app.persistence.models import AssetVersion, ProjectMember, StoredFile
+from app.storage.objects import ObjectStorage
 
 __all__ = ["tts_case"]
 

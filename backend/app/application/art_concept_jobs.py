@@ -1,0 +1,123 @@
+"""Authoritative links from a frozen art plan to original generation jobs."""
+
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.errors import DomainError
+from app.domain.art_concepts import CONCEPT_WORKFLOW_VERSION, ArtConceptPlan
+from app.domain.versions import digest
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.generation import GenerationJob
+from app.persistence.generation_candidates import GenerationCandidate
+from app.persistence.models import AssetVersion, DependencyManifest, WorkflowRun
+
+
+def concept_origin(db: Session, job: GenerationJob) -> dict | None:
+    manifest = db.get(DependencyManifest, job.input_manifest_id)
+    origin = manifest.snapshot_json.get("context", {}).get("art_concept") if manifest else None
+    if not isinstance(origin, dict):
+        return None
+    try:
+        run = db.get(WorkflowRun, UUID(origin["run_id"]))
+        control = db.get(AgentRunLimit, run.id) if run else None
+        frozen = run.input_json["art_direction"]["concept"] if run else None
+        plan = ArtConceptPlan.model_validate(frozen["plan"]) if frozen else None
+    except (KeyError, ValueError, TypeError):
+        return None
+    if (
+        run is None
+        or control is None
+        or plan is None
+        or run.workflow_version != CONCEPT_WORKFLOW_VERSION
+        or origin.get("plan_sha256") != digest(frozen)
+        or origin.get("root_run_id") != str(control.root_run_id)
+        or job.episode_id != run.episode_id
+        or job.project_id != control.project_id
+        or job.created_by != control.actor_id
+        or job.target_asset_id is not None
+        or job.target_type != plan.target_type
+        or job.task_type != "IMAGE"
+        or job.idempotency_key != f"art-concept:{run.id}:{origin.get('round_no')}"
+    ):
+        return None
+    return origin
+
+
+def concept_jobs(db: Session, *, run_id: UUID | None = None, root_run_id: UUID | None = None):
+    statement = select(GenerationJob).join(
+        DependencyManifest, DependencyManifest.id == GenerationJob.input_manifest_id
+    )
+    context = DependencyManifest.snapshot_json["context"]["art_concept"]
+    if run_id is not None:
+        statement = statement.where(context["run_id"].as_string() == str(run_id))
+    if root_run_id is not None:
+        statement = statement.where(context["root_run_id"].as_string() == str(root_run_id))
+    return [
+        job
+        for job in db.scalars(statement.order_by(GenerationJob.created_at, GenerationJob.id))
+        if concept_origin(db, job) is not None
+    ]
+
+
+def require_concept_job(db: Session, run_id: UUID, job_id: UUID) -> GenerationJob:
+    job = db.get(GenerationJob, job_id, populate_existing=True)
+    origin = concept_origin(db, job) if job else None
+    if job is None or origin is None or origin["run_id"] != str(run_id):
+        raise DomainError("NOT_FOUND", "概念图任务不属于当前冻结美术运行", 404)
+    return job
+
+
+def validate_concept_execution(db: Session, job: GenerationJob) -> None:
+    origin = concept_origin(db, job)
+    if origin is None:
+        manifest = db.get(DependencyManifest, job.input_manifest_id)
+        if manifest and "art_concept" in manifest.snapshot_json.get("context", {}):
+            raise DomainError("ART_CONCEPT_INPUT_CHANGED", "原受控概念图来源或冻结输入已失效", 409)
+        return
+    from app.application.agent_limits import validate_agent_execution
+    from app.persistence.models import AgentToolGrant
+
+    run_id = UUID(origin["run_id"])
+    validate_agent_execution(db, run_id, "storyboard")
+    grant = db.scalar(
+        select(AgentToolGrant).where(
+            AgentToolGrant.run_id == run_id, AgentToolGrant.agent_name == "art_director"
+        )
+    )
+    if (
+        grant is None
+        or grant.actor_id != job.created_by
+        or not {"request_art_concepts", "observe_art_concepts"} <= set(grant.allowed_tools_json)
+    ):
+        raise DomainError("USER_NOT_AUTHORIZED", "原概念图生成授权已撤销", 403)
+
+
+def concept_round(db: Session, job: GenerationJob) -> dict:
+    uncertain = job.status in {"RESULT_UNKNOWN", "RECONCILING", "MANUAL_REVIEW"}
+    candidates = []
+    for candidate in db.scalars(
+        select(GenerationCandidate)
+        .where(GenerationCandidate.job_id == job.id, GenerationCandidate.source == "GENERATED")
+        .order_by(GenerationCandidate.ordinal)
+    ):
+        version = (
+            db.get(AssetVersion, candidate.asset_version_id) if candidate.asset_version_id else None
+        )
+        candidates.append(
+            {
+                "ordinal": candidate.ordinal,
+                "asset_id": str(version.asset_id) if version else None,
+                "asset_version_id": str(version.id) if version else None,
+                "status": version.status if version else None,
+                "error_code": candidate.error_code,
+            }
+        )
+    return {
+        "job_id": str(job.id),
+        "status": job.status,
+        **(concept_origin(db, job) or {}),
+        "outcome_uncertain": uncertain,
+        "candidates": candidates,
+    }

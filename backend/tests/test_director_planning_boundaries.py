@@ -18,12 +18,12 @@ from test_screenwriter_creation import run_once
 from test_screenwriter_creation import start as start_writer
 from test_text_contract_v2 import make_asset, save_script
 
-from arclight.application import director_planning as planning
-from arclight.core.errors import DomainError
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.models import AssetVersion, GenerationJob, Script
-from arclight.providers.media_capabilities import MOCK_CAPABILITIES
-from arclight.providers.text import MockTextProvider
+from app.application import director_planning as planning
+from app.core.errors import DomainError
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.models import AssetVersion, GenerationJob, Script
+from app.providers.media_capabilities import MOCK_CAPABILITIES
+from app.providers.text import MockTextProvider
 
 
 @pytest.mark.parametrize("supports_seed", [True, False])
@@ -34,7 +34,7 @@ def test_capability_feedback_selects_exact_asset_or_missing_reference_and_human(
         ref = make_asset(db, episode["project_id"], "SCENE")
     profile = MOCK_CAPABILITIES.model_copy(update={"supports_seed": supports_seed})
     monkeypatch.setattr(
-        "arclight.application.director_research.resolve_capabilities", lambda *args: profile
+        "app.application.director_research.resolve_capabilities", lambda *args: profile
     )
     run_id, actor, _ = prepare(client, episode, settings)
     branches = []
@@ -166,7 +166,7 @@ def test_original_dual_review_run_uses_its_approved_deferred_script(
             raise RuntimeError("director fixture paused before legacy generation")
 
     monkeypatch.setattr(
-        "arclight.application.screenwriter_execution.build_provider", lambda _: PendingDirector()
+        "app.application.screenwriter_execution.build_provider", lambda _: PendingDirector()
     )
     assert run_once(client, settings, run_id)["status"] == "FAILED"
     assert client.post(f"/api/v1/runs/{run_id}/retry").status_code == 202

@@ -18,9 +18,9 @@ from test_director_revision import (
 from test_screenwriter_creation import run_once
 from test_screenwriter_research import add_episode
 
-from arclight.application.gateway_accounting import latest_receipt, reconcile
-from arclight.domain.model_gateway import GatewayUsage
-from arclight.evaluation.contracts import (
+from app.application.gateway_accounting import latest_receipt, reconcile
+from app.domain.model_gateway import GatewayUsage
+from app.evaluation.contracts import (
     AgentRole,
     CaseStatus,
     EvaluationObservation,
@@ -30,16 +30,16 @@ from arclight.evaluation.contracts import (
     UncertaintyLevel,
     UsageObservation,
 )
-from arclight.evaluation.director_creation_v1 import build_director_creation_benchmark_v1
-from arclight.evaluation.director_planning_v1 import SOURCE_ALIASES
-from arclight.evaluation.director_revision_v1 import (
+from app.evaluation.director_creation_v1 import build_director_creation_benchmark_v1
+from app.evaluation.director_planning_v1 import SOURCE_ALIASES
+from app.evaluation.director_revision_v1 import (
     REVISION_CASE_IDS,
     build_director_revision_benchmark_v1,
 )
-from arclight.evaluation.runner import EvaluationRunner
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import Storyboard, WorkflowRun
+from app.evaluation.runner import EvaluationRunner
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import Storyboard, WorkflowRun
 
 
 def test_director_iteration_offline_subset_uses_real_feedback_and_frozen_repair_counts(

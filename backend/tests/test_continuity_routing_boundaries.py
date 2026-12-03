@@ -11,13 +11,13 @@ from test_continuity_reviewer import run_review
 from test_continuity_routing import route, route_counts
 from test_continuity_rules import rules_storage as rules_storage
 
-from arclight.application.production_event_handlers import HANDLERS, ReviewStageHandler
-from arclight.application.production_events import consume_stage_event
-from arclight.core.errors import DomainError
-from arclight.domain.production_events import StageEvent
-from arclight.domain.versions import digest
-from arclight.persistence.models import AuditEvent, WorkflowRun
-from arclight.persistence.production_events import ProductionEvent, ProductionEventReceipt
+from app.application.production_event_handlers import HANDLERS, ReviewStageHandler
+from app.application.production_events import consume_stage_event
+from app.core.errors import DomainError
+from app.domain.production_events import StageEvent
+from app.domain.versions import digest
+from app.persistence.models import AuditEvent, WorkflowRun
+from app.persistence.production_events import ProductionEvent, ProductionEventReceipt
 
 
 def test_delayed_result_after_cancellation_cannot_open_admission(
@@ -127,13 +127,13 @@ def test_reserved_human_identity_can_use_shared_service_without_rewriting_admiss
     from copy import deepcopy
     from uuid import UUID
 
-    from arclight.application.continuity_routing import read_routed_review
-    from arclight.application.continuity_selection import require_shot_review
-    from arclight.application.human_reviews import ReviewHandler, request_review
-    from arclight.domain.continuity_routing import human_review_key
-    from arclight.domain.continuity_selection import ADMISSION_RESOURCE, HUMAN_REVIEW_HANDLER
-    from arclight.domain.human_reviews import ReviewSnapshot
-    from arclight.persistence.models import AssetVersion, VersionBinding
+    from app.application.continuity_routing import read_routed_review
+    from app.application.continuity_selection import require_shot_review
+    from app.application.human_reviews import ReviewHandler, request_review
+    from app.domain.continuity_routing import human_review_key
+    from app.domain.continuity_selection import ADMISSION_RESOURCE, HUMAN_REVIEW_HANDLER
+    from app.domain.human_reviews import ReviewSnapshot
+    from app.persistence.models import AssetVersion, VersionBinding
 
     install_reviewer_model(model_service, dynamic=False, difference=("STATE", "HIGH"))
     outcome = run_review(client, settings, reviewer_case)

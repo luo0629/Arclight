@@ -19,11 +19,11 @@ from test_video_candidates import formal_video_case as formal_video_case  # noqa
 from test_video_review_admission import lifecycle
 from test_video_review_admission import reviewed_video as reviewed_video  # noqa: F401
 
-from arclight.application.continuity_workflow import queue_pending_reviews
-from arclight.application.generation_artifacts import import_attempt
-from arclight.application.generation_reconciliation import mark_result_unknown
-from arclight.application.runtime import execute_run
-from arclight.persistence.models import AssetVersion, DependencyManifest, WorkflowRun
+from app.application.continuity_workflow import queue_pending_reviews
+from app.application.generation_artifacts import import_attempt
+from app.application.generation_reconciliation import mark_result_unknown
+from app.application.runtime import execute_run
+from app.persistence.models import AssetVersion, DependencyManifest, WorkflowRun
 
 CATEGORIES = (
     "identity_and_costume",

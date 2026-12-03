@@ -200,31 +200,31 @@ def test_environment(plan: Plan) -> tuple[dict[str, str], list[str]]:
     environment = {
         k: v
         for k, v in os.environ.items()
-        if not k.startswith(("ARCLIGHT_", "PLAYWRIGHT_JSON_OUTPUT_"))
+        if not k.startswith(("VERSO_", "PLAYWRIGHT_JSON_OUTPUT_"))
     }
-    environment.update(PYTEST_ADDOPTS="", ARCLIGHT_PROVIDER="mock", ARCLIGHT_ENVIRONMENT="test")
+    environment.update(PYTEST_ADDOPTS="", VERSO_PROVIDER="mock", VERSO_ENVIRONMENT="test")
     issues = []
     requirements = {}
     if set(plan.risks) & {"migration", "concurrency"} or plan.database in {"postgres", "both"}:
-        requirements["ARCLIGHT_TEST_DATABASE_URL"] = "PostgreSQL arclight_test database"
+        requirements["VERSO_TEST_DATABASE_URL"] = "PostgreSQL verso_test database"
     if "storage" in plan.risks:
-        requirements["ARCLIGHT_TEST_S3_ENDPOINT"] = "dedicated S3 test service"
+        requirements["VERSO_TEST_S3_ENDPOINT"] = "dedicated S3 test service"
     if "broker" in plan.risks:
-        requirements["ARCLIGHT_TEST_REDIS_URL"] = "loopback Redis database 15"
+        requirements["VERSO_TEST_REDIS_URL"] = "loopback Redis database 15"
     for name, label in requirements.items():
         value = os.environ.get(name, "")
         if not value:
-            if name == "ARCLIGHT_TEST_DATABASE_URL" and plan.database in {"postgres", "both"}:
+            if name == "VERSO_TEST_DATABASE_URL" and plan.database in {"postgres", "both"}:
                 issues.append(
                     f"Missing {name}: {label}; no test services are started automatically"
                 )
             continue
         parsed = urlsplit(value)
-        if name == "ARCLIGHT_TEST_DATABASE_URL" and (
-            parsed.scheme != "postgresql+psycopg" or parsed.path != "/arclight_test"
+        if name == "VERSO_TEST_DATABASE_URL" and (
+            parsed.scheme != "postgresql+psycopg" or parsed.path != "/verso_test"
         ):
-            issues.append("PostgreSQL checks require the dedicated arclight_test database")
-        elif name == "ARCLIGHT_TEST_REDIS_URL" and (
+            issues.append("PostgreSQL checks require the dedicated verso_test database")
+        elif name == "VERSO_TEST_REDIS_URL" and (
             parsed.hostname not in {"localhost", "127.0.0.1"} or parsed.path != "/15"
         ):
             issues.append("Redis checks require loopback and dedicated database /15")
@@ -242,7 +242,7 @@ def selected_databases(plan: Plan, environment: dict[str, str]) -> tuple[str, ..
     if plan.database != "auto":
         return (plan.database,)
     if set(plan.risks) & {"migration", "concurrency"} and environment.get(
-        "ARCLIGHT_TEST_DATABASE_URL"
+        "VERSO_TEST_DATABASE_URL"
     ):
         return ("postgres",)
     return ("sqlite",)
@@ -251,8 +251,8 @@ def selected_databases(plan: Plan, environment: dict[str, str]) -> tuple[str, ..
 def service_availability(environment: dict[str, str]) -> dict[str, bool]:
     """Record availability flags without retaining test connection secrets."""
     return {
-        "storage": bool(environment.get("ARCLIGHT_TEST_S3_ENDPOINT")),
-        "broker": bool(environment.get("ARCLIGHT_TEST_REDIS_URL")),
+        "storage": bool(environment.get("VERSO_TEST_S3_ENDPOINT")),
+        "broker": bool(environment.get("VERSO_TEST_REDIS_URL")),
         "media": bool(shutil.which("ffprobe")),
         "linux": sys.platform == "linux",
     }
@@ -268,7 +268,7 @@ def environment_skip(reason: str, databases: tuple[str, ...], services: dict[str
     service_reasons = {
         "requires isolated s3 test service": "storage",
         "requires dedicated s3": "storage",
-        "real redis requires arclight_test_redis_url on dedicated database 15": "broker",
+        "real redis requires verso_test_redis_url on dedicated database 15": "broker",
         "independent ffprobe cli unavailable locally; required in final ci": "media",
         "linux kernel cpu limit": "linux",
         "linux landlock/seccomp deployment": "linux",
@@ -298,8 +298,8 @@ def deferred_checks(
     if set(plan.risks) & {"migration", "concurrency"} and "postgres" not in databases:
         deferred["postgres"] = "Real PostgreSQL validation is required in exact-SHA CI"
     for risk, variable in (
-        ("storage", "ARCLIGHT_TEST_S3_ENDPOINT"),
-        ("broker", "ARCLIGHT_TEST_REDIS_URL"),
+        ("storage", "VERSO_TEST_S3_ENDPOINT"),
+        ("broker", "VERSO_TEST_REDIS_URL"),
     ):
         if risk in plan.risks and not environment.get(variable):
             deferred[risk] = "Dedicated test service validation is required in exact-SHA CI"
@@ -435,10 +435,8 @@ def execute(
             report = folder / f"pytest-{database}.xml"
             reports.append(report)
             env = environment | {
-                "ARCLIGHT_TEST_DATABASE_URL": (
-                    environment.get("ARCLIGHT_TEST_DATABASE_URL", "")
-                    if database == "postgres"
-                    else ""
+                "VERSO_TEST_DATABASE_URL": (
+                    environment.get("VERSO_TEST_DATABASE_URL", "") if database == "postgres" else ""
                 )
             }
             command = [
@@ -464,7 +462,7 @@ def execute(
         if plan.web_mode != "defer":
             env = environment | {
                 "CI": "1",
-                "ARCLIGHT_E2E_PRODUCTION": "1" if plan.web_mode == "production" else "0",
+                "VERSO_E2E_PRODUCTION": "1" if plan.web_mode == "production" else "0",
                 "PLAYWRIGHT_JSON_OUTPUT_FILE": str(folder / "playwright.json"),
             }
             if plan.web_mode == "production":
@@ -539,7 +537,7 @@ def save_summary(root: Path, folder: Path, summary: dict) -> None:
     }
     path = folder / "summary.json"
     path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-    receipt = git_path(root, "arclight-preflight.json")
+    receipt = git_path(root, "verso-preflight.json")
     temporary = receipt.with_suffix(".tmp")
     temporary.write_text(
         json.dumps({"summary": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}),
@@ -550,7 +548,7 @@ def save_summary(root: Path, folder: Path, summary: dict) -> None:
 
 def install_hook(root: Path) -> Path:
     """Install a worktree-aware hook without replacing an unrelated hook."""
-    marker = "# Arclight scoped preflight gate"
+    marker = "# Verso scoped preflight gate"
     path = git_path(root, "hooks/pre-push")
     if path.exists() and marker not in path.read_text(encoding="utf-8"):
         raise ValueError("An existing pre-push hook must be integrated without overwriting it")
@@ -578,7 +576,7 @@ def verify_push(root: Path, updates: str = "") -> None:
     head = git(root, "rev-parse", "HEAD")
     if any(ref[1] != head for ref in refs):
         raise ValueError("Validate and push the current HEAD; other refs need their own checkout")
-    receipt = json.loads(git_path(root, "arclight-preflight.json").read_text(encoding="utf-8"))
+    receipt = json.loads(git_path(root, "verso-preflight.json").read_text(encoding="utf-8"))
     path = Path(receipt["summary"])
     if hashlib.sha256(path.read_bytes()).hexdigest() != receipt["sha256"]:
         raise ValueError("Preflight summary changed; rerun the checks")

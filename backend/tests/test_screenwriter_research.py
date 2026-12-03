@@ -22,13 +22,13 @@ from test_story_outline import save as save_outline
 from test_story_source_revisions import revise, save_text, text_payload
 from test_text_contract_v2 import legacy_script, make_asset, save_script
 
-from arclight.application.agent_memory import read_agent_memory
-from arclight.application.agent_tools import build_agent_tool_registry, execute_agent_tool
-from arclight.domain.agent_tools import AgentToolCall
-from arclight.domain.screenwriter_research import InvestigateStoryParameters
-from arclight.domain.versions import digest
-from arclight.main import create_app
-from arclight.persistence.models import (
+from app.application.agent_memory import read_agent_memory
+from app.application.agent_tools import build_agent_tool_registry, execute_agent_tool
+from app.domain.agent_tools import AgentToolCall
+from app.domain.screenwriter_research import InvestigateStoryParameters
+from app.domain.versions import digest
+from app.main import create_app
+from app.persistence.models import (
     AgentToolInvocation,
     AssetVersion,
     DependencyManifest,
@@ -40,7 +40,7 @@ from arclight.persistence.models import (
     VisualAsset,
     WorkflowRun,
 )
-from arclight.storage.objects import ObjectStorage
+from app.storage.objects import ObjectStorage
 
 
 def ready(client, episode, settings):

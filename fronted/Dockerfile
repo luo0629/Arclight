@@ -3,7 +3,7 @@ WORKDIR /web
 COPY package*.json ./
 RUN npm ci
 COPY . ./
-ENV ARCLIGHT_STANDALONE=1
+ENV VERSO_STANDALONE=1
 RUN npm run build
 
 FROM node:24-alpine AS runner

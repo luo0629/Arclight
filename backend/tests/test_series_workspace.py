@@ -11,8 +11,8 @@ from test_series_planning import planned_outline as planned_outline  # noqa: F40
 from test_writing_context import ledger_baseline
 from test_writing_context import writing_case as writing_case  # noqa: F401
 
-from arclight.main import create_app
-from arclight.persistence.models import ProjectMember
+from app.main import create_app
+from app.persistence.models import ProjectMember
 
 
 def test_exact_approved_plan_paged_paused_run_and_resume_survive_new_app(

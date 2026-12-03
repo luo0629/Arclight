@@ -10,12 +10,12 @@ from render_job_helpers import expire, job_case, read, render_case, review_case,
 from sqlalchemy import func, select
 from test_concurrency import race, require_postgres
 
-from arclight.application import render_execution
-from arclight.application.render_jobs import cancel_job
-from arclight.application.render_leases import claim
-from arclight.core.errors import DomainError
-from arclight.domain.render_jobs import RenderCancel
-from arclight.persistence.models import (
+from app.application import render_execution
+from app.application.render_jobs import cancel_job
+from app.application.render_leases import claim
+from app.core.errors import DomainError
+from app.domain.render_jobs import RenderCancel
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     RenderArtifact,

@@ -18,12 +18,12 @@ from test_generation_video_inputs import video_case as video_case  # noqa: F401
 from test_native_media_integration import attempt_for, provider_for
 from test_text_contract_v2 import save_script
 
-from arclight.application import generation_artifacts, video_candidates
-from arclight.application.asset_objects import read_object
-from arclight.application.generation_candidates import require_candidate_review
-from arclight.core.errors import DomainError
-from arclight.domain.candidate_checks import CandidateVideoCheck, CheckedVideo
-from arclight.persistence.models import (
+from app.application import generation_artifacts, video_candidates
+from app.application.asset_objects import read_object
+from app.application.generation_candidates import require_candidate_review
+from app.core.errors import DomainError
+from app.domain.candidate_checks import CandidateVideoCheck, CheckedVideo
+from app.persistence.models import (
     AssetVersion,
     DependencyOutput,
     GenerationCandidate,
@@ -92,7 +92,7 @@ def finish_video(client, settings, case, data):
 
     provider = provider_for(client, settings, job, handler)
     assert deliver(client, job, provider) == "SUBMITTED"
-    from arclight.application.generation_reconciliation import mark_result_unknown
+    from app.application.generation_reconciliation import mark_result_unknown
 
     with client.app.state.session_factory.begin() as db:
         mark_result_unknown(db, UUID(job["id"]), attempt_for(client, job), request_id=request_id)

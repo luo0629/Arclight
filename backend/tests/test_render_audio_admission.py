@@ -23,13 +23,13 @@ from render_manifest_helpers import (
 )
 from test_media_validation import wave_bytes
 
-from arclight.application import render_manifests
-from arclight.application.render_audio import validate_line_audio
-from arclight.core.errors import DomainError
-from arclight.domain.render_manifests import LineAudioDecision, RenderManifestCreate
-from arclight.domain.timelines import TimelineSnapshot
-from arclight.domain.versions import digest
-from arclight.persistence.models import Shot
+from app.application import render_manifests
+from app.application.render_audio import validate_line_audio
+from app.core.errors import DomainError
+from app.domain.render_manifests import LineAudioDecision, RenderManifestCreate
+from app.domain.timelines import TimelineSnapshot
+from app.domain.versions import digest
+from app.persistence.models import Shot
 
 __all__ = ["audio_case", "render_case", "review_case", "timeline_case"]
 

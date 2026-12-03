@@ -29,7 +29,7 @@ async function setup(page: Page, count = 1) {
     episodes.push(await response.json());
   }
   await page.addInitScript(
-    (id) => localStorage.setItem("arclight-project", id),
+    (id) => localStorage.setItem("verso-project", id),
     project.id,
   );
   return {

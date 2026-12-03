@@ -11,11 +11,11 @@ from test_asset_locks import lock, selected
 from test_asset_versions import private_objects  # noqa: F401
 from test_collaboration import create_episode, create_project, register
 
-from arclight.application.art_proposal_store import save_proposal
-from arclight.application.art_proposals import asset_baseline
-from arclight.core.errors import DomainError
-from arclight.domain.art_review import ArtSave
-from arclight.persistence.models import (
+from app.application.art_proposal_store import save_proposal
+from app.application.art_proposals import asset_baseline
+from app.core.errors import DomainError
+from app.domain.art_review import ArtSave
+from app.persistence.models import (
     AssetSelectionLock,
     Project,
     ProjectMember,
@@ -83,7 +83,7 @@ def test_cached_editor_cannot_save_after_authority_changes(client, change):
 
 
 def test_saved_approval_does_not_preserve_revoked_original_owner_authority(client):
-    from arclight.domain.versions import digest
+    from app.domain.versions import digest
 
     owner = register(client)
     project = create_project(client)
@@ -200,13 +200,13 @@ def test_submission_revalidates_frozen_baselines_and_exact_inputs(client, episod
         elif change == "project":
             db.get(Project, UUID(episode["project_id"])).archived = True
         elif change == "episode":
-            from arclight.persistence.models import Episode
+            from app.persistence.models import Episode
 
             db.get(Episode, UUID(episode["id"])).status = "ARCHIVED"
     if change == "bible_lock":
         bible_lock(client, project, 1, ["palette"])
     if change == "source":
-        from arclight.persistence.models import AssetVersion
+        from app.persistence.models import AssetVersion
 
         with client.app.state.session_factory.begin() as db:
             db.get(AssetVersion, UUID(image["asset_version_id"])).stale = True

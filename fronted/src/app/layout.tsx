@@ -8,9 +8,9 @@ import "@/styles/studio.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Arclight · 让灵感长成好故事",
+  title: "Verso · 让灵感长成好故事",
   description:
-    "和 Arclight 一起，让一个小灵感长成好故事。创作剧本、打磨文字分镜，认真记录每一次天马行空。",
+    "和 Verso 一起，让一个小灵感长成好故事。创作剧本、打磨文字分镜，认真记录每一次天马行空。",
 };
 
 export const viewport: Viewport = { themeColor: "#fdfdf9" };

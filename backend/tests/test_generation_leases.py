@@ -18,19 +18,19 @@ from test_generation_delivery import Provider, deliver, event_for
 from test_generation_jobs import base, capture_ok
 from test_generation_reconciliation import QueryFake
 
-from arclight.application import generation_leases as leases
-from arclight.application.generation_delivery import consume_dispatch
-from arclight.application.generation_recovery import recover_job, recovery_candidates
-from arclight.application.generation_state import find_job, request_cancel
-from arclight.core.config import Settings
-from arclight.persistence.generation import (
+from app.application import generation_leases as leases
+from app.application.generation_delivery import consume_dispatch
+from app.application.generation_recovery import recover_job, recovery_candidates
+from app.application.generation_state import find_job, request_cancel
+from app.core.config import Settings
+from app.persistence.generation import (
     GenerationAttempt,
     GenerationDispatch,
     GenerationJob,
     GenerationLease,
 )
-from arclight.providers.media_query import QueryReceipt
-from arclight.providers.media_submission import SubmissionReceipt
+from app.providers.media_query import QueryReceipt
+from app.providers.media_submission import SubmissionReceipt
 
 
 def expire(factory, job):
@@ -173,7 +173,7 @@ def test_expired_worker_receipt_is_fenced_and_retained_for_diagnosis(client, epi
         attempt = db.scalar(select(GenerationAttempt))
         assert attempt.result_json is None and attempt.finished_at is None
         assert db.scalar(select(GenerationDispatch)).receipt_json["status"] == "RESULT_UNKNOWN"
-        from arclight.persistence.models import AuditEvent
+        from app.persistence.models import AuditEvent
 
         fact = db.scalar(
             select(AuditEvent).where(AuditEvent.action == "generation.execution_superseded")
@@ -265,7 +265,9 @@ def test_lease_migration_roundtrip_and_history_preservation(client, episode, mig
     command.upgrade(migrated, "head")
     job = capture_ok(client, episode["project_id"])
     deliver(client, job)
-    with pytest.raises(RuntimeError, match="Generation history exists"):
+    with pytest.raises(
+        RuntimeError, match="Generation history exists|Unpriced text history exists"
+    ):
         command.downgrade(migrated, "0032")
     command.check(migrated)
     with client.app.state.session_factory.begin() as db:
@@ -342,7 +344,7 @@ def test_postgres_recovery_query_has_single_owner_and_no_business_locks(client, 
 
 
 def test_beat_publishes_expired_recovery_and_worker_uses_it(client, episode, settings, monkeypatch):
-    from arclight.workers import tasks
+    from app.workers import tasks
 
     job = capture_ok(client, episode["project_id"])
     crash(client, job)

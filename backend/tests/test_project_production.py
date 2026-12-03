@@ -11,11 +11,11 @@ from test_collaboration import register
 from test_generation_schema import add_attempt, add_job
 from test_generation_schema import generation_seed as generation_seed
 
-from arclight.application.text_reviews import pause_for_content
-from arclight.domain.human_reviews import ReviewSnapshot
-from arclight.domain.versions import digest
-from arclight.persistence.human_reviews import HumanReviewDecision, HumanReviewRequest
-from arclight.persistence.models import (
+from app.application.text_reviews import pause_for_content
+from app.domain.human_reviews import ReviewSnapshot
+from app.domain.versions import digest
+from app.persistence.human_reviews import HumanReviewDecision, HumanReviewRequest
+from app.persistence.models import (
     AssetVersion,
     Episode,
     Project,

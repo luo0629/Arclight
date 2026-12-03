@@ -12,8 +12,8 @@ from test_continuity_reviews import review_case  # noqa: F401
 from test_timelines import timeline_case
 from timeline_history_helpers import seed_schema1_timeline
 
-from arclight.persistence.models import OutboxEvent
-from arclight.persistence.timelines import Timeline
+from app.persistence.models import OutboxEvent
+from app.persistence.timelines import Timeline
 
 __all__ = ["timeline_case", "review_case"]
 

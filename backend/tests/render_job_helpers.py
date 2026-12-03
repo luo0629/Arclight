@@ -6,8 +6,8 @@ import pytest
 from render_admission_helpers import ready_manifest, render_path
 from render_manifest_helpers import fixture_actor, render_case, review_case, timeline_case
 
-from arclight.application.render_execution import execute_render
-from arclight.persistence.models import RenderJob
+from app.application.render_execution import execute_render
+from app.persistence.models import RenderJob
 
 __all__ = ["render_case", "review_case", "timeline_case", "job_case"]
 
@@ -15,8 +15,8 @@ __all__ = ["render_case", "review_case", "timeline_case", "job_case"]
 def submit(client, manifest, **overrides):
     body = {"creation_key": str(uuid4()), **overrides}
     if manifest["snapshot"]["output"]["name"] == "FORMAL":
-        from arclight.application.render_jobs import create_job
-        from arclight.domain.render_jobs import RenderJobCreate
+        from app.application.render_jobs import create_job
+        from app.domain.render_jobs import RenderJobCreate
 
         with client.app.state.session_factory.begin() as db:
             value = create_job(
@@ -62,7 +62,7 @@ def cancel(client, value):
 def expire(client, value):
     from datetime import timedelta
 
-    from arclight.application.generation_leases import clock
+    from app.application.generation_leases import clock
 
     with client.app.state.session_factory.begin() as db:
         db.get(RenderJob, UUID(value["id"])).lease_expires_at = clock(db) - timedelta(seconds=1)

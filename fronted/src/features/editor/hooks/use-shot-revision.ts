@@ -26,7 +26,7 @@ export default function useShotRevision(
 ) {
   const { user } = useAuth();
   const endpoint = `/projects/${projectId}/continuity-revisions/shots`;
-  const storageKey = `arclight:shot-revision:v1:${user.id}:${projectId}:${episodeId}:${storyboardId}:${shotId}:${candidate.id}`;
+  const storageKey = `verso:shot-revision:v1:${user.id}:${projectId}:${episodeId}:${storyboardId}:${shotId}:${candidate.id}`;
   const [operation, setOperation] = useState<RevisionOperation>("RECOMPOSE");
   const [instruction, setInstruction] = useState("");
   const [preview, setPreview] = useState<RevisionPreview | null>(null);

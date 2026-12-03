@@ -21,11 +21,11 @@ from test_subtitle_production import (
     version_url,
 )
 
-from arclight.application.subtitles import edit_subtitles
-from arclight.core.errors import DomainError
-from arclight.domain.subtitles import SubtitleEdit
-from arclight.persistence.models import AssetVersion, ProjectMember, VisualAsset
-from arclight.storage.objects import ObjectStorage
+from app.application.subtitles import edit_subtitles
+from app.core.errors import DomainError
+from app.domain.subtitles import SubtitleEdit
+from app.persistence.models import AssetVersion, ProjectMember, VisualAsset
+from app.storage.objects import ObjectStorage
 
 __all__ = ["render_case", "review_case", "timeline_case", "subtitle_source", "subtitle_case"]
 
@@ -344,7 +344,7 @@ def test_subtitle_edit_rejects_damaged_source_audio_without_hiding_old_edits(cli
 def test_subtitle_edit_transaction_failure_removes_file_and_allows_same_key_retry(
     client, subtitle_case, monkeypatch
 ):
-    from arclight.application import subtitles
+    from app.application import subtitles
 
     case = subtitle_case
     payload = edit_payload(client, case, [{"cue_no": 1, "text": "回滚后重试"}])

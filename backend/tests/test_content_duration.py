@@ -7,12 +7,12 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 from test_api_workflow import advance, review, start
 
-from arclight.agents.contracts import ScriptContent, StoryboardContent
-from arclight.application import runtime
-from arclight.application.content_duration import duration_bounds, validate_duration
-from arclight.core.config import Settings
-from arclight.core.errors import DomainError
-from arclight.persistence.models import (
+from app.agents.contracts import ScriptContent, StoryboardContent
+from app.application import runtime
+from app.application.content_duration import duration_bounds, validate_duration
+from app.core.config import Settings
+from app.core.errors import DomainError
+from app.persistence.models import (
     AuditEvent,
     Episode,
     OutboxEvent,
@@ -22,7 +22,7 @@ from arclight.persistence.models import (
     Storyboard,
     WorkflowRun,
 )
-from arclight.providers.text import MockTextProvider, OpenAICompatibleTextProvider
+from app.providers.text import MockTextProvider, OpenAICompatibleTextProvider
 
 
 def script_content(duration=30000):
@@ -123,7 +123,7 @@ def test_mock_generation_exact_totals_at_short_long_and_rounding_targets(target)
 
 
 def test_duration_configuration_from_environment(monkeypatch):
-    monkeypatch.setenv("ARCLIGHT_TEXT_DURATION_TOLERANCE_PERCENT", "0")
+    monkeypatch.setenv("VERSO_TEXT_DURATION_TOLERANCE_PERCENT", "0")
     assert Settings(_env_file=None).text_duration_tolerance_percent == 0
     for invalid in (-1, 101):
         with pytest.raises(ValidationError):

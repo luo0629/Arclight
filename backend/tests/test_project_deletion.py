@@ -6,7 +6,7 @@ from alembic import command
 from sqlalchemy import func, inspect, select
 from test_collaboration import create_episode, create_project, register
 
-from arclight.persistence.models import AuditEvent, Episode, Project, ProjectMember, WorkflowRun
+from app.persistence.models import AuditEvent, Episode, Project, ProjectMember, WorkflowRun
 
 PREFIX = "/api/v1"
 
@@ -153,7 +153,7 @@ def test_expired_delete_retains_data_and_never_purges(client, monkeypatch):
     receipt = delete(client, project).json()
     from datetime import datetime
 
-    from arclight.api import project_deletion
+    from app.api import project_deletion
 
     deadline = datetime.fromisoformat(receipt["restore_until"])
     monkeypatch.setattr(project_deletion, "utcnow", lambda: deadline)
@@ -184,7 +184,7 @@ def test_migration_refuses_to_resurrect_deleted_projects(client, migrated):
 
 
 def test_deleted_project_hides_preserved_assets_members_and_run_history(client):
-    from arclight.persistence.models import VisualAsset
+    from app.persistence.models import VisualAsset
 
     owner = register(client)
     project = create_project(client)
@@ -240,7 +240,7 @@ def test_delete_and_restore_validate_payloads_without_changing_state(client):
 def test_deletion_preserves_versions_reviews_asset_dependencies_and_canvas(client):
     from test_episode_copy import source_content
 
-    from arclight.persistence.models import (
+    from app.persistence.models import (
         AssetDependency,
         AssetVersion,
         CanvasLayout,

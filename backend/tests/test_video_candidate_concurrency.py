@@ -12,8 +12,8 @@ from test_video_candidate_api import manual_file
 from test_video_candidates import finish_video, video_bytes
 from test_video_candidates import formal_video_case as formal_video_case  # noqa: F401
 
-from arclight.application import generation_artifacts, video_candidates
-from arclight.persistence.models import (
+from app.application import generation_artifacts, video_candidates
+from app.persistence.models import (
     AssetVersion,
     GenerationCandidate,
     GenerationMediaArtifact,

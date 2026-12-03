@@ -8,16 +8,16 @@ from sqlalchemy import func, select
 from test_director_workflow import advance
 from text_service_support import use_test_text_service
 
-from arclight.agents.script_rewrite import RewriteResult
-from arclight.application.runtime import execute_run
-from arclight.persistence.models import (
+from app.agents.script_rewrite import RewriteResult
+from app.application.runtime import execute_run
+from app.persistence.models import (
     OutboxEvent,
     Project,
     Script,
     Storyboard,
     WorkflowRun,
 )
-from arclight.providers.text import MockTextProvider, OpenAICompatibleTextProvider
+from app.providers.text import MockTextProvider, OpenAICompatibleTextProvider
 
 
 def prefix(episode):
@@ -233,7 +233,7 @@ def test_replay_saved_artifact_does_not_build_provider(client, episode, settings
     run_id = start(client, episode, body(base)).json()["run_id"]
     assert advance(client, settings, run_id)["status"] == "WAITING_REVIEW"
     # Drop only this isolated run's checkpoint to recreate the artifact/checkpoint crash window.
-    from arclight.workflows.checkpoints import open_checkpointer
+    from app.workflows.checkpoints import open_checkpointer
 
     with open_checkpointer(settings) as saver:
         saver.delete_thread(run_id)
@@ -245,7 +245,7 @@ def test_replay_saved_artifact_does_not_build_provider(client, episode, settings
     def forbidden(*args):
         raise AssertionError("persisted artifact must bypass credentials and provider creation")
 
-    monkeypatch.setattr("arclight.application.script_rewrite.build_provider", forbidden)
+    monkeypatch.setattr("app.application.script_rewrite.build_provider", forbidden)
     assert advance(client, settings, run_id)["status"] == "WAITING_REVIEW"
     execute_run(client.app.state.session_factory, settings, UUID(run_id), 0)
     assert len(scripts(client, episode)) == 2
@@ -434,8 +434,8 @@ def test_provider_json_schema_and_credentials_stay_out_of_public_state(
     service = stub_llm(respond)
     settings_copy = settings.model_copy(update={"provider": "openai_compatible"})
     with client.app.state.session_factory() as db:
-        from arclight.agents.script_rewrite import RewriteRequest
-        from arclight.application.script_rewrite import start_rewrite
+        from app.agents.script_rewrite import RewriteRequest
+        from app.application.script_rewrite import start_rewrite
 
         run = start_rewrite(
             db,
@@ -512,7 +512,7 @@ def test_custom_service_snapshot_is_used_and_never_enters_checkpoint(client, set
     from pydantic import SecretStr
     from test_model_services import account, profile
 
-    from arclight.workflows.checkpoints import open_checkpointer
+    from app.workflows.checkpoints import open_checkpointer
 
     settings.service_encryption_key = SecretStr(Fernet.generate_key().decode())
     account(client)
@@ -542,7 +542,7 @@ def test_custom_service_snapshot_is_used_and_never_enters_checkpoint(client, set
         captured.append(configuration)
         return MockTextProvider()
 
-    monkeypatch.setattr("arclight.application.script_rewrite.build_provider", provider)
+    monkeypatch.setattr("app.application.script_rewrite.build_provider", provider)
     state = advance(client, settings, run_id)
     assert state["status"] == "WAITING_REVIEW"
     assert captured[0].llm_model == "text-model"
@@ -621,10 +621,10 @@ def test_postgres_stale_archived_episode_cannot_queue_rewrite(client, episode, s
 
     from test_concurrency import require_postgres
 
-    from arclight.agents.script_rewrite import RewriteRequest
-    from arclight.application.script_rewrite import start_rewrite
-    from arclight.core.errors import DomainError
-    from arclight.persistence.models import Episode
+    from app.agents.script_rewrite import RewriteRequest
+    from app.application.script_rewrite import start_rewrite
+    from app.core.errors import DomainError
+    from app.persistence.models import Episode
 
     require_postgres(settings)
     base = source(client, episode)

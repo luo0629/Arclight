@@ -12,20 +12,20 @@ from cryptography.fernet import Fernet
 from pydantic import SecretStr
 from sqlalchemy import select
 
-from arclight.application.runtime import execute_run
-from arclight.application.service_credentials import store_credential
-from arclight.core.config import Settings
-from arclight.domain.service_models import ServiceModelPolicy
-from arclight.main import create_app
-from arclight.persistence.models import Episode, WorkflowRun
-from arclight.persistence.session import build_engine, session_factory
-from arclight.storage.objects import ObjectStorage, initialize
+from app.application.runtime import execute_run
+from app.application.service_credentials import store_credential
+from app.core.config import Settings
+from app.domain.service_models import ServiceModelPolicy
+from app.main import create_app
+from app.persistence.models import Episode, WorkflowRun
+from app.persistence.session import build_engine, session_factory
+from app.storage.objects import ObjectStorage, initialize
 
 
 def main():
     from e2e_screenwriter import install
 
-    folder = Path(tempfile.mkdtemp(prefix="arclight-e2e-"))
+    folder = Path(tempfile.mkdtemp(prefix="verso-e2e-"))
     settings = Settings(
         _env_file=None,
         environment="test",
@@ -45,15 +45,15 @@ def main():
             )
         ],
     )
-    test_s3 = os.getenv("ARCLIGHT_E2E_S3_ENDPOINT")
+    test_s3 = os.getenv("VERSO_E2E_S3_ENDPOINT")
     if test_s3:
         from uuid import uuid4
 
         settings.object_storage_backend = "s3"
         settings.s3_endpoint_url = test_s3
-        settings.s3_access_key = SecretStr("arclight-test")
-        settings.s3_secret_key = SecretStr("arclight-test-secret")
-        settings.s3_bucket = "arclight-test-e2e-" + uuid4().hex
+        settings.s3_access_key = SecretStr("verso-test")
+        settings.s3_secret_key = SecretStr("verso-test-secret")
+        settings.s3_bucket = "verso-test-e2e-" + uuid4().hex
         initialize(settings)
     config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
     config.attributes["database_url"] = settings.database_url
@@ -73,7 +73,7 @@ def main():
                         select(WorkflowRun).where(WorkflowRun.status == "QUEUED").limit(10)
                     )
                 ]
-                from arclight.application.producer_interaction import pending_commands
+                from app.application.producer_interaction import pending_commands
 
                 for row in db.scalars(
                     select(WorkflowRun).where(
@@ -99,7 +99,7 @@ def main():
         uvicorn.run(
             create_app(settings),
             host="127.0.0.1",
-            port=int(os.environ.get("ARCLIGHT_E2E_API_PORT", "8766")),
+            port=int(os.environ.get("VERSO_E2E_API_PORT", "8766")),
             log_level="warning",
         )
     finally:
@@ -109,7 +109,7 @@ def main():
         if test_s3:
             store = ObjectStorage(settings)
             assert settings.environment == "test" and settings.s3_bucket.startswith(
-                "arclight-test-e2e-"
+                "verso-test-e2e-"
             )
             for batch in store.client.get_paginator("list_object_versions").paginate(
                 Bucket=settings.s3_bucket

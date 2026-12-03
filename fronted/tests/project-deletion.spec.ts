@@ -34,7 +34,7 @@ async function setup(page: Page, archived = true) {
       ).status(),
     ).toBe(200);
   await page.addInitScript(
-    (id) => localStorage.setItem("arclight-project", id),
+    (id) => localStorage.setItem("verso-project", id),
     project.id,
   );
   await page.goto("/");
@@ -238,7 +238,7 @@ test("STORY-04：删除成功后目录故障不重发操作或保留旧编辑器
   ).toHaveCount(0);
   expect(calls).toBe(1);
   expect(
-    await page.evaluate(() => localStorage.getItem("arclight-project")),
+    await page.evaluate(() => localStorage.getItem("verso-project")),
   ).toBeNull();
   await page.getByRole("button", { name: "项目回收站", exact: true }).click();
   const trash = page.getByRole("dialog", { name: "项目回收站", exact: true });

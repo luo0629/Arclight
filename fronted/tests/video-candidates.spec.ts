@@ -77,7 +77,7 @@ test("VIDEO-01模拟回执：替换身份不匹配时保留原提交记录且不
   const saved = await page.evaluate(() => {
     const key = Object.keys(sessionStorage).find(
       (value) =>
-        value.startsWith("arclight:video-replacement:v1:") &&
+        value.startsWith("verso:video-replacement:v1:") &&
         !value.endsWith(":restore"),
     );
     return key ? JSON.parse(sessionStorage.getItem(key)!) : null;

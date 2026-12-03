@@ -15,12 +15,12 @@ from test_director_creation import install, progress, start
 from test_screenwriter_creation import approve, run_once
 from test_screenwriter_creation import start as start_writer
 
-from arclight.application.agent_workflows import WorkflowExecutionDeferred
-from arclight.application.runtime import execute_run
-from arclight.main import create_app
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoopDecision
-from arclight.persistence.models import OutboxEvent, Storyboard, WorkflowRun
+from app.application.agent_workflows import WorkflowExecutionDeferred
+from app.application.runtime import execute_run
+from app.main import create_app
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoopDecision
+from app.persistence.models import OutboxEvent, Storyboard, WorkflowRun
 
 
 def answer_body(question, decision="ANSWER"):
@@ -124,7 +124,7 @@ def test_answer_and_outbox_transaction_roll_back_together(
     run_id, _ = start(client, episode)
     run_once(client, settings, run_id)
     question = progress(client, run_id)["operations"][-1]
-    import arclight.application.agent_workflows as service
+    import app.application.agent_workflows as service
 
     def die(*args):
         raise RuntimeError("isolated enqueue failure")
@@ -181,8 +181,8 @@ def test_explicit_retry_reuses_completed_scenes_and_original_root_limits(
 def test_crash_after_durable_write_replays_without_duplicate_io(
     client, episode, settings, model_service, monkeypatch, crash_at
 ):
-    from arclight.application import director_execution as execution
-    from arclight.application.artifacts import ArtifactStore
+    from app.application import director_execution as execution
+    from app.application.artifacts import ArtifactStore
 
     sent, errors = install(model_service, monkeypatch, settings)
     run_id, _ = start(client, episode)

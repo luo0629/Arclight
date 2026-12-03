@@ -13,8 +13,8 @@ from test_music_assets import (
     output_file,
 )
 
-from arclight.persistence.models import AssetVersion
-from arclight.storage.objects import ObjectStorage
+from app.persistence.models import AssetVersion
+from app.storage.objects import ObjectStorage
 
 
 def selection(asset):

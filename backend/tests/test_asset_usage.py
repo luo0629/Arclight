@@ -14,7 +14,7 @@ from test_text_contract_v2 import (
     save_script,
 )
 
-from arclight.persistence.models import AssetVersion, ProjectMember
+from app.persistence.models import AssetVersion, ProjectMember
 
 
 @pytest.fixture

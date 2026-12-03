@@ -12,7 +12,7 @@ from test_timeline_visuals import configured_body, visual_case
 from test_timelines import timeline_case
 from timeline_history_helpers import seed_schema1_revision, seed_schema1_timeline
 
-from arclight.domain.versions import digest
+from app.domain.versions import digest
 
 __all__ = ["review_case", "saved_case", "timeline_case", "visual_case"]
 

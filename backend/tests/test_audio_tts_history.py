@@ -11,10 +11,10 @@ from sqlalchemy import func, inspect, select, text
 from sqlalchemy.exc import DBAPIError
 from test_audio_production import audio_source, prepare
 
-from arclight.persistence.audio_tts import AudioTTSRequest
-from arclight.persistence.audio_voices import AudioVoiceVersion
-from arclight.persistence.generation import GenerationJob
-from arclight.persistence.models import DependencyManifest, Project, VisualAsset
+from app.persistence.audio_tts import AudioTTSRequest
+from app.persistence.audio_voices import AudioVoiceVersion
+from app.persistence.generation import GenerationJob
+from app.persistence.models import DependencyManifest, Project, VisualAsset
 
 __all__ = ["audio_source"]
 TABLES = (AudioVoiceVersion.__table__, AudioTTSRequest.__table__)

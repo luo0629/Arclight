@@ -13,9 +13,9 @@ from test_collaboration import create_project, register
 from test_dependency_manifests import capture, source_input
 from test_dependency_validation import registry_version
 
-from arclight.api import canvas
-from arclight.persistence.models import AssetDependency, AssetVersion, WorkflowRun
-from arclight.providers.text import MockTextProvider
+from app.api import canvas
+from app.persistence.models import AssetDependency, AssetVersion, WorkflowRun
+from app.providers.text import MockTextProvider
 
 
 def path(episode):

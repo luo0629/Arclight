@@ -4,7 +4,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from arclight.agents.contracts import (
+from app.agents.contracts import (
     ScriptContent,
     ShotContent,
     ShotContentV3,

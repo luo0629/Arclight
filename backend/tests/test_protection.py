@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from arclight.api.protection import RequestProtection
+from app.api.protection import RequestProtection
 
 
 @pytest.mark.parametrize(
@@ -80,11 +80,11 @@ def test_body_guard_disconnect_does_not_call_application():
 def test_auth_rate_limit_and_request_id(settings, migrated, monkeypatch):
     from fastapi.testclient import TestClient
 
-    from arclight.main import create_app
+    from app.main import create_app
 
     settings.auth_requests_per_minute = 2
     now = [100.0]
-    monkeypatch.setattr("arclight.api.protection.time.monotonic", lambda: now[0])
+    monkeypatch.setattr("app.api.protection.time.monotonic", lambda: now[0])
     with TestClient(create_app(settings)) as client:
         for _ in range(2):
             assert client.post("/api/v1/auth/login", json={}).status_code == 422
@@ -101,7 +101,7 @@ def test_auth_rate_limit_and_request_id(settings, migrated, monkeypatch):
 def test_http_request_size_guard(settings, migrated):
     from fastapi.testclient import TestClient
 
-    from arclight.main import create_app
+    from app.main import create_app
 
     settings.max_request_bytes = 1024
     with TestClient(create_app(settings)) as client:

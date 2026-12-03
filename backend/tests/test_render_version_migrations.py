@@ -16,11 +16,11 @@ from sqlalchemy.exc import DBAPIError
 from test_concurrency import require_postgres
 from test_render_inspection_migrations import measured_result, output_file
 
-from arclight.application import render_versions
-from arclight.application.render_leases import claim
-from arclight.application.render_manifests import checked_snapshot
-from arclight.domain.render_inspections import RenderInspectionResult
-from arclight.persistence.models import (
+from app.application import render_versions
+from app.application.render_leases import claim
+from app.application.render_manifests import checked_snapshot
+from app.domain.render_inspections import RenderInspectionResult
+from app.persistence.models import (
     AssetVersion,
     RenderArtifact,
     RenderAttempt,
@@ -259,7 +259,7 @@ def test_database_registration_requires_current_live_uncancelled_attempt(
 ):
     from datetime import timedelta
 
-    from arclight.application.generation_leases import clock
+    from app.application.generation_leases import clock
 
     _, value, _, _ = pending_registration
     with client.app.state.session_factory.begin() as db:

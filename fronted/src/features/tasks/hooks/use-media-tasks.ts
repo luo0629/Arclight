@@ -79,7 +79,7 @@ function publicAttempt(value: RawAttempt): MediaAttempt {
 }
 
 function replayStorageKey(projectId: string, jobId: string) {
-  return `arclight:media-replay:${projectId}:${jobId}`;
+  return `verso:media-replay:${projectId}:${jobId}`;
 }
 function readReplay(projectId: string, jobId: string): PendingReplay | null {
   const stored = sessionStorage.getItem(replayStorageKey(projectId, jobId));

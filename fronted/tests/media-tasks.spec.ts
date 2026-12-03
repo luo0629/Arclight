@@ -635,7 +635,7 @@ test("UI-05 UI5-06：首次重新发起明确422可修正原因，再用新命�
   expect(
     await page.evaluate(() =>
       Object.keys(sessionStorage).filter((key) =>
-        key.startsWith("arclight:media-replay:"),
+        key.startsWith("verso:media-replay:"),
       ),
     ),
   ).toEqual([]);
@@ -685,7 +685,7 @@ test("UI-05 UI5-06/07：已存在响应未知的重新发起命令，经422与�
     await expect(panel).toContainText("结果尚未确认");
     const stored = await page.evaluate(() =>
       Object.keys(sessionStorage)
-        .filter((key) => key.startsWith("arclight:media-replay:"))
+        .filter((key) => key.startsWith("verso:media-replay:"))
         .map((key) => JSON.parse(sessionStorage.getItem(key)!)),
     );
     expect(stored).toHaveLength(1);

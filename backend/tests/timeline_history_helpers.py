@@ -4,9 +4,9 @@ from uuid import UUID, uuid4
 
 from test_timelines import created_timeline
 
-from arclight.application import timelines
-from arclight.domain.timelines import TimelineSave, TimelineSnapshot
-from arclight.persistence.timelines import Timeline
+from app.application import timelines
+from app.domain.timelines import TimelineSave, TimelineSnapshot
+from app.persistence.timelines import Timeline
 
 
 def seed_schema1_timeline(client, episode, create, monkeypatch):

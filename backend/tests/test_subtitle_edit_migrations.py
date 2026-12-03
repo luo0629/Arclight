@@ -19,10 +19,10 @@ from test_subtitle_production import (
     timeline_case,
 )
 
-from arclight.application.subtitles import edit_subtitles
-from arclight.domain.subtitles import SubtitleEdit
-from arclight.persistence.models import AssetVersion, VisualAsset
-from arclight.persistence.subtitles import SubtitleProduction
+from app.application.subtitles import edit_subtitles
+from app.domain.subtitles import SubtitleEdit
+from app.persistence.models import AssetVersion, VisualAsset
+from app.persistence.subtitles import SubtitleProduction
 
 __all__ = ["render_case", "review_case", "timeline_case", "subtitle_source", "subtitle_case"]
 

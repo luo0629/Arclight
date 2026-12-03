@@ -11,9 +11,9 @@ from sqlalchemy import func, select
 from sqlalchemy.engine import make_url
 from test_model_services import account
 
-from arclight.application.model_services import run_settings, text_snapshot
-from arclight.domain.model_suppliers import SUPPLIERS
-from arclight.persistence.models import GatewayCall, GenerationJob, ModelService
+from app.application.model_services import run_settings, text_snapshot
+from app.domain.model_suppliers import SUPPLIERS
+from app.persistence.models import GatewayCall, GenerationJob, ModelService
 
 
 @pytest.mark.parametrize("preset", SUPPLIERS, ids=lambda p: p.kind + ":" + p.id)
@@ -188,9 +188,7 @@ def test_speech_model_suggestions_save_exact_ids_and_preserve_unlisted_models_wi
         unexpected_call()
 
     monkeypatch.setattr(socket, "getaddrinfo", unexpected_dns)
-    monkeypatch.setattr(
-        "arclight.providers.native_media.NativeMediaProvider.submit", unexpected_call
-    )
+    monkeypatch.setattr("app.providers.native_media.NativeMediaProvider.submit", unexpected_call)
     settings.service_encryption_key = SecretStr(Fernet.generate_key().decode())
     uid = account(client)
     response = client.get("/api/v1/me/model-services")

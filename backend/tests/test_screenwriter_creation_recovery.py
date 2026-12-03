@@ -16,14 +16,14 @@ from test_collaboration import create_episode, create_project, register
 from test_concurrency import require_postgres
 from test_screenwriter_creation import approve, install, progress, run_once, start
 
-from arclight.application.agent_workflows import WorkflowExecutionDeferred
-from arclight.application.runtime import execute_run
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.main import create_app
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopDecision
-from arclight.persistence.base import utcnow
-from arclight.persistence.models import (
+from app.application.agent_workflows import WorkflowExecutionDeferred
+from app.application.runtime import execute_run
+from app.domain.model_gateway import GatewayPolicy
+from app.main import create_app
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop, AgentLoopDecision
+from app.persistence.base import utcnow
+from app.persistence.models import (
     OutboxEvent,
     Project,
     ProjectMember,
@@ -68,7 +68,7 @@ def test_answer_and_outbox_roll_back_together(
     run_id = start(client, episode)
     run_once(client, settings, run_id)
     question = progress(client, run_id)[-1]
-    import arclight.application.agent_workflows as service
+    import app.application.agent_workflows as service
 
     def die(*args):
         raise RuntimeError("isolated enqueue failure")
@@ -358,8 +358,8 @@ def test_worker_redelivery_retries_live_lease_and_recovers_after_expiry(
 ):
     from celery.exceptions import Retry
 
-    from arclight.application import screenwriter_execution as execution
-    from arclight.workers import tasks
+    from app.application import screenwriter_execution as execution
+    from app.workers import tasks
 
     sent, errors = install(model_service, monkeypatch, settings)
     run_id = start(client, episode)
@@ -419,8 +419,8 @@ def test_postgres_concurrent_answers_enqueue_once(
     client, episode, settings, model_service, monkeypatch
 ):
     require_postgres(settings)
-    from arclight.application.screenwriter_progress import queue_answer
-    from arclight.domain.agent_runtime import AgentHumanDecision
+    from app.application.screenwriter_progress import queue_answer
+    from app.domain.agent_runtime import AgentHumanDecision
 
     sent, _ = install(model_service, monkeypatch, settings, human=2)
     run_id = start(client, episode)

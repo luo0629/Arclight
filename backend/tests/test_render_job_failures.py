@@ -19,11 +19,11 @@ from sqlalchemy.exc import SQLAlchemyError
 from test_collaboration import register
 from test_media_execution import recorded_children
 
-from arclight.application import render_execution
-from arclight.application.render_dispatch import candidates
-from arclight.application.render_leases import claim
-from arclight.media.execution import MediaExecutionError
-from arclight.persistence.models import (
+from app.application import render_execution
+from app.application.render_dispatch import candidates
+from app.application.render_leases import claim
+from app.media.execution import MediaExecutionError
+from app.persistence.models import (
     AssetVersion,
     Project,
     ProjectMember,
@@ -34,8 +34,8 @@ from arclight.persistence.models import (
     RenderJob,
     StoredFile,
 )
-from arclight.storage.cleanup import snapshot
-from arclight.storage.objects import ObjectStorage
+from app.storage.cleanup import snapshot
+from app.storage.objects import ObjectStorage
 
 __all__ = ["job_case", "render_case", "review_case", "timeline_case", "recorded_children"]
 PRIVATE = "PRIVATE_NATIVE_ERROR_TOKEN:/private/input?signature=secret"

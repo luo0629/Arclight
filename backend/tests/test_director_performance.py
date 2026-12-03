@@ -16,26 +16,26 @@ from test_series_planning import planned_outline as planned_outline
 from test_series_screenwriter_runtime import manual_series_source
 from test_writing_context import writing_case as writing_case
 
-from arclight.agents.contracts import ScriptContent, StoryboardContentV3
-from arclight.application.director_performance import (
+from app.agents.contracts import ScriptContent, StoryboardContentV3
+from app.application.director_performance import (
     check_performance_storyboard,
     performance_text_definitions,
 )
-from arclight.application.production_versions import text_definitions
-from arclight.domain.art_direction import DIRECTION_PROMPT
-from arclight.domain.director_collaboration import OPINION_PROMPT
-from arclight.domain.director_creation import ITERATIVE_DIRECTOR_VERSIONS
-from arclight.domain.director_performance import PerformanceRevisionSeed
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.domain.versions import VersionRegistration, digest
-from arclight.persistence.agent_loops import (
+from app.application.production_versions import text_definitions
+from app.domain.art_direction import DIRECTION_PROMPT
+from app.domain.director_collaboration import OPINION_PROMPT
+from app.domain.director_creation import ITERATIVE_DIRECTOR_VERSIONS
+from app.domain.director_performance import PerformanceRevisionSeed
+from app.domain.model_gateway import GatewayPolicy
+from app.domain.versions import VersionRegistration, digest
+from app.persistence.agent_loops import (
     AgentLoop,
     AgentLoopAction,
     AgentLoopDecision,
     AgentLoopQuestion,
 )
-from arclight.persistence.models import Storyboard, WorkflowRun
-from arclight.providers.media_capabilities import MOCK_CAPABILITIES
+from app.persistence.models import Storyboard, WorkflowRun
+from app.providers.media_capabilities import MOCK_CAPABILITIES
 
 # Exported from git archive 5248ab5a71ea87e13084f60891b51e3e22de39ee, before SERIES-04.
 LEGACY_DEFINITIONS = {
@@ -132,7 +132,7 @@ def test_video_declaration_and_local_route_cannot_certify_motion_or_lipsync(monk
     script, value = performance_scene()
     value["generation_routes"] = [{"provider": "installed", "model": "declared-video"}]
     monkeypatch.setattr(
-        "arclight.application.director_performance.resolve_capabilities",
+        "app.application.director_performance.resolve_capabilities",
         lambda *_: MOCK_CAPABILITIES.model_copy(update={"provider": "installed"}),
     )
     board = StoryboardContentV3.model_validate(value)
@@ -209,7 +209,7 @@ def test_actual_creation_waits_for_capability_decision_and_replays_exact_v3(
     declaration = MOCK_CAPABILITIES.model_dump(mode="json")
     declaration["task_types"].reverse()
     monkeypatch.setattr(
-        "arclight.application.director_performance.resolve_capabilities",
+        "app.application.director_performance.resolve_capabilities",
         lambda *_: SimpleNamespace(model_dump=lambda **_: declaration),
     )
     settings.model_gateway_policy = GatewayPolicy()

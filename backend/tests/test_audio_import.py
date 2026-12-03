@@ -19,12 +19,12 @@ from test_collaboration import register
 from test_media_validation import wave_bytes as silent_wave
 from test_text_contract_v2 import legacy_script, save_script
 
-from arclight.application.audio_production import input_context
-from arclight.application.dependencies import capture_manifest
-from arclight.core.errors import DomainError
-from arclight.domain.dependencies import DependencyInput, ManifestCreate
-from arclight.persistence.audio_production import AudioLineBinding, AudioSnapshot
-from arclight.persistence.models import (
+from app.application.audio_production import input_context
+from app.application.dependencies import capture_manifest
+from app.core.errors import DomainError
+from app.domain.dependencies import DependencyInput, ManifestCreate
+from app.persistence.audio_production import AudioLineBinding, AudioSnapshot
+from app.persistence.models import (
     AssetVersion,
     DependencyManifest,
     DependencyOutput,
@@ -37,7 +37,7 @@ from arclight.persistence.models import (
     UploadIntent,
     VisualAsset,
 )
-from arclight.storage.objects import ObjectStorage
+from app.storage.objects import ObjectStorage
 
 __all__ = ["audio_source"]
 
@@ -96,7 +96,7 @@ def completed_source(client, source, *, data=None, completed=True, purpose="AUDI
         if completed:
             upload = UploadIntent(
                 project_id=project_id,
-                bucket="arclight-test",
+                bucket="verso-test",
                 object_key=f"temporary/{project_id}/{uuid4()}",
                 purpose=purpose,
                 original_name=file.original_name,
@@ -481,7 +481,7 @@ def test_import_allocates_a_stable_target_and_requires_cas_for_a_new_version(cli
 def test_import_failure_after_object_write_keeps_candidate_and_allows_retry(
     client, audio_source, monkeypatch
 ):
-    import arclight.application.audio_import as imports
+    import app.application.audio_import as imports
 
     asset = import_target(client, audio_source)
     file = completed_source(client, audio_source)
@@ -605,7 +605,7 @@ def test_import_report_is_scoped_to_the_exact_snapshot_and_line(client, audio_so
 def test_failed_import_does_not_leave_an_automatically_allocated_target(
     client, audio_source, monkeypatch
 ):
-    import arclight.application.audio_import as imports
+    import app.application.audio_import as imports
 
     file = completed_source(client, audio_source)
     url, payload = import_request(audio_source, None, file)

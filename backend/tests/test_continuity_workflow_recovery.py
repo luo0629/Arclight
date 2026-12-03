@@ -21,23 +21,23 @@ from test_generation_candidates import OutputFake, candidates, deliver, ingest
 from test_human_reviews import decide, resume
 from test_upload_completion import complete, ticket
 
-from arclight.application import continuity_execution
-from arclight.application.continuity_workflow import queue_pending_reviews
-from arclight.application.runtime import execute_run
-from arclight.domain.continuity_selection import ADMISSION_RESOURCE
-from arclight.domain.continuity_workflow import REVIEW_WORK_RESOURCE
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.models import (
+from app.application import continuity_execution
+from app.application.continuity_workflow import queue_pending_reviews
+from app.application.runtime import execute_run
+from app.domain.continuity_selection import ADMISSION_RESOURCE
+from app.domain.continuity_workflow import REVIEW_WORK_RESOURCE
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.models import (
     AssetVersion,
     GenerationAttempt,
     Project,
     VersionBinding,
     WorkflowRun,
 )
-from arclight.providers.media_outputs import MediaOutput
-from arclight.providers.media_submission import MockMediaSubmissionProvider
-from arclight.workers import tasks
+from app.providers.media_outputs import MediaOutput
+from app.providers.media_submission import MockMediaSubmissionProvider
+from app.workers import tasks
 
 
 def run_work(client, settings, work):
@@ -366,7 +366,7 @@ def test_uploaded_replacement_gets_independent_check_and_actual_review(
 def test_actual_limit_stop_persists_human_wait_without_review_or_selection(
     client, episode, settings, reviewer_case, model_service, monkeypatch
 ):
-    monkeypatch.setattr("arclight.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
+    monkeypatch.setattr("app.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
     sent, _, _ = install_reviewer_model(model_service)
     job, _ = make_job(client, episode, reviewer_case)
     candidate = candidates(client, episode["project_id"], job)[0]

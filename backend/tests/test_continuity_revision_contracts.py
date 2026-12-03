@@ -7,11 +7,11 @@ import pytest
 from pydantic import ValidationError
 from test_generation_jobs import payload
 
-from arclight.core.errors import DomainError
-from arclight.domain.continuity_revisions import RevisionRequest, amend_prompt
-from arclight.domain.generation_prompts import compose_image_prompt
-from arclight.domain.generation_requests import GenerationSpec
-from arclight.domain.versions import digest
+from app.core.errors import DomainError
+from app.domain.continuity_revisions import RevisionRequest, amend_prompt
+from app.domain.generation_prompts import compose_image_prompt
+from app.domain.generation_requests import GenerationSpec
+from app.domain.versions import digest
 
 
 def source_prompt():

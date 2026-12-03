@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from test_text_contract_v2 import legacy_script, make_asset, save_script
 
-from arclight.agents.contracts import (
+from app.agents.contracts import (
     ScriptContent,
     ShotContentV3,
     StoryboardContent,
@@ -17,24 +17,24 @@ from arclight.agents.contracts import (
     read_script_content,
     read_storyboard_content,
 )
-from arclight.application.content_dependencies import register_content
-from arclight.application.continuity_selection import validate_selected_shot
-from arclight.application.generation_targets import require_available_shot
-from arclight.application.production_state import shot_facts
-from arclight.application.shot_production import generation_request
-from arclight.application.text_reviews import pause_for_run, performance_intent_evidence
-from arclight.application.timelines import selected_clip_facts
-from arclight.core.errors import DomainError
-from arclight.core.image_service import OPENAI_IMAGE_MODEL
-from arclight.domain.production_state import ShotPhase
-from arclight.domain.production_status import shot_state
-from arclight.domain.versions import digest
-from arclight.persistence.human_reviews import (
+from app.application.content_dependencies import register_content
+from app.application.continuity_selection import validate_selected_shot
+from app.application.generation_targets import require_available_shot
+from app.application.production_state import shot_facts
+from app.application.shot_production import generation_request
+from app.application.text_reviews import pause_for_run, performance_intent_evidence
+from app.application.timelines import selected_clip_facts
+from app.core.errors import DomainError
+from app.core.image_service import OPENAI_IMAGE_MODEL
+from app.domain.production_state import ShotPhase
+from app.domain.production_status import shot_state
+from app.domain.versions import digest
+from app.persistence.human_reviews import (
     HumanReviewDecision,
     HumanReviewRequest,
     HumanReviewResume,
 )
-from arclight.persistence.models import (
+from app.persistence.models import (
     AssetVersion,
     Episode,
     GenerationJob,
@@ -646,7 +646,7 @@ def test_unified_intent_decision_replay_rechecks_source_and_blockers(
 
         monkeypatch.setattr(Session, "get", changed_source)
     elif change == "blockers":
-        from arclight.application import director_performance
+        from app.application import director_performance
 
         checker = director_performance.check_performance_storyboard
 

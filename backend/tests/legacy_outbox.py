@@ -3,7 +3,7 @@
 from sqlalchemy import Column, MetaData, Table
 from sqlalchemy.orm import registry
 
-from arclight.persistence.models import OutboxEvent as CurrentOutboxEvent
+from app.persistence.models import OutboxEvent as CurrentOutboxEvent
 
 _table = Table(
     "outbox_events",

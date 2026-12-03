@@ -26,21 +26,21 @@ from test_generation_queues import messages
 from test_generation_reconciliation import QueryFake, query
 from test_openai_image_sdk import sdk_calls as sdk_calls
 
-from arclight.application import media_services
-from arclight.application.generation_candidates import import_attempt
-from arclight.application.generation_jobs import create_job
-from arclight.core.errors import DomainError
-from arclight.core.image_service import OPENAI_IMAGE_MODEL, OpenAIImageSettings
-from arclight.domain.generation_requests import GenerationCreate, GenerationSpec
-from arclight.domain.versions import digest
-from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
-from arclight.persistence.models import DependencyManifest, GenerationAttempt, GenerationJob
-from arclight.providers import openai_images
-from arclight.providers.media_io import JSON_RESPONSE_LIMIT
-from arclight.providers.media_outputs import get_media_output_provider
-from arclight.providers.media_query import QueryReceipt
-from arclight.providers.media_submission import MediaSubmission, get_media_submission_provider
-from arclight.providers.openai_images import OpenAIImageProvider, result_object_key
+from app.application import media_services
+from app.application.generation_candidates import import_attempt
+from app.application.generation_jobs import create_job
+from app.core.errors import DomainError
+from app.core.image_service import OPENAI_IMAGE_MODEL, OpenAIImageSettings
+from app.domain.generation_requests import GenerationCreate, GenerationSpec
+from app.domain.versions import digest
+from app.persistence.model_gateway import GatewayCall, GatewayReceipt
+from app.persistence.models import DependencyManifest, GenerationAttempt, GenerationJob
+from app.providers import openai_images
+from app.providers.media_io import JSON_RESPONSE_LIMIT
+from app.providers.media_outputs import get_media_output_provider
+from app.providers.media_query import QueryReceipt
+from app.providers.media_submission import MediaSubmission, get_media_submission_provider
+from app.providers.openai_images import OpenAIImageProvider, result_object_key
 
 CANARY = "image-secret-canary-value"
 
@@ -450,7 +450,7 @@ def test_exact_legacy_mock_input_schema_remains_executable(client, episode, monk
 def test_supported_outputs_use_worker_selection_and_candidate_validation(
     configured, client, episode, monkeypatch, width, height, kind, quality
 ):
-    from arclight.workers import tasks
+    from app.workers import tasks
 
     body = image_request(configured)
     body["spec"].update(
@@ -551,7 +551,7 @@ def test_corrupt_private_result_is_rejected_on_download(configured, client, epis
 def test_image_network_fails_closed_without_following_or_retrying(
     configured, client, episode, monkeypatch, failure
 ):
-    from arclight.providers import network
+    from app.providers import network
 
     job = historical_image_job(client, episode["project_id"], image_request(configured))
     requests = []
@@ -606,17 +606,17 @@ def test_live_acceptance_harness_with_mock_http_only(
 ):
     from test_openai_images_live import test_one_authorized_synthetic_image
 
-    from arclight.workers import tasks
+    from app.workers import tasks
 
     if not settings.database_url.startswith("sqlite:///"):
         pytest.skip("Live harness deliberately requires an isolated SQLite fixture")
     key_file = tmp_path / "mock-live-key"
     key_file.write_text(CANARY, encoding="utf-8")
-    monkeypatch.setenv("ARCLIGHT_LIVE_IMAGE_KEY_FILE", str(key_file))
-    monkeypatch.setenv("ARCLIGHT_LIVE_IMAGE_MAX_USD", "0.50")
-    monkeypatch.setenv("ARCLIGHT_LIVE_IMAGE_PRICING_VERSION", "mock-live-price:1")
-    monkeypatch.setenv("ARCLIGHT_LIVE_IMAGE_BASE_URL", "https://image-provider.example")
-    monkeypatch.setenv("ARCLIGHT_LIVE_IMAGE_MODEL", "gpt-image-2.5-sunburst")
+    monkeypatch.setenv("VERSO_LIVE_IMAGE_KEY_FILE", str(key_file))
+    monkeypatch.setenv("VERSO_LIVE_IMAGE_MAX_USD", "0.50")
+    monkeypatch.setenv("VERSO_LIVE_IMAGE_PRICING_VERSION", "mock-live-price:1")
+    monkeypatch.setenv("VERSO_LIVE_IMAGE_BASE_URL", "https://image-provider.example")
+    monkeypatch.setenv("VERSO_LIVE_IMAGE_MODEL", "gpt-image-2.5-sunburst")
     calls = []
 
     def handle(request):

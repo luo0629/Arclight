@@ -11,9 +11,9 @@ from render_job_helpers import job_case, read, render_case, review_case, run, su
 from sqlalchemy import select
 from test_concurrency import require_postgres
 
-from arclight.application import render_execution
-from arclight.application.render_inputs import file_storage
-from arclight.persistence.models import AssetDependency, AssetVersion, RenderArtifact, StoredFile
+from app.application import render_execution
+from app.application.render_inputs import file_storage
+from app.persistence.models import AssetDependency, AssetVersion, RenderArtifact, StoredFile
 
 __all__ = ["job_case", "render_case", "review_case", "timeline_case"]
 

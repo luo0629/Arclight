@@ -20,16 +20,16 @@ from test_agent_tools import create_entry
 from test_context_trace import trace
 from test_screenwriter_research import exact
 
-from arclight.application.agent_runtime import (
+from app.application.agent_runtime import (
     resume_agent_loop,
     run_agent_loop,
     run_persistent_agent_loop,
 )
-from arclight.application.agent_tools import build_agent_tool_registry
-from arclight.application.gateway_accounting import latest_receipt, reconcile
-from arclight.domain.model_gateway import GatewayUsage
-from arclight.domain.versions import digest
-from arclight.evaluation.contracts import (
+from app.application.agent_tools import build_agent_tool_registry
+from app.application.gateway_accounting import latest_receipt, reconcile
+from app.domain.model_gateway import GatewayUsage
+from app.domain.versions import digest
+from app.evaluation.contracts import (
     AgentRole,
     CaseStatus,
     EvaluationObservation,
@@ -39,15 +39,15 @@ from arclight.evaluation.contracts import (
     UncertaintyLevel,
     UsageObservation,
 )
-from arclight.evaluation.runner import EvaluationRunner
-from arclight.evaluation.screenwriter_research_v1 import (
+from app.evaluation.runner import EvaluationRunner
+from app.evaluation.screenwriter_research_v1 import (
     RESEARCH_CASE_IDS,
     build_research_benchmark_v1,
 )
-from arclight.main import create_app
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import AgentToolInvocation, StoryEntry, WorkflowRun
+from app.main import create_app
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import AgentToolInvocation, StoryEntry, WorkflowRun
 
 
 @pytest.mark.parametrize("path", ["exact", "entries"])
@@ -289,7 +289,7 @@ def test_offline_investigation_subset_uses_actual_tools_evidence_and_accounting(
             )
             assert outcome.status == ("HUMAN_REVIEW" if missing else "COMPLETED")
             with client.app.state.session_factory.begin() as db:
-                from arclight.application.context_evidence import read_trace
+                from app.application.context_evidence import read_trace
 
                 run = db.get(WorkflowRun, run_id)
                 evidence = read_trace(db, run, "script", actor)["evidence"]

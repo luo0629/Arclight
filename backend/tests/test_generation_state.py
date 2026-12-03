@@ -11,11 +11,11 @@ from test_concurrency import require_postgres
 from test_generation_schema import add_job
 from test_generation_schema import generation_seed as generation_seed
 
-from arclight.application.commands import require_project
-from arclight.application.generation_state import find_job, request_cancel, transition
-from arclight.core.errors import DomainError
-from arclight.domain.generation import STATUS_LABELS, GenerationStatus, validate_transition
-from arclight.persistence.models import AuditEvent, GenerationJob
+from app.application.commands import require_project
+from app.application.generation_state import find_job, request_cancel, transition
+from app.core.errors import DomainError
+from app.domain.generation import STATUS_LABELS, GenerationStatus, validate_transition
+from app.persistence.models import AuditEvent, GenerationJob
 
 
 @pytest.mark.parametrize(

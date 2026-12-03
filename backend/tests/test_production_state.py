@@ -16,12 +16,12 @@ from test_content_duration import approve, save_script, script_content
 from test_generation_candidates import generate, ingest
 from test_generation_jobs import capture_ok, payload
 
-from arclight.application import production_state
-from arclight.application.dependencies import lock_dependency_graph
-from arclight.application.generation_state import transition
-from arclight.domain.generation import GenerationStatus
-from arclight.main import create_app
-from arclight.persistence.models import (
+from app.application import production_state
+from app.application.dependencies import lock_dependency_graph
+from app.application.generation_state import transition
+from app.domain.generation import GenerationStatus
+from app.main import create_app
+from app.persistence.models import (
     AssetVersion,
     Episode,
     GenerationCandidate,

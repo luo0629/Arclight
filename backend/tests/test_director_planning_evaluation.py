@@ -12,15 +12,15 @@ from test_director_planning import install_model, prepare
 from test_screenwriter_research import add_episode
 from test_text_contract_v2 import make_asset, save_script
 
-from arclight.application.director_planning import (
+from app.application.director_planning import (
     plan_director,
     read_director_plan,
     resume_director_plan,
 )
-from arclight.application.gateway_accounting import latest_receipt, reconcile
-from arclight.domain.model_gateway import GatewayUsage
-from arclight.evaluation.benchmark_v1 import build_benchmark_v1
-from arclight.evaluation.contracts import (
+from app.application.gateway_accounting import latest_receipt, reconcile
+from app.domain.model_gateway import GatewayUsage
+from app.evaluation.benchmark_v1 import build_benchmark_v1
+from app.evaluation.contracts import (
     AgentRole,
     CaseStatus,
     EvaluationObservation,
@@ -30,16 +30,16 @@ from arclight.evaluation.contracts import (
     UncertaintyLevel,
     UsageObservation,
 )
-from arclight.evaluation.director_planning_v1 import (
+from app.evaluation.director_planning_v1 import (
     PLANNING_CASE_IDS,
     SOURCE_ALIASES,
     build_director_planning_benchmark_v1,
 )
-from arclight.evaluation.runner import EvaluationRunner
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import WorkflowRun
-from arclight.providers.text import MockTextProvider
+from app.evaluation.runner import EvaluationRunner
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import WorkflowRun
+from app.providers.text import MockTextProvider
 
 
 def test_offline_director_subset_observes_real_investigation_plan_escalation_and_recovery(

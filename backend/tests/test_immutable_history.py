@@ -11,7 +11,7 @@ from alembic.config import Config
 from sqlalchemy import MetaData, Table, UniqueConstraint, inspect, select, text
 from sqlalchemy.exc import IntegrityError
 
-from arclight.persistence.base import Base, utcnow
+from app.persistence.base import Base, utcnow
 
 # Everything except these explicit lifecycle/control fields must be immutable.
 # Deriving the protected columns from metadata catches future unguarded additions.

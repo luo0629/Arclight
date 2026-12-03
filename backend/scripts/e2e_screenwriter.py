@@ -7,20 +7,20 @@ from uuid import UUID, uuid4
 import httpx
 from sqlalchemy import event
 
-from arclight.agents.contracts import read_script_content
-from arclight.application import production_versions
-from arclight.domain.agent_model import AgentModelCapabilities
-from arclight.domain.director_creation import DIRECTOR_VERSIONS
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.domain.screenwriter_creation import SCREENWRITER_OUTLINE_VERSION, SCREENWRITER_VERSION
-from arclight.domain.screenwriter_revision import (
+from app.agents.contracts import read_script_content
+from app.application import production_versions
+from app.domain.agent_model import AgentModelCapabilities
+from app.domain.director_creation import DIRECTOR_VERSIONS
+from app.domain.model_gateway import GatewayPolicy
+from app.domain.screenwriter_creation import SCREENWRITER_OUTLINE_VERSION, SCREENWRITER_VERSION
+from app.domain.screenwriter_revision import (
     CHECKS,
     PATCH_TOOL,
     REVISION_WORKFLOWS,
     SERIES_PATCH_TOOL,
 )
-from arclight.persistence.models import WorkflowRun
-from arclight.providers import llm_transport, text
+from app.persistence.models import WorkflowRun
+from app.providers import llm_transport, text
 
 FIXTURE_HOST = "screenwriter.example"
 
@@ -538,7 +538,7 @@ def install(credential_id: UUID):
 
     production_versions.capture_text = capture
     # Producer deliberately imported the capture function for its trusted application entry.
-    from arclight.application import producer_planning
+    from app.application import producer_planning
 
     producer_planning.capture_text = capture
     original_transport = llm_transport.PublicHTTPTransport

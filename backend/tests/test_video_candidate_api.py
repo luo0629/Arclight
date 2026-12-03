@@ -14,10 +14,10 @@ from test_upload_completion import DECLARATION
 from test_video_candidates import finish_video, video_bytes
 from test_video_candidates import formal_video_case as formal_video_case  # noqa: F401
 
-from arclight.application import generation_artifacts
-from arclight.domain.file_policy import check_file_policy
-from arclight.persistence.models import GenerationCandidate, StoredFile
-from arclight.storage.objects import ObjectStorage
+from app.application import generation_artifacts
+from app.domain.file_policy import check_file_policy
+from app.persistence.models import GenerationCandidate, StoredFile
+from app.storage.objects import ObjectStorage
 
 
 @pytest.fixture
@@ -263,7 +263,7 @@ def test_video_replacement_rejects_invalid_sources_without_new_history(
 
 def test_video_upload_policy_accepts_only_mp4_for_the_video_purpose():
     assert check_file_policy("VIDEO", "shot.mp4", "video/mp4", 1024).max_bytes is None
-    from arclight.core.errors import DomainError
+    from app.core.errors import DomainError
 
     for name, media in (
         ("shot.png", "image/png"),

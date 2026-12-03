@@ -10,10 +10,10 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 from test_story_sources import source_payload, sources_path
 
-from arclight.agents.story_analysis import StoryAnalysisContent
-from arclight.application.runtime import execute_run
-from arclight.domain.enums import RunStatus
-from arclight.persistence.models import (
+from app.agents.story_analysis import StoryAnalysisContent
+from app.application.runtime import execute_run
+from app.domain.enums import RunStatus
+from app.persistence.models import (
     OutboxEvent,
     ProjectMember,
     Script,
@@ -22,7 +22,7 @@ from arclight.persistence.models import (
     StoryEntry,
     WorkflowRun,
 )
-from arclight.providers.text import MockTextProvider, OpenAICompatibleTextProvider
+from app.providers.text import MockTextProvider, OpenAICompatibleTextProvider
 
 
 def path(episode):
@@ -99,7 +99,7 @@ def test_extraction_is_independent_immutable_and_replayable(client, episode, set
     def forbidden(*args):
         raise AssertionError("saved extraction must not construct a provider")
 
-    monkeypatch.setattr("arclight.application.story_analysis.build_provider", forbidden)
+    monkeypatch.setattr("app.application.story_analysis.build_provider", forbidden)
     execute(client, settings, run_id)
     assert client.get(f"/api/v1/runs/{run_id}").json()["status"] == "SUCCEEDED"
     with client.app.state.session_factory() as db:
@@ -411,7 +411,7 @@ def test_custom_provider_snapshot_is_used_and_never_exposed(client, settings, mo
         captured.append(configuration)
         return MockTextProvider()
 
-    monkeypatch.setattr("arclight.application.story_analysis.build_provider", provider)
+    monkeypatch.setattr("app.application.story_analysis.build_provider", provider)
     execute(client, settings, run_id)
     assert captured[0].provider == "openai_compatible"
     assert captured[0].llm_model == "text-model"
@@ -445,9 +445,9 @@ def test_postgres_analysis_refreshes_stale_episode_after_archive(client, episode
 
     from test_concurrency import require_postgres
 
-    from arclight.application.story_analysis import start_analysis
-    from arclight.core.errors import DomainError
-    from arclight.persistence.models import Episode, Project
+    from app.application.story_analysis import start_analysis
+    from app.core.errors import DomainError
+    from app.persistence.models import Episode, Project
 
     require_postgres(settings)
     loaded, archived = Event(), Event()

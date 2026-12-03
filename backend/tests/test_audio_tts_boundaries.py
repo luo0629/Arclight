@@ -14,19 +14,19 @@ from test_model_services import account
 from test_native_media_integration import body_for, catalog_version, configure, provider_for
 from test_text_contract_v2 import save_script
 
-from arclight.application.generation_artifacts import import_attempt
-from arclight.application.generation_attempts import finish_attempt, start_attempt
-from arclight.application.generation_scheduling import diagnose
-from arclight.application.render_inputs import file_storage
-from arclight.core.errors import DomainError
-from arclight.domain.generation import GenerationStatus
-from arclight.persistence.audio_production import AudioLineBinding
-from arclight.persistence.audio_tts import AudioTTSRequest
-from arclight.persistence.generation_accounting import (
+from app.application.generation_artifacts import import_attempt
+from app.application.generation_attempts import finish_attempt, start_attempt
+from app.application.generation_scheduling import diagnose
+from app.application.render_inputs import file_storage
+from app.core.errors import DomainError
+from app.domain.generation import GenerationStatus
+from app.persistence.audio_production import AudioLineBinding
+from app.persistence.audio_tts import AudioTTSRequest
+from app.persistence.generation_accounting import (
     GenerationBudgetReservation,
     GenerationBudgetSettlement,
 )
-from arclight.persistence.models import (
+from app.persistence.models import (
     AssetVersion,
     DependencyManifest,
     DependencyOutput,
@@ -405,7 +405,7 @@ def test_tts_result_media_failure_never_creates_a_bound_version(
 def test_tts_failed_registration_cleans_only_new_object_and_can_retry(
     client, settings, boundary_case, monkeypatch
 ):
-    import arclight.application.audio_tts as tts
+    import app.application.audio_tts as tts
 
     row, artifact, raw = archived(client, settings, boundary_case)
     before = boundary_state(client)

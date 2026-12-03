@@ -11,14 +11,14 @@ from test_art_proposal_references import bound_payload
 from test_art_protection import acknowledgement, bible_payload, compare
 from test_visual_bible import edit
 
-from arclight.api.assets import change_asset
-from arclight.application.art_protection import compare_art_proposal, require_art_confirmation
-from arclight.application.commands import require_project
-from arclight.application.visual_bible import append_version
-from arclight.core.errors import DomainError
-from arclight.domain.art_proposals import ArtProposal
-from arclight.domain.art_protection import ArtComparison
-from arclight.persistence.models import Project, VisualAsset
+from app.api.assets import change_asset
+from app.application.art_protection import compare_art_proposal, require_art_confirmation
+from app.application.commands import require_project
+from app.application.visual_bible import append_version
+from app.core.errors import DomainError
+from app.domain.art_proposals import ArtProposal
+from app.domain.art_protection import ArtComparison
+from app.persistence.models import Project, VisualAsset
 
 
 @pytest.mark.parametrize("phase", ["compare", "confirm"])

@@ -19,16 +19,16 @@ from test_generation_candidates import candidates, ingest
 from test_generation_delivery import deliver
 from test_human_reviews import decide, decision_payload, resume
 
-from arclight.application.continuity_feedback import review_revision_feedback
-from arclight.application.continuity_feedback_store import (
+from app.application.continuity_feedback import review_revision_feedback
+from app.application.continuity_feedback_store import (
     feedback_history,
     validate_feedback_record,
 )
-from arclight.application.continuity_revision_store import revision_record
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.models import AssetVersion, GenerationAttempt, VisualAsset
-from arclight.providers.media_submission import MockMediaSubmissionProvider
+from app.application.continuity_revision_store import revision_record
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.models import AssetVersion, GenerationAttempt, VisualAsset
+from app.providers.media_submission import MockMediaSubmissionProvider
 
 
 def finish_revision(client, episode, case, revision):
@@ -231,8 +231,8 @@ def test_additional_evidence_rechecks_same_candidate_on_same_limits(
     assert len(fresh) == 2
     assert all(item["evidence"] == [] and item["startup"] is not None for item in fresh)
     assert fresh[0]["task_context"] == fresh[1]["task_context"]
-    from arclight.application.context_evidence import read_trace
-    from arclight.persistence.models import WorkflowRun
+    from app.application.context_evidence import read_trace
+    from app.persistence.models import WorkflowRun
 
     with client.app.state.session_factory() as db:
         trace = read_trace(db, db.get(WorkflowRun, case["run_id"]), "storyboard", case["actor"])

@@ -12,10 +12,10 @@ from test_generation_jobs import capture_ok
 from test_generation_video_inputs import video_case as video_case  # noqa: F401
 from test_video_candidates import formal_video_case as formal_video_case  # noqa: F401
 
-from arclight.core.config import Settings
-from arclight.media.video import inspect_video
-from arclight.persistence.generation import GenerationReconciliation
-from arclight.persistence.models import (
+from app.core.config import Settings
+from app.media.video import inspect_video
+from app.persistence.generation import GenerationReconciliation
+from app.persistence.models import (
     AssetVersion,
     GenerationCandidate,
     GenerationJob,
@@ -33,7 +33,7 @@ spec.loader.exec_module(e2e_video)
 @pytest.fixture
 def settings():
     # This runner deliberately uses its own SQLite database even in the PG suite.
-    with tempfile.TemporaryDirectory(prefix="arclight-e2e-") as folder:
+    with tempfile.TemporaryDirectory(prefix="verso-e2e-") as folder:
         path = Path(folder)
         yield Settings(
             _env_file=None,
@@ -106,7 +106,7 @@ def test_browser_video_runner_refuses_nonisolated_settings(client, settings, pro
     elif problem == "path":
         changed.database_url = "sqlite:///business.db"
     else:
-        changed.database_url = settings.database_url.replace("arclight-e2e-", "arclight-e2e-other-")
+        changed.database_url = settings.database_url.replace("verso-e2e-", "verso-e2e-other-")
     assert not e2e_video.isolated_browser_database(factory, changed)
     assert e2e_video.advance_videos(factory, changed) == 0
 

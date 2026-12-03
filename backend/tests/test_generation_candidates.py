@@ -21,10 +21,10 @@ from test_upload_completion import complete, ticket
 
 __all__ = ["transfer_setup"]
 
-from arclight.application.generation_candidates import import_attempt, pending_attempts
-from arclight.core.errors import DomainError
-from arclight.domain.generation_requests import GenerationResult
-from arclight.persistence.models import (
+from app.application.generation_candidates import import_attempt, pending_attempts
+from app.core.errors import DomainError
+from app.domain.generation_requests import GenerationResult
+from app.persistence.models import (
     AssetVersion,
     DependencyOutput,
     GenerationAttempt,
@@ -33,9 +33,9 @@ from arclight.persistence.models import (
     VersionBinding,
     VisualAsset,
 )
-from arclight.providers.media_outputs import MediaOutput, MockMediaOutputProvider
-from arclight.providers.media_query import QueryReceipt
-from arclight.providers.media_submission import MockMediaSubmissionProvider
+from app.providers.media_outputs import MediaOutput, MockMediaOutputProvider
+from app.providers.media_query import QueryReceipt
+from app.providers.media_submission import MockMediaSubmissionProvider
 
 
 def generate(client, project_id, target=None, count=1, *, episode_id=None):
@@ -167,7 +167,7 @@ def test_temporary_download_retries_without_new_generation_or_duplicate_versions
 
 
 def test_storage_rollback_keeps_import_pending_and_cleans_objects(client, episode, monkeypatch):
-    from arclight.application import generation_candidates
+    from app.application import generation_candidates
 
     job, attempt = generate(client, episode["project_id"])
     original = generation_candidates.record_asset_file
@@ -195,7 +195,7 @@ def test_review_gate_prevents_ready_approval_and_restore_laundering(client, epis
     )
     assert current(client, asset)["current_version_id"] is None
     # A restore requires a new confirmed input manifest, and retains the gate.
-    from arclight.application.generation_candidates import require_candidate_review
+    from app.application.generation_candidates import require_candidate_review
 
     with client.app.state.session_factory() as db:
         row = db.get(AssetVersion, UUID(version["id"]))
@@ -314,7 +314,7 @@ def test_restore_new_copy_retains_review_gate_and_cannot_select(client, episode)
 
 
 def test_real_worker_outbox_imports_without_resubmitting(client, episode, settings, monkeypatch):
-    from arclight.workers import tasks
+    from app.workers import tasks
 
     monkeypatch.setattr(tasks, "get_settings", lambda: settings)
     job, attempt = generate(client, episode["project_id"])
@@ -352,7 +352,7 @@ def test_output_fetch_runs_outside_business_locks(client, episode):
     class UnlockedOutput(MockMediaOutputProvider):
         def download(self, request, handle, max_bytes):
             with client.app.state.session_factory.begin() as db:
-                from arclight.persistence.models import GenerationJob, Project
+                from app.persistence.models import GenerationJob, Project
 
                 assert (
                     db.scalar(

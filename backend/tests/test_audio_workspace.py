@@ -10,8 +10,8 @@ from test_audio_tts_boundaries import boundary_state
 from test_model_services import account
 from test_native_media_integration import configure
 
-from arclight.persistence.models import ProjectMember
-from arclight.providers.media_capabilities import resolve_parameters
+from app.persistence.models import ProjectMember
+from app.providers.media_capabilities import resolve_parameters
 
 __all__ = ["tts_case"]
 

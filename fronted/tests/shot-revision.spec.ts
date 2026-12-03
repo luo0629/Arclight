@@ -218,7 +218,7 @@ test("UI-04：撤权清空候选与待确认记录且不会重放", async ({ pag
   expect(
     await page.evaluate(() =>
       Object.keys(sessionStorage).filter((key) =>
-        key.startsWith("arclight:shot-revision:v1:"),
+        key.startsWith("verso:shot-revision:v1:"),
       ),
     ),
   ).toEqual([]);
@@ -382,7 +382,7 @@ test("UI-04：无法持久保存幂等键时阻断提交", async ({ page }) => {
   await page.evaluate(() => {
     const original = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
-      if (key.startsWith("arclight:shot-revision:v1:"))
+      if (key.startsWith("verso:shot-revision:v1:"))
         throw new Error("无法保存修订恢复记录");
       return original.call(this, key, value);
     };
@@ -448,7 +448,7 @@ test("UI-04：后台撤权后迟到的受理响应不能重建本地回执", asy
   expect(
     await page.evaluate(() =>
       Object.keys(sessionStorage).filter((key) =>
-        key.startsWith("arclight:shot-revision:v1:"),
+        key.startsWith("verso:shot-revision:v1:"),
       ),
     ),
   ).toEqual([]);

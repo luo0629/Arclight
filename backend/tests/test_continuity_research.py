@@ -23,22 +23,22 @@ from test_generation_delivery import deliver
 from test_generation_jobs import capture_ok, payload
 from test_text_contract_v2 import make_asset, save_script
 
-from arclight.application.agent_runtime_state import scope_for_run
-from arclight.application.agent_tools import (
+from app.application.agent_runtime_state import scope_for_run
+from app.application.agent_tools import (
     build_agent_tool_registry,
     execute_agent_tool,
     grant_agent_tools,
 )
-from arclight.application.asset_objects import object_path
-from arclight.application.context_evidence import read_trace
-from arclight.application.context_images import load_context_images
-from arclight.core.errors import DomainError
-from arclight.domain.agent_model import AgentModelCapabilities
-from arclight.domain.agent_state import transition_agent_step
-from arclight.domain.agent_tools import AgentToolCall, AgentToolGrantRequest
-from arclight.domain.continuity_research import InvestigateContinuityParameters
-from arclight.domain.versions import digest
-from arclight.persistence.models import (
+from app.application.asset_objects import object_path
+from app.application.context_evidence import read_trace
+from app.application.context_images import load_context_images
+from app.core.errors import DomainError
+from app.domain.agent_model import AgentModelCapabilities
+from app.domain.agent_state import transition_agent_step
+from app.domain.agent_tools import AgentToolCall, AgentToolGrantRequest
+from app.domain.continuity_research import InvestigateContinuityParameters
+from app.domain.versions import digest
+from app.persistence.models import (
     AssetVersion,
     GenerationAttempt,
     Project,
@@ -47,8 +47,8 @@ from arclight.persistence.models import (
     VisualAsset,
     WorkflowRun,
 )
-from arclight.providers.media_submission import MockMediaSubmissionProvider
-from arclight.storage.objects import ObjectStorage, initialize
+from app.providers.media_submission import MockMediaSubmissionProvider
+from app.storage.objects import ObjectStorage, initialize
 
 
 @pytest.fixture
@@ -78,14 +78,14 @@ def research_case(client, episode, settings, request):
 @pytest.fixture(params=["local", "s3"])
 def research_storage(request, settings, research_case):
     if request.param == "s3":
-        endpoint = os.getenv("ARCLIGHT_TEST_S3_ENDPOINT")
+        endpoint = os.getenv("VERSO_TEST_S3_ENDPOINT")
         if not endpoint:
             pytest.skip("Requires isolated S3 test service")
         settings.object_storage_backend = "s3"
         settings.s3_endpoint_url = endpoint
-        settings.s3_access_key = type(settings.s3_access_key)("arclight-test")
-        settings.s3_secret_key = type(settings.s3_secret_key)("arclight-test-secret")
-        settings.s3_bucket = "arclight-test-arev-" + uuid4().hex
+        settings.s3_access_key = type(settings.s3_access_key)("verso-test")
+        settings.s3_secret_key = type(settings.s3_secret_key)("verso-test-secret")
+        settings.s3_bucket = "verso-test-arev-" + uuid4().hex
         initialize(settings)
     try:
         yield request.param
@@ -659,7 +659,7 @@ def test_postgres_concurrent_investigations_share_the_original_round_gate(
 def test_missing_or_failed_media_checks_cannot_enter_evidence(
     client, episode, settings, research_case, legacy_check
 ):
-    from arclight.persistence.generation_candidates import GenerationCandidate
+    from app.persistence.generation_candidates import GenerationCandidate
 
     with client.app.state.session_factory.begin() as db:
         original = db.get(GenerationCandidate, UUID(research_case["target"]["candidate_id"]))
@@ -852,7 +852,7 @@ def test_unchecked_managed_image_and_art_candidates_cannot_masquerade_as_shot_ev
         version = save_image(client, asset)
         case["target"].update(asset_id=asset_id, asset_version_id=version["id"])
         with client.app.state.session_factory() as db:
-            from arclight.application.generation_candidates import require_candidate_review
+            from app.application.generation_candidates import require_candidate_review
 
             row = db.get(AssetVersion, UUID(version["id"]))
             with pytest.raises(DomainError) as exc:

@@ -91,7 +91,7 @@ export async function renderFixture(page: Page) {
     audio_channels: 2,
   });
   const software = {
-    renderer_version: "arclight-renderer/browser-fixture",
+    renderer_version: "verso-renderer/browser-fixture",
     pyav_version: "fixture",
     ffmpeg_libraries: {
       libavcodec: "fixture",
@@ -407,7 +407,7 @@ export async function renderFixture(page: Page) {
       output_sha256: row.sha256,
       details: {
         schema_version: "render-report/1",
-        checker: "arclight-delivery-v1",
+        checker: "verso-delivery-v1",
         render_status: "passed",
         job_id: row.job_id,
         attempt_id: id(),

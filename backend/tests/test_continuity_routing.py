@@ -16,20 +16,20 @@ from test_continuity_rules import rules_storage as rules_storage
 from test_continuity_selection import approve, target_rows
 from test_director_planning import prepare
 
-from arclight.application.agent_tools import build_agent_tool_registry, grant_agent_tools
-from arclight.application.continuity_review_store import REVIEW_RESOURCE, require_review_record
-from arclight.application.continuity_routing import read_routed_review, route_reviewer_result
-from arclight.application.continuity_selection import require_shot_review
-from arclight.application.production_events import consume_stage_event, publish_stage_events
-from arclight.core.errors import DomainError
-from arclight.domain.agent_tools import AgentToolGrantRequest
-from arclight.domain.continuity_reviews import ReviewRerun, ReviewTarget
-from arclight.domain.continuity_routing import human_review_key
-from arclight.domain.continuity_selection import ADMISSION_RESOURCE
-from arclight.domain.versions import digest
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.human_reviews import HumanReviewRequest
-from arclight.persistence.models import (
+from app.application.agent_tools import build_agent_tool_registry, grant_agent_tools
+from app.application.continuity_review_store import REVIEW_RESOURCE, require_review_record
+from app.application.continuity_routing import read_routed_review, route_reviewer_result
+from app.application.continuity_selection import require_shot_review
+from app.application.production_events import consume_stage_event, publish_stage_events
+from app.core.errors import DomainError
+from app.domain.agent_tools import AgentToolGrantRequest
+from app.domain.continuity_reviews import ReviewRerun, ReviewTarget
+from app.domain.continuity_routing import human_review_key
+from app.domain.continuity_selection import ADMISSION_RESOURCE
+from app.domain.versions import digest
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.human_reviews import HumanReviewRequest
+from app.persistence.models import (
     AgentToolGrant,
     AssetVersion,
     AuditEvent,
@@ -39,7 +39,7 @@ from arclight.persistence.models import (
     VisualAsset,
     WorkflowRun,
 )
-from arclight.persistence.production_events import ProductionEvent, ProductionEventReceipt
+from app.persistence.production_events import ProductionEvent, ProductionEventReceipt
 
 
 def route(client, settings, case):
@@ -269,7 +269,7 @@ def test_route_revalidates_current_candidate_reference_board_and_authority(
 def test_outbox_failure_rolls_back_review_admission_and_audit(
     client, settings, model_service, reviewer_case, monkeypatch
 ):
-    from arclight.application import production_events
+    from app.application import production_events
 
     sent, _, _ = install_reviewer_model(model_service, dynamic=False)
     outcome = run_review(client, settings, reviewer_case)

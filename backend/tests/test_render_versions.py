@@ -15,12 +15,12 @@ from test_dependency_invalidation import apply
 from test_dependency_validation import frozen_manifest, registry_version
 from test_timeline_saves import duration_edit
 
-from arclight.application import render_execution
-from arclight.application.dependencies import attach_output, capture_manifest, input_usable
-from arclight.application.render_versions import RenderInputs
-from arclight.domain.dependencies import DependencyInput, ManifestCreate
-from arclight.domain.timelines import TimelineSnapshot
-from arclight.persistence.models import (
+from app.application import render_execution
+from app.application.dependencies import attach_output, capture_manifest, input_usable
+from app.application.render_versions import RenderInputs
+from app.domain.dependencies import DependencyInput, ManifestCreate
+from app.domain.timelines import TimelineSnapshot
+from app.persistence.models import (
     AssetDependency,
     AssetVersion,
     AuditEvent,
@@ -37,8 +37,8 @@ from arclight.persistence.models import (
     TimelineTrack,
     VisualAsset,
 )
-from arclight.storage.cleanup import snapshot
-from arclight.storage.objects import ObjectStorage
+from app.storage.cleanup import snapshot
+from app.storage.objects import ObjectStorage
 
 __all__ = ["job_case", "render_case", "review_case", "timeline_case"]
 

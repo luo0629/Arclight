@@ -16,17 +16,17 @@ from test_continuity_rules import rules_storage as rules_storage
 from test_generation_candidates import candidates, ingest
 from test_generation_delivery import deliver
 
-from arclight.application.continuity_reviews import require_review_target
-from arclight.application.continuity_revision_store import job_revision
-from arclight.core.errors import DomainError
-from arclight.domain.continuity_reviews import ReviewTarget
-from arclight.domain.continuity_revisions import REVISION_RESOURCE
-from arclight.domain.versions import digest
-from arclight.persistence.generation_accounting import (
+from app.application.continuity_reviews import require_review_target
+from app.application.continuity_revision_store import job_revision
+from app.core.errors import DomainError
+from app.domain.continuity_reviews import ReviewTarget
+from app.domain.continuity_revisions import REVISION_RESOURCE
+from app.domain.versions import digest
+from app.persistence.generation_accounting import (
     GenerationBudgetReservation,
     GenerationBudgetSettlement,
 )
-from arclight.persistence.models import (
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     DependencyManifest,
@@ -36,7 +36,7 @@ from arclight.persistence.models import (
     VersionBinding,
     VisualAsset,
 )
-from arclight.providers.media_submission import MockMediaSubmissionProvider
+from app.providers.media_submission import MockMediaSubmissionProvider
 
 
 @pytest.fixture

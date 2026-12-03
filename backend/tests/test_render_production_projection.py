@@ -7,9 +7,9 @@ import pytest
 from sqlalchemy import select
 from test_timelines import created_timeline, review_case, timeline_case
 
-from arclight.application.production_state import shot_facts
-from arclight.persistence.models import Episode, Shot
-from arclight.persistence.timelines import TimelineClip
+from app.application.production_state import shot_facts
+from app.persistence.models import Episode, Shot
+from app.persistence.timelines import TimelineClip
 
 __all__ = ["review_case", "timeline_case"]
 

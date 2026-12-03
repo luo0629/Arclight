@@ -5,7 +5,7 @@ import { ApiError, message } from "@/lib/api/client";
 
 const pendingKeys = new Map<string, string>();
 export function pendingCreationKey(scope: string) {
-  const storage = "arclight:render-creation:" + scope;
+  const storage = "verso:render-creation:" + scope;
   let key: string | null = pendingKeys.get(scope) ?? null;
   try {
     key = key ?? sessionStorage.getItem(storage);

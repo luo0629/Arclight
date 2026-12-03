@@ -10,8 +10,8 @@ from test_dependency_validation import registry_version
 from test_model_services import account
 from test_subtitle_production import counts, subtitle_case, subtitle_source, version_url
 
-from arclight.application.render_inputs import file_storage
-from arclight.persistence.models import AssetVersion, ProjectMember, StoredFile, VisualAsset
+from app.application.render_inputs import file_storage
+from app.persistence.models import AssetVersion, ProjectMember, StoredFile, VisualAsset
 
 __all__ = ["render_case", "review_case", "subtitle_case", "subtitle_source", "timeline_case"]
 

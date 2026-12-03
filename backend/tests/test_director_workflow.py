@@ -3,9 +3,9 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import func, select
 
-from arclight.application.runtime import execute_run
-from arclight.persistence.models import OutboxEvent, Script, Storyboard, WorkflowRun
-from arclight.providers.text import MockTextProvider
+from app.application.runtime import execute_run
+from app.persistence.models import OutboxEvent, Script, Storyboard, WorkflowRun
+from app.providers.text import MockTextProvider
 
 
 def script(client, prefix, version=0, approve=True):
@@ -191,7 +191,7 @@ def test_director_permissions_archiving_and_cross_kind_keys(client):
 
 
 def test_director_failure_retry_preserves_snapshot(client, episode, settings, monkeypatch):
-    from arclight.application import runtime
+    from app.application import runtime
 
     prefix = f"/api/v1/episodes/{episode['id']}"
     approved = script(client, prefix)

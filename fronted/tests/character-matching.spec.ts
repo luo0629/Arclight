@@ -58,7 +58,7 @@ async function setup(page: Page, aliases = false) {
   const source = await created.json();
   const url = `${prefix}/scripts/${source.id}/character-matches`;
   await page.addInitScript(
-    (id) => localStorage.setItem("arclight-project", id),
+    (id) => localStorage.setItem("verso-project", id),
     project.id,
   );
   await page.goto("/");

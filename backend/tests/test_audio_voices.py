@@ -11,16 +11,16 @@ from sqlalchemy.exc import DBAPIError
 from test_model_services import account
 from test_native_media_integration import catalog_version, configure, project
 
-from arclight.application.audio_voices import (
+from app.application.audio_voices import (
     create_voice_version,
     read_voice,
     require_voice,
     voice_spec,
 )
-from arclight.core.errors import DomainError
-from arclight.domain.audio_voices import AudioVoiceCreate
-from arclight.persistence.audio_voices import AudioVoiceVersion
-from arclight.persistence.models import Project, ProjectMember, VisualAsset
+from app.core.errors import DomainError
+from app.domain.audio_voices import AudioVoiceCreate
+from app.persistence.audio_voices import AudioVoiceVersion
+from app.persistence.models import Project, ProjectMember, VisualAsset
 
 
 @pytest.fixture

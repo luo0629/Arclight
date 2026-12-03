@@ -17,9 +17,9 @@ from test_continuity_review_contracts import with_issue
 from test_continuity_reviews import saved
 from test_continuity_selection import admission_fixture
 
-from arclight.domain.versions import digest
-from arclight.persistence.models import AssetVersion, Project, Script, Shot, StoredFile, VisualAsset
-from arclight.storage.objects import ObjectStorage
+from app.domain.versions import digest
+from app.persistence.models import AssetVersion, Project, Script, Shot, StoredFile, VisualAsset
+from app.storage.objects import ObjectStorage
 
 __all__ = ["render_case", "review_case", "timeline_case"]
 

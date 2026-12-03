@@ -19,18 +19,18 @@ from test_script_rewrite import source as rewrite_source
 from test_script_rewrite import start as start_rewrite
 from test_story_outline import start as start_outline
 
-from arclight.application import screenwriter_planning as planning
-from arclight.application.agent_runtime_state import initialize_run_state, scope_for_run
-from arclight.application.agent_tools import build_agent_tool_registry
-from arclight.application.gateway_text import execution_actor
-from arclight.core.errors import DomainError
-from arclight.domain.agent_state import transition_agent_step
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.domain.screenwriter_planning import ScreenwriterPlan
-from arclight.domain.versions import digest
-from arclight.main import create_app
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopQuestion
-from arclight.persistence.models import Project, Script, StoryOutline, WorkflowRun
+from app.application import screenwriter_planning as planning
+from app.application.agent_runtime_state import initialize_run_state, scope_for_run
+from app.application.agent_tools import build_agent_tool_registry
+from app.application.gateway_text import execution_actor
+from app.core.errors import DomainError
+from app.domain.agent_state import transition_agent_step
+from app.domain.model_gateway import GatewayPolicy
+from app.domain.screenwriter_planning import ScreenwriterPlan
+from app.domain.versions import digest
+from app.main import create_app
+from app.persistence.agent_loops import AgentLoop, AgentLoopQuestion
+from app.persistence.models import Project, Script, StoryOutline, WorkflowRun
 
 
 def prepare(client, episode, settings, mode="episode", *, target=None):
@@ -492,7 +492,7 @@ def test_foreign_project_cannot_read_start_or_resume_a_plan(
 def test_planning_stops_at_the_agent_turn_limit(
     client, episode, settings, model_service, monkeypatch
 ):
-    monkeypatch.setattr("arclight.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
+    monkeypatch.setattr("app.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
     run_id, actor = prepare(client, episode, settings)
     sent, errors = install_model(model_service)
     result = planning.plan_screenwriter(

@@ -4,8 +4,8 @@ from importlib.resources import files
 import pytest
 from test_agent_model import model_request
 
-from arclight.agent_skills import freeze_agent_skills
-from arclight.providers.agent_model import agent_messages
+from app.agent_skills import freeze_agent_skills
+from app.providers.agent_model import agent_messages
 
 
 @pytest.mark.parametrize(
@@ -37,7 +37,7 @@ def test_skill_selection_uses_trusted_role_stage_and_packaged_instructions(role,
     assert system.type == "system" and injected not in system.content
     assert user.type == "human" and injected in user.content
     for skill in frozen.skills:
-        source = files("arclight").joinpath("agent_skills", skill.name, "SKILL.md")
+        source = files("app").joinpath("agent_skills", skill.name, "SKILL.md")
         normalized = source.read_bytes().replace(b"\r\n", b"\n")
         assert skill.sha256 == sha256(normalized).hexdigest()
         assert skill.instructions in system.content

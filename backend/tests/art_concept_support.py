@@ -14,9 +14,9 @@ from test_generation_candidates import ingest
 from test_generation_delivery import deliver
 from test_generation_jobs import payload
 
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.persistence.models import GenerationAttempt
-from arclight.providers.media_submission import MockMediaSubmissionProvider
+from app.domain.model_gateway import GatewayPolicy
+from app.persistence.models import GenerationAttempt
+from app.providers.media_submission import MockMediaSubmissionProvider
 
 
 def start_concepts(

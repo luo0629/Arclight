@@ -15,17 +15,17 @@ from test_agent_model import model_service as model_service
 from test_art_review_workflow import decide, effects
 from test_art_workflow import drive, progress, proposal, start_art
 
-from arclight.application.agent_workflows import WorkflowExecutionDeferred
-from arclight.application.runtime import execute_run
-from arclight.main import create_app
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopQuestion
-from arclight.persistence.art_proposals import ArtApprovedVersion, ArtProposalVersion
-from arclight.persistence.human_reviews import (
+from app.application.agent_workflows import WorkflowExecutionDeferred
+from app.application.runtime import execute_run
+from app.main import create_app
+from app.persistence.agent_loops import AgentLoop, AgentLoopQuestion
+from app.persistence.art_proposals import ArtApprovedVersion, ArtProposalVersion
+from app.persistence.human_reviews import (
     HumanReviewDecision,
     HumanReviewRequest,
     HumanReviewResume,
 )
-from arclight.persistence.models import OutboxEvent, VisualAsset, WorkflowRun
+from app.persistence.models import OutboxEvent, VisualAsset, WorkflowRun
 
 
 @pytest.mark.parametrize("verdict", ["APPROVE", "REJECT"])
@@ -71,9 +71,9 @@ def test_reopened_application_and_separate_worker_process_resume_same_review_thr
         code = """
 import json, sys
 from uuid import UUID
-from arclight.core.config import Settings
-from arclight.persistence.session import build_engine, session_factory
-from arclight.application.runtime import execute_run
+from app.core.config import Settings
+from app.persistence.session import build_engine, session_factory
+from app.application.runtime import execute_run
 s = Settings(_env_file=None, **json.loads(sys.argv[1]))
 engine = build_engine(s)
 try:
@@ -120,7 +120,7 @@ def test_approval_failure_rolls_back_decision_formal_asset_and_resume_outbox_tog
     row = proposal(client, episode, progress(client, run_id)["delivery"])
     before = effects(client)
     waiting = client.get(f"/api/v1/runs/{run_id}").json()
-    from arclight.application import art_reviews
+    from app.application import art_reviews
 
     original = art_reviews.apply_option
 
@@ -154,7 +154,7 @@ def test_changed_baseline_refuses_both_review_entries_without_outbox_or_formal_w
     if mode == "proposal-api":
         response = decide(client, row)
     else:
-        from arclight.domain.versions import digest
+        from app.domain.versions import digest
 
         response = client.post(
             f"/api/v1/human-reviews/{row['review']['id']}/decisions",

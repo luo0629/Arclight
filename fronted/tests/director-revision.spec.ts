@@ -70,7 +70,7 @@ async function setup(page: Page, manual = true, unresolved = false) {
     ).toBe(200);
   }
   await page.addInitScript(
-    (id) => localStorage.setItem("arclight-project", id),
+    (id) => localStorage.setItem("verso-project", id),
     project.id,
   );
   await page.goto("/");

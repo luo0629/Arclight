@@ -10,12 +10,12 @@ from test_collaboration import create_episode, create_project
 from test_model_services import account
 from test_story_analysis import start
 
-from arclight.api import model_services
-from arclight.application.model_services import require_text_snapshot, run_settings
-from arclight.application.production_versions import text_settings
-from arclight.domain.agent_model import AgentModelCapabilities
-from arclight.domain.model_gateway import GatewayFailure
-from arclight.persistence.models import ModelService, WorkflowRun
+from app.api import model_services
+from app.application.model_services import require_text_snapshot, run_settings
+from app.application.production_versions import text_settings
+from app.domain.agent_model import AgentModelCapabilities
+from app.domain.model_gateway import GatewayFailure
+from app.persistence.models import ModelService, WorkflowRun
 
 PATH = "/api/v1/me/model-services/text"
 CHECK = PATH + "/capabilities"

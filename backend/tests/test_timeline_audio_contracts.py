@@ -4,9 +4,9 @@ import pytest
 from pydantic import ValidationError
 from test_timeline_contracts import snapshot
 
-from arclight.domain.timeline_audio import ClipAudio
-from arclight.domain.timelines import TimelineSnapshot
-from arclight.domain.versions import digest
+from app.domain.timeline_audio import ClipAudio
+from app.domain.timelines import TimelineSnapshot
+from app.domain.versions import digest
 
 
 def audio_snapshot(role="BACKGROUND", kind="MUSIC"):

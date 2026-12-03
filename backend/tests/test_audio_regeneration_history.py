@@ -14,8 +14,8 @@ from test_model_services import account
 from test_native_media_integration import configure
 from test_text_contract_v2 import save_script
 
-from arclight.application.render_inputs import file_storage
-from arclight.persistence.models import (
+from app.application.render_inputs import file_storage
+from app.persistence.models import (
     AssetVersion,
     Project,
     ProjectMember,

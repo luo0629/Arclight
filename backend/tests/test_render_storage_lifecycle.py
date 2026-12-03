@@ -10,10 +10,10 @@ from sqlalchemy.exc import IntegrityError
 from test_file_transfers import mint_image
 from test_storage_cleanup import gc_setup, plan, run_item
 
-from arclight.application import rendering
-from arclight.core.errors import DomainError
-from arclight.persistence.models import RenderExecution, StoredFile
-from arclight.storage.cleanup import snapshot
+from app.application import rendering
+from app.core.errors import DomainError
+from app.persistence.models import RenderExecution, StoredFile
+from app.storage.cleanup import snapshot
 
 __all__ = ["gc_setup"]
 
@@ -49,7 +49,7 @@ def test_real_ffmpeg_intermediate_active_terminal_and_final_reference_lifecycle(
         return actual_phase(data, mode)
 
     monkeypatch.setattr(rendering, "render_phase", phase)
-    from arclight.workers import tasks
+    from app.workers import tasks
 
     monkeypatch.setattr(tasks, "get_settings", lambda: settings)
     published = []

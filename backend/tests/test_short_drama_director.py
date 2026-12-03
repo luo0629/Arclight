@@ -12,9 +12,9 @@ from test_music_assets import approve_music, create_music, import_music, music_s
 from test_screenwriter_creation import run_once
 from test_short_drama_delivery import authorized_run
 
-from arclight.application.commands import start_run
-from arclight.application.screenwriter_creation import creation_loops
-from arclight.persistence.models import WorkflowRun
+from app.application.commands import start_run
+from app.application.screenwriter_creation import creation_loops
+from app.persistence.models import WorkflowRun
 
 
 def test_short_drama_director_repairs_unavailable_sound_without_removing_dialogue(

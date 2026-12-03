@@ -11,8 +11,8 @@ from test_asset_locks import lock, selected
 from test_assets import create as create_asset
 from test_collaboration import create_project
 
-from arclight.application.art_direction import propose_art
-from arclight.persistence.models import WorkflowRun
+from app.application.art_direction import propose_art
+from app.persistence.models import WorkflowRun
 
 
 def test_metadata_only_reference_reads_do_not_count_as_actual_image_observation(

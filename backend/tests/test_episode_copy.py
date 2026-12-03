@@ -9,8 +9,8 @@ from test_api_workflow import start
 from test_collaboration import create_episode, create_project, register
 from test_text_contract_v2 import legacy_script, make_asset, save_script
 
-from arclight.agents.contracts import ScriptContent
-from arclight.persistence.models import (
+from app.agents.contracts import ScriptContent
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     CanvasLayout,
@@ -23,7 +23,7 @@ from arclight.persistence.models import (
     WorkflowEvent,
     WorkflowRun,
 )
-from arclight.providers.text import MockTextProvider
+from app.providers.text import MockTextProvider
 
 
 def path(episode):

@@ -22,12 +22,12 @@ from test_director_revision import (
 from test_director_revision_boundaries import missing
 from test_screenwriter_creation import run_once
 
-from arclight.application.agent_workflows import WorkflowExecutionDeferred
-from arclight.application.runtime import execute_run
-from arclight.main import create_app
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoopDecision
-from arclight.persistence.models import (
+from app.application.agent_workflows import WorkflowExecutionDeferred
+from app.application.runtime import execute_run
+from app.main import create_app
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoopDecision
+from app.persistence.models import (
     AssetVersion,
     OutboxEvent,
     Project,
@@ -145,8 +145,8 @@ def test_exhausted_question_can_cancel_and_keep_the_working_storyboard(
 def test_crash_after_durable_receipt_replays_without_duplicate_model_calls(
     client, episode, settings, model_service, monkeypatch, crash_at
 ):
-    from arclight.application import director_revision as revision
-    from arclight.application.artifacts import ArtifactStore
+    from app.application import director_revision as revision
+    from app.application.artifacts import ArtifactStore
 
     sent, errors, base_errors = install_revision(
         model_service, monkeypatch, settings, mutate=missing
@@ -233,9 +233,7 @@ def test_director_check_loop_stops_without_publishing_an_unreviewed_candidate(
     def limit_checks(payload):
         seed = json.loads(payload["messages"][1]["content"]).get("data", {})
         if seed.get("phase") == "CHECK_DIRECTOR":
-            monkeypatch.setattr(
-                "arclight.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1
-            )
+            monkeypatch.setattr("app.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
 
     sent, errors, base_errors = install_revision(
         model_service, monkeypatch, settings, on_http=limit_checks
@@ -258,7 +256,7 @@ def test_director_check_loop_stops_without_publishing_an_unreviewed_candidate(
 def test_registered_iteration_definition_changes_block_resume_before_more_http(
     client, episode, settings, model_service, monkeypatch
 ):
-    from arclight.domain import director_revision
+    from app.domain import director_revision
 
     sent, _, _ = install_revision(
         model_service,
@@ -331,8 +329,8 @@ def test_postgres_parallel_human_answers_enqueue_once(
     client, episode, settings, model_service, monkeypatch
 ):
     require_postgres(settings)
-    from arclight.application.screenwriter_progress import queue_answer
-    from arclight.domain.agent_runtime import AgentHumanDecision
+    from app.application.screenwriter_progress import queue_answer
+    from app.domain.agent_runtime import AgentHumanDecision
 
     install_revision(
         model_service,

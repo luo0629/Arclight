@@ -20,12 +20,12 @@ from test_generation_delivery import deliver
 from test_generation_jobs import capture_ok, payload
 from test_upload_completion import complete, ticket
 
-from arclight.domain.continuity_escalations import INCOMPLETE_REVIEW_HANDLER
-from arclight.domain.continuity_selection import HUMAN_REVIEW_HANDLER
-from arclight.domain.human_reviews import ReviewSnapshot
-from arclight.domain.versions import digest
-from arclight.persistence.human_reviews import HumanReviewRequest
-from arclight.persistence.models import (
+from app.domain.continuity_escalations import INCOMPLETE_REVIEW_HANDLER
+from app.domain.continuity_selection import HUMAN_REVIEW_HANDLER
+from app.domain.human_reviews import ReviewSnapshot
+from app.domain.versions import digest
+from app.persistence.human_reviews import HumanReviewRequest
+from app.persistence.models import (
     AssetVersion,
     Episode,
     GenerationAttempt,
@@ -33,7 +33,7 @@ from arclight.persistence.models import (
     ProjectMember,
     VisualAsset,
 )
-from arclight.providers.media_submission import MockMediaSubmissionProvider
+from app.providers.media_submission import MockMediaSubmissionProvider
 
 
 def comparison_path(case):

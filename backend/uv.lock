@@ -151,89 +151,6 @@ wheels = [
 ]
 
 [[package]]
-name = "arclight"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "alembic" },
-    { name = "av" },
-    { name = "boto3" },
-    { name = "celery", extra = ["redis"] },
-    { name = "cryptography" },
-    { name = "dashscope" },
-    { name = "fastapi" },
-    { name = "fonttools" },
-    { name = "google-genai", extra = ["httpx"] },
-    { name = "httpx" },
-    { name = "langchain" },
-    { name = "langchain-core" },
-    { name = "langchain-openai" },
-    { name = "langgraph" },
-    { name = "langgraph-checkpoint-postgres" },
-    { name = "langgraph-checkpoint-sqlite" },
-    { name = "langsmith" },
-    { name = "mcp" },
-    { name = "openai" },
-    { name = "pillow" },
-    { name = "psycopg", extra = ["binary", "pool"] },
-    { name = "pwdlib", extra = ["argon2"] },
-    { name = "pydantic-settings" },
-    { name = "pyjwt" },
-    { name = "pyyaml" },
-    { name = "sqlalchemy" },
-    { name = "uvicorn", extra = ["standard"] },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "mypy" },
-    { name = "pytest" },
-    { name = "pytest-xdist" },
-    { name = "ruff" },
-    { name = "types-pyyaml" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "alembic", specifier = ">=1.14,<2" },
-    { name = "av", specifier = ">=16,<20" },
-    { name = "boto3", specifier = ">=1.42,<2" },
-    { name = "celery", extras = ["redis"], specifier = ">=5.5,<6" },
-    { name = "cryptography", specifier = ">=46,<50" },
-    { name = "dashscope", specifier = "==2.1.0" },
-    { name = "fastapi", specifier = ">=0.156,<1" },
-    { name = "fonttools", specifier = ">=4.60,<5" },
-    { name = "google-genai", extras = ["httpx"], specifier = ">=3.5,<3.6" },
-    { name = "httpx", specifier = ">=0.28,<1" },
-    { name = "langchain", specifier = "==1.4.0" },
-    { name = "langchain-core", specifier = ">=1.6.10,<2" },
-    { name = "langchain-openai", specifier = "==1.7.2" },
-    { name = "langgraph", specifier = ">=1.0,<2" },
-    { name = "langgraph-checkpoint-postgres", specifier = ">=3,<4" },
-    { name = "langgraph-checkpoint-sqlite", specifier = ">=3,<4" },
-    { name = "langsmith", specifier = ">=0.14.11,<1" },
-    { name = "mcp", specifier = ">=2.3,<3" },
-    { name = "openai", specifier = ">=2.53,<3" },
-    { name = "pillow", specifier = ">=11,<13" },
-    { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.2,<4" },
-    { name = "pwdlib", extras = ["argon2"], specifier = ">=0.3,<1" },
-    { name = "pydantic-settings", specifier = ">=2.7,<3" },
-    { name = "pyjwt", specifier = ">=2.10,<3" },
-    { name = "pyyaml", specifier = ">=6,<7" },
-    { name = "sqlalchemy", specifier = ">=2.0.36,<2.1" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.34,<1" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "mypy", specifier = ">=1.15,<2" },
-    { name = "pytest", specifier = ">=8.3,<10" },
-    { name = "pytest-xdist", specifier = ">=3.8,<4" },
-    { name = "ruff", specifier = ">=0.11,<1" },
-    { name = "types-pyyaml", specifier = ">=6,<7" },
-]
-
-[[package]]
 name = "argon2-cffi"
 version = "25.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2467,6 +2384,89 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/98/54/b12915bebbf99d7ae0796211e7f5977b95f069830dca45dc1a346d84125d/uvloop-0.23.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e2cba180d6451822763eda8364f342435a873bcfb3849cbd82fdeca248ca65eb", size = 4480449, upload-time = "2026-10-01T03:15:57.362Z" },
     { url = "https://files.pythonhosted.org/packages/f7/8e/da6de68c31549a052a105fc76f5a9a204f6df22cb0909440aa4dbb06f9a2/uvloop-0.23.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:dc61e4f9e37b507069dc7e659ae28bca7adcb04c993c3508214315d12c63f848", size = 4219177, upload-time = "2026-10-01T03:15:59.351Z" },
     { url = "https://files.pythonhosted.org/packages/a1/c3/1b53c6a89dc9c9d5cb75eb9a0b891ad69b32e1421ad3aa01617a9cbdcc78/uvloop-0.23.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:7337b06a9f9ed9ea3049f04b76f65819db9b19bb832ee598e97b388eadf25e5f", size = 4346132, upload-time = "2026-10-01T03:16:01.064Z" },
+]
+
+[[package]]
+name = "verso"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "alembic" },
+    { name = "av" },
+    { name = "boto3" },
+    { name = "celery", extra = ["redis"] },
+    { name = "cryptography" },
+    { name = "dashscope" },
+    { name = "fastapi" },
+    { name = "fonttools" },
+    { name = "google-genai", extra = ["httpx"] },
+    { name = "httpx" },
+    { name = "langchain" },
+    { name = "langchain-core" },
+    { name = "langchain-openai" },
+    { name = "langgraph" },
+    { name = "langgraph-checkpoint-postgres" },
+    { name = "langgraph-checkpoint-sqlite" },
+    { name = "langsmith" },
+    { name = "mcp" },
+    { name = "openai" },
+    { name = "pillow" },
+    { name = "psycopg", extra = ["binary", "pool"] },
+    { name = "pwdlib", extra = ["argon2"] },
+    { name = "pydantic-settings" },
+    { name = "pyjwt" },
+    { name = "pyyaml" },
+    { name = "sqlalchemy" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+    { name = "types-pyyaml" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic", specifier = ">=1.14,<2" },
+    { name = "av", specifier = ">=16,<20" },
+    { name = "boto3", specifier = ">=1.42,<2" },
+    { name = "celery", extras = ["redis"], specifier = ">=5.5,<6" },
+    { name = "cryptography", specifier = ">=46,<50" },
+    { name = "dashscope", specifier = "==2.1.0" },
+    { name = "fastapi", specifier = ">=0.156,<1" },
+    { name = "fonttools", specifier = ">=4.60,<5" },
+    { name = "google-genai", extras = ["httpx"], specifier = ">=3.5,<3.6" },
+    { name = "httpx", specifier = ">=0.28,<1" },
+    { name = "langchain", specifier = "==1.4.0" },
+    { name = "langchain-core", specifier = ">=1.6.10,<2" },
+    { name = "langchain-openai", specifier = "==1.7.2" },
+    { name = "langgraph", specifier = ">=1.0,<2" },
+    { name = "langgraph-checkpoint-postgres", specifier = ">=3,<4" },
+    { name = "langgraph-checkpoint-sqlite", specifier = ">=3,<4" },
+    { name = "langsmith", specifier = ">=0.14.11,<1" },
+    { name = "mcp", specifier = ">=2.3,<3" },
+    { name = "openai", specifier = ">=2.53,<3" },
+    { name = "pillow", specifier = ">=11,<13" },
+    { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.2,<4" },
+    { name = "pwdlib", extras = ["argon2"], specifier = ">=0.3,<1" },
+    { name = "pydantic-settings", specifier = ">=2.7,<3" },
+    { name = "pyjwt", specifier = ">=2.10,<3" },
+    { name = "pyyaml", specifier = ">=6,<7" },
+    { name = "sqlalchemy", specifier = ">=2.0.36,<2.1" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.34,<1" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.15,<2" },
+    { name = "pytest", specifier = ">=8.3,<10" },
+    { name = "pytest-xdist", specifier = ">=3.8,<4" },
+    { name = "ruff", specifier = ">=0.11,<1" },
+    { name = "types-pyyaml", specifier = ">=6,<7" },
 ]
 
 [[package]]

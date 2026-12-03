@@ -12,9 +12,9 @@ from test_continuity_selection import admission_fixture, approve
 from test_dependency_invalidation import produce
 from test_timelines import created_timeline, timeline_case  # noqa: F401
 
-from arclight.agents.contracts import ScriptContent
-from arclight.persistence.models import AssetVersion, GenerationJob, Shot, Storyboard, VisualAsset
-from arclight.providers.text import MockTextProvider
+from app.agents.contracts import ScriptContent
+from app.persistence.models import AssetVersion, GenerationJob, Shot, Storyboard, VisualAsset
+from app.providers.text import MockTextProvider
 
 __all__ = ["review_case", "timeline_case"]
 
@@ -252,7 +252,7 @@ def test_reordered_reviewed_images_create_new_timeline_without_regeneration(
 
 @pytest.mark.parametrize("status", ["QUEUED", "RUNNING", "WAITING_REVIEW"])
 def test_batch_save_rechecks_active_workflow_and_writes_no_partial_shots(client, episode, status):
-    from arclight.persistence.models import WorkflowRun
+    from app.persistence.models import WorkflowRun
 
     prefix, original, body = board_fixture(client, episode)
     with client.app.state.session_factory.begin() as db:

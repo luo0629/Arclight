@@ -10,7 +10,7 @@ from test_story_analysis import execute as execute_analysis
 from test_story_analysis import start as start_analysis
 from test_story_outline import confirm, generate, save
 
-from arclight.persistence.models import (
+from app.persistence.models import (
     AuditEvent,
     Episode,
     Project,

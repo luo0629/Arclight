@@ -33,8 +33,8 @@ def test_kernel_denies_private_files_disk_network_and_processes(tmp_path, operat
     script = textwrap.dedent(
         f"""
         import os,socket,subprocess,sys
-        from arclight.media.limits import restrict_process
-        from arclight.media.isolation import seal_process
+        from app.media.limits import restrict_process
+        from app.media.isolation import seal_process
         secret={str(secret)!r}
         restrict_process()
         seal_process()
@@ -61,7 +61,7 @@ def test_kernel_denies_private_files_disk_network_and_processes(tmp_path, operat
 def test_missing_kernel_policy_fails_closed_before_untrusted_work():
     script = textwrap.dedent(
         """
-        from arclight.media import isolation
+        from app.media import isolation
         isolation._restrict_files = lambda: (_ for _ in ()).throw(OSError('Unavailable'))
         try:
             isolation.seal_process()
@@ -79,8 +79,8 @@ def test_missing_kernel_policy_fails_closed_before_untrusted_work():
 
 def test_real_cpu_limit_terminates_infinite_worker():
     script = (
-        "from arclight.media.limits import restrict_process; restrict_process(cpu_seconds=1); "
-        "from arclight.media.isolation import seal_process; seal_process()\n"
+        "from app.media.limits import restrict_process; restrict_process(cpu_seconds=1); "
+        "from app.media.isolation import seal_process; seal_process()\n"
         "while True: pass"
     )
     result = subprocess.run(
@@ -92,7 +92,7 @@ def test_real_cpu_limit_terminates_infinite_worker():
 def test_file_size_limit_bounds_even_a_preopened_regular_output(tmp_path):
     path = tmp_path / "bounded-output"
     script = (
-        "import os; from arclight.media.limits import restrict_process; restrict_process(); "
+        "import os; from app.media.limits import restrict_process; restrict_process(); "
         "os.write(1, bytes(2*1024**2)); os.write(1,b'excess')"
     )
     with path.open("wb") as output:
@@ -108,7 +108,7 @@ def test_file_size_limit_bounds_even_a_preopened_regular_output(tmp_path):
 
 def test_resource_settings_apply_in_the_real_child():
     script = (
-        "import json,resource; from arclight.media.limits import restrict_process; "
+        "import json,resource; from app.media.limits import restrict_process; "
         "restrict_process(); print(json.dumps([resource.getrlimit(x) for x in "
         "(resource.RLIMIT_AS,resource.RLIMIT_CPU,resource.RLIMIT_FSIZE,resource.RLIMIT_NPROC,"
         "resource.RLIMIT_NOFILE,resource.RLIMIT_CORE)]))"

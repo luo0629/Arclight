@@ -18,22 +18,22 @@ from test_continuity_rules import rules_storage as rules_storage
 from test_continuity_selection import approve, target_rows
 from test_human_reviews import decide, decision_payload, resume
 
-from arclight.application.continuity_escalations import request_escalation
-from arclight.application.continuity_review_store import REVIEW_RESOURCE
-from arclight.application.human_reviews import resume_review, submit_decision
-from arclight.application.production_events import consume_stage_event
-from arclight.domain.agent_limits import AgentRunLimits
-from arclight.domain.continuity_escalations import ESCALATION_RESOURCE, ContinuityEscalation
-from arclight.domain.continuity_reviews import ReviewTarget
-from arclight.domain.continuity_selection import ADMISSION_RESOURCE
-from arclight.domain.human_reviews import HumanDecision, ReviewResume
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.human_reviews import (
+from app.application.continuity_escalations import request_escalation
+from app.application.continuity_review_store import REVIEW_RESOURCE
+from app.application.human_reviews import resume_review, submit_decision
+from app.application.production_events import consume_stage_event
+from app.domain.agent_limits import AgentRunLimits
+from app.domain.continuity_escalations import ESCALATION_RESOURCE, ContinuityEscalation
+from app.domain.continuity_reviews import ReviewTarget
+from app.domain.continuity_selection import ADMISSION_RESOURCE
+from app.domain.human_reviews import HumanDecision, ReviewResume
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.human_reviews import (
     HumanReviewDecision,
     HumanReviewRequest,
     HumanReviewResume,
 )
-from arclight.persistence.models import (
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     Storyboard,
@@ -177,7 +177,7 @@ def test_owner_decision_and_resume_preserve_review_and_explicit_asset_controls(
 def test_real_exhaustion_is_durable_cannot_be_approved_and_never_resets_limits(
     client, settings, model_service, reviewer_case, monkeypatch
 ):
-    monkeypatch.setattr("arclight.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
+    monkeypatch.setattr("app.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
     sent, errors, _ = install_reviewer_model(model_service)
     outcome = run_review(client, settings, reviewer_case)
     assert outcome.status == "STOPPED" and outcome.stop_code == "AGENT_MODEL_CALL_LIMIT"
@@ -214,11 +214,11 @@ def test_quoted_review_can_complete_and_preserves_the_original_usage_scope(
 ):
     from test_director_planning import activate
 
-    from arclight.application.agent_limits import configure_agent_run
-    from arclight.application.agent_tools import build_agent_tool_registry, grant_agent_tools
-    from arclight.domain.agent_tools import AgentToolGrantRequest
-    from arclight.domain.model_gateway import GatewayPolicy
-    from arclight.persistence.agent_limits import AgentRunLimit
+    from app.application.agent_limits import configure_agent_run
+    from app.application.agent_tools import build_agent_tool_registry, grant_agent_tools
+    from app.domain.agent_tools import AgentToolGrantRequest
+    from app.domain.model_gateway import GatewayPolicy
+    from app.persistence.agent_limits import AgentRunLimit
 
     with client.app.state.session_factory.begin() as db:
         db.get(WorkflowRun, reviewer_case["run_id"]).status = "SUCCEEDED"
@@ -303,7 +303,7 @@ def test_current_inputs_and_lifecycle_are_rechecked_before_human_handling(
         elif change == "cancel":
             db.get(WorkflowRun, reviewer_case["run_id"]).status = "CANCELLED"
         else:
-            from arclight.persistence.models import Project
+            from app.persistence.models import Project
 
             db.get(Project, UUID(reviewer_case["project_id"])).archived = True
     response = decide(client, row) if phase == "DECIDE" else resume(client, row, saved)

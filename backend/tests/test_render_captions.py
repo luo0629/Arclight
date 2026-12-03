@@ -10,12 +10,12 @@ from PIL import Image
 from pydantic import ValidationError
 from test_render_mixing import audio_plan
 
-from arclight.domain.render_manifests import SubtitleStyle
-from arclight.media.bundled_font import BUNDLED_FONT_TYPE, bundled_subtitle_font
-from arclight.media.execution import execute_media
-from arclight.media.render_plan import RenderCue, RenderSubtitles
-from arclight.media.timeline_captions import SubtitleBurner
-from arclight.media.timeline_encoder import encode_timeline
+from app.domain.render_manifests import SubtitleStyle
+from app.media.bundled_font import BUNDLED_FONT_TYPE, bundled_subtitle_font
+from app.media.execution import execute_media
+from app.media.render_plan import RenderCue, RenderSubtitles
+from app.media.timeline_captions import SubtitleBurner
+from app.media.timeline_encoder import encode_timeline
 
 
 def caption_font(characters="AB中文配音审核后的字幕编辑显示内容空格"):
@@ -41,7 +41,7 @@ def caption_font(characters="AB中文配音审核后的字幕编辑显示内容�
     builder.setupGlyf(outlines)
     builder.setupHorizontalMetrics({name: (600, 0) for name in names})
     builder.setupHorizontalHeader(ascent=800, descent=-200)
-    builder.setupNameTable({"familyName": "Arclight Test Caption", "styleName": "Regular"})
+    builder.setupNameTable({"familyName": "Verso Test Caption", "styleName": "Regular"})
     builder.setupOS2(sTypoAscender=800, sTypoDescender=-200, usWinAscent=800, usWinDescent=200)
     builder.setupPost()
     builder.setupMaxp()

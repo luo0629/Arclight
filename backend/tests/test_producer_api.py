@@ -10,12 +10,12 @@ from test_collaboration import create_episode, create_project, register
 from test_producer_planning import install_plan_model
 from test_producer_replanning import install_replan_model
 
-from arclight.application.runtime import execute_run
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopDecision
-from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
-from arclight.persistence.models import OutboxEvent, Project, WorkflowRun
+from app.application.runtime import execute_run
+from app.domain.model_gateway import GatewayPolicy
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop, AgentLoopDecision
+from app.persistence.model_gateway import GatewayCall, GatewayReceipt
+from app.persistence.models import OutboxEvent, Project, WorkflowRun
 
 
 def start(client, episode, settings, *, key="producer-http", **changes):
@@ -327,8 +327,8 @@ def test_public_child_and_loop_diagnostics_never_expose_private_provider_text(
 def test_command_events_and_progress_share_public_error_vocabulary(
     client, episode, settings, monkeypatch, code
 ):
-    from arclight.application import producer_execution
-    from arclight.core.errors import DomainError
+    from app.application import producer_execution
+    from app.core.errors import DomainError
 
     def fail(*args, **kwargs):
         raise DomainError(code, "private diagnostic details", 409)

@@ -15,12 +15,12 @@ from test_subtitle_edits import require_edit
 from test_subtitle_lifecycle import approve_subtitle
 from test_subtitle_production import save_timeline, subtitle_case, subtitle_source
 
-from arclight.application.render_plans import build_plan, legacy_cues
-from arclight.core.errors import DomainError
-from arclight.domain.render_manifests import RenderManifestSnapshot
-from arclight.media.render_plan import RenderPlan
-from arclight.persistence.models import StoredFile
-from arclight.storage.objects import ObjectStorage
+from app.application.render_plans import build_plan, legacy_cues
+from app.core.errors import DomainError
+from app.domain.render_manifests import RenderManifestSnapshot
+from app.media.render_plan import RenderPlan
+from app.persistence.models import StoredFile
+from app.storage.objects import ObjectStorage
 
 __all__ = ["render_case", "review_case", "timeline_case", "subtitle_source", "subtitle_case"]
 
@@ -74,7 +74,7 @@ def test_actual_production_v1_v2_text_timing_and_formal_report_preserve_source_h
     assert details["checks"]["subtitle_range_valid"] is True
     assert details["sources"] == manifest["snapshot"]["sources"]
     assert details["font"] == manifest["snapshot"]["font"]
-    assert details["software"]["renderer_version"] == "arclight-pyav/3"
+    assert details["software"]["renderer_version"] == "verso-pyav/3"
     with client.app.state.session_factory() as db:
         output = db.get(StoredFile, UUID(final["output_file_id"]))
         movie = ObjectStorage(client.app.state.settings).read(

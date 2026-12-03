@@ -15,12 +15,12 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from test_text_contract_v2 import save_script
 
-from arclight.application.audio_production import validate_audio_line
-from arclight.application.dependencies import attach_output
-from arclight.core.errors import DomainError
-from arclight.persistence.audio_production import AudioLineBinding, AudioSnapshot
-from arclight.persistence.models import AssetVersion, StoredFile, VisualAsset
-from arclight.storage.objects import ObjectStorage
+from app.application.audio_production import validate_audio_line
+from app.application.dependencies import attach_output
+from app.core.errors import DomainError
+from app.persistence.audio_production import AudioLineBinding, AudioSnapshot
+from app.persistence.models import AssetVersion, StoredFile, VisualAsset
+from app.storage.objects import ObjectStorage
 
 
 def snapshot(client, episode, script, **changes):

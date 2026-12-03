@@ -10,8 +10,8 @@ from test_media_validation import font_bytes, wave_bytes
 from test_story_sources import source_payload, sources_path
 from test_upload_completion import DECLARATION
 
-from arclight.application.story_sources import capture_inline
-from arclight.persistence.models import AssetVersion, Episode, StoredFile, StorySource
+from app.application.story_sources import capture_inline
+from app.persistence.models import AssetVersion, Episode, StoredFile, StorySource
 
 __all__ = ["transfer_setup"]
 

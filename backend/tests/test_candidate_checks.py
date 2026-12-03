@@ -20,22 +20,22 @@ from test_generation_delivery import deliver
 from test_generation_jobs import capture_ok, payload
 from test_upload_completion import complete, ticket
 
-from arclight.application.candidate_checks import (
+from app.application.candidate_checks import (
     check_candidate_media,
     require_candidate_media_check,
 )
-from arclight.application.production_versions import digest
-from arclight.core.errors import DomainError
-from arclight.domain.asset_versions import decode_image
-from arclight.persistence.models import (
+from app.application.production_versions import digest
+from app.core.errors import DomainError
+from app.domain.asset_versions import decode_image
+from app.persistence.models import (
     AssetVersion,
     DependencyManifest,
     GenerationAttempt,
     GenerationCandidate,
     GenerationJob,
 )
-from arclight.providers.media_outputs import MediaOutput, MockMediaOutputProvider
-from arclight.providers.media_submission import MockMediaSubmissionProvider
+from app.providers.media_outputs import MediaOutput, MockMediaOutputProvider
+from app.providers.media_submission import MockMediaSubmissionProvider
 
 __all__ = ["transfer_setup"]
 
@@ -136,7 +136,7 @@ def test_review_admission_rejects_misattributed_or_incomplete_evidence(client, e
 
 
 def test_storage_rollback_does_not_publish_a_check_or_candidate(client, episode, monkeypatch):
-    from arclight.application import generation_candidates as imports
+    from app.application import generation_candidates as imports
 
     project_id = episode["project_id"]
     job, attempt = generate(client, project_id)

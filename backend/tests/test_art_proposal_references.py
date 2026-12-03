@@ -11,16 +11,16 @@ from test_collaboration import create_project, register
 from test_text_contract_v2 import make_asset, save_script
 from test_visual_bible import edit, lock
 
-from arclight.application.art_proposals import (
+from app.application.art_proposals import (
     asset_baseline,
     validate_art_proposal,
     visual_version_sha256,
 )
-from arclight.application.visual_bible import snapshot
-from arclight.core.errors import DomainError
-from arclight.domain.art_proposals import ArtProposal, proposal_schema_registration
-from arclight.domain.versions import digest
-from arclight.persistence.models import (
+from app.application.visual_bible import snapshot
+from app.core.errors import DomainError
+from app.domain.art_proposals import ArtProposal, proposal_schema_registration
+from app.domain.versions import digest
+from app.persistence.models import (
     AssetSelectionLock,
     AssetVersion,
     AuditEvent,

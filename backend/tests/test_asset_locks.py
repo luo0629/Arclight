@@ -13,7 +13,7 @@ from test_asset_versions import draft, private_objects, state, versions  # noqa:
 from test_assets import archive, create, rename
 from test_collaboration import create_project, register
 
-from arclight.persistence.models import AssetSelectionLock, ProjectMember
+from app.persistence.models import AssetSelectionLock, ProjectMember
 
 
 def lock(client, row, version, action="lock", **values):

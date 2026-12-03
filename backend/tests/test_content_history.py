@@ -5,9 +5,9 @@ import pytest
 from sqlalchemy import event, func, select
 from test_collaboration import create_episode, create_project, register
 
-from arclight.application.runtime import execute_run
-from arclight.persistence.models import AuditEvent, Script
-from arclight.providers.text import MockTextProvider
+from app.application.runtime import execute_run
+from app.persistence.models import AuditEvent, Script
+from app.providers.text import MockTextProvider
 
 
 def save_script(client, prefix, expected, base=None):
@@ -142,7 +142,7 @@ def test_comparison_authorization_episode_type_and_base_validation(client):
 
 
 def test_comparison_exact_dependencies_counts_and_bounded_preview(client, episode):
-    from arclight.agents.contracts import ScriptContent
+    from app.agents.contracts import ScriptContent
 
     prefix = f"/api/v1/episodes/{episode['id']}"
     first, second = save_script(client, prefix, 0), save_script(client, prefix, 1)

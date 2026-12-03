@@ -1,0 +1,120 @@
+"""Read voice choices for an exact account route and verify catalog membership."""
+
+from dataclasses import dataclass, field
+from uuid import UUID
+
+import httpx
+from sqlalchemy.orm import Session
+
+from app.application.commands import require_project
+from app.application.media_services import (
+    MediaSelection,
+    account_selection,
+    credential_for_selection,
+)
+from app.core.config import Settings
+from app.core.errors import DomainError
+from app.domain.audio_voices import AudioVoiceCatalogRead, AudioVoiceOption
+from app.domain.model_gateway import GatewayFailure
+from app.providers.media_capabilities import parameter_ranges, resolve_parameters
+from app.providers.media_io import bounded_call
+from app.providers.speech_catalogs import VoiceCatalogQuery, voice_catalog_query
+
+
+@dataclass(frozen=True)
+class VoiceCatalogSource:
+    selection: MediaSelection | None = None
+    query: VoiceCatalogQuery | None = None
+    api_key: str | None = field(default=None, repr=False)
+    timeout: float = 0
+    dns_timeout: float = 0
+    error_code: str | None = None
+
+
+def read_voice_catalog_source(
+    db: Session,
+    settings: Settings,
+    project_id: UUID,
+    actor: str,
+    *,
+    selection: MediaSelection | None = None,
+) -> VoiceCatalogSource:
+    require_project(db, project_id, actor, write=True)
+    if selection is not None and selection.created_by != actor:
+        raise DomainError("FORBIDDEN", "语音配置不属于当前账号", 403)
+    try:
+        if selection is None:
+            selection = account_selection(db, actor, "AUDIO")
+        if selection is None:
+            return VoiceCatalogSource()
+        key = credential_for_selection(db, settings, project_id, selection)
+    except DomainError as error:
+        return VoiceCatalogSource(selection, error_code=error.code)
+    return VoiceCatalogSource(
+        selection,
+        voice_catalog_query(selection.configuration),
+        key,
+        min(10, settings.media_execution_policy.call_timeout_seconds),
+        settings.llm_dns_timeout_seconds,
+    )
+
+
+def query_voice_catalog(source: VoiceCatalogSource) -> AudioVoiceCatalogRead:
+    selection = source.selection
+    if selection is None:
+        return AudioVoiceCatalogRead(
+            status="QUERY_FAILED" if source.error_code else "NOT_CONFIGURED",
+            error_code=source.error_code,
+        )
+    configuration = selection.configuration
+    provider, model = configuration["provider"], configuration["model"]
+    catalog = {
+        "supplier": configuration["supplier"],
+        "model": model,
+        "configuration_version": configuration["configuration_version"],
+        "supported_parameters": tuple(sorted(resolve_parameters(provider, model))),
+        "parameter_ranges": parameter_ranges(provider, model),
+    }
+    if source.error_code:
+        return AudioVoiceCatalogRead(status="QUERY_FAILED", error_code=source.error_code, **catalog)
+    query, key = source.query, source.api_key
+    assert query is not None and key is not None
+    try:
+        options = bounded_call(
+            lambda: query(key, source.timeout, source.dns_timeout), source.timeout
+        )
+        for option in options:
+            fields = (option.id, option.label, option.description)
+            if any(value is not None and not _catalog_field(value, key) for value in fields):
+                raise GatewayFailure("INVALID_RESPONSE")
+    except (DomainError, GatewayFailure) as error:
+        return AudioVoiceCatalogRead(status="QUERY_FAILED", error_code=error.code, **catalog)
+    except (httpx.HTTPError, TimeoutError, ValueError):
+        return AudioVoiceCatalogRead(
+            status="QUERY_FAILED", error_code="AUDIO_VOICE_CATALOG_QUERY_FAILED", **catalog
+        )
+    options_by_id: dict[str, AudioVoiceOption] = {}
+    for option in options:
+        options_by_id.setdefault(option.id, option)
+    return AudioVoiceCatalogRead(
+        status="READY" if options_by_id else "UNAVAILABLE",
+        options=tuple(options_by_id.values()),
+        **catalog,
+    )
+
+
+def _catalog_field(value: str, key: str) -> bool:
+    return value == value.strip() and value.isprintable() and key not in value
+
+
+def require_catalog_voice(catalog: AudioVoiceCatalogRead, voice: object) -> None:
+    if catalog.status == "NOT_CONFIGURED":
+        raise DomainError("SERVICE_INCOMPLETE", "请先在模型配置中保存语音服务", 422)
+    if catalog.status == "UNAVAILABLE":
+        raise DomainError("AUDIO_VOICE_CATALOG_UNAVAILABLE", "该语音模型未提供可用音色目录", 409)
+    if catalog.status == "QUERY_FAILED":
+        raise DomainError(
+            "AUDIO_VOICE_CATALOG_QUERY_FAILED", "音色目录查询失败，请检查语音服务后重新加载", 409
+        )
+    if not isinstance(voice, str) or voice not in {option.id for option in catalog.options}:
+        raise DomainError("AUDIO_VOICE_NOT_IN_CATALOG", "请选择当前语音模型目录中存在的音色", 422)

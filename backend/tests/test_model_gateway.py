@@ -8,10 +8,10 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 
-from arclight.application.model_gateway import admit, finish, invoke, route_id
-from arclight.application.runtime import execute_run
-from arclight.core.errors import DomainError
-from arclight.domain.model_gateway import (
+from app.application.model_gateway import admit, finish, invoke, route_id
+from app.application.runtime import execute_run
+from app.core.errors import DomainError
+from app.domain.model_gateway import (
     GatewayCapabilities,
     GatewayFailure,
     GatewayPolicy,
@@ -19,10 +19,10 @@ from arclight.domain.model_gateway import (
     GatewayRoute,
     GatewayUsage,
 )
-from arclight.domain.versions import digest
-from arclight.persistence.base import utcnow
-from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
-from arclight.persistence.models import Project
+from app.domain.versions import digest
+from app.persistence.base import utcnow
+from app.persistence.model_gateway import GatewayCall, GatewayReceipt
+from app.persistence.models import Project
 
 
 def route(**patch):
@@ -157,7 +157,7 @@ def test_rejection_happens_before_network_or_budget(client, episode, change, cod
 
 @pytest.mark.parametrize("scope", ["project", "episode", "task"])
 def test_historical_budget_scopes_allow_new_model_calls(client, episode, scope):
-    from arclight.persistence.generation_budget import GenerationBudgetPolicy
+    from app.persistence.generation_budget import GenerationBudgetPolicy
 
     factory = client.app.state.session_factory
     with factory.begin() as db:
@@ -313,7 +313,7 @@ def test_gateway_rejects_obsolete_rate_settings_and_accepts_successive_calls(
 
 
 def test_circuit_open_single_probe_recovery_pause_and_cas(client, episode, monkeypatch):
-    from arclight.application import model_gateway
+    from app.application import model_gateway
 
     selected = route()
     policy = GatewayPolicy(failure_threshold=1, cooldown_seconds=10)
@@ -440,8 +440,8 @@ def test_fake_media_enters_same_gateway(client, episode):
     from test_generation_delivery import Provider, deliver
     from test_generation_jobs import capture, capture_ok
 
-    from arclight.domain.generation_requests import GenerationResult
-    from arclight.providers.media_submission import SubmissionReceipt
+    from app.domain.generation_requests import GenerationResult
+    from app.providers.media_submission import SubmissionReceipt
 
     selected = route()
     invoke(
@@ -525,7 +525,7 @@ def test_real_text_transport_uses_frozen_connection_and_records_sanitized_usage(
     from pydantic import SecretStr
     from test_model_services import account, profile
 
-    from arclight.providers.text import MockTextProvider
+    from app.providers.text import MockTextProvider
 
     settings.service_encryption_key = SecretStr(Fernet.generate_key().decode())
     settings.model_gateway_policy = GatewayPolicy()
@@ -590,7 +590,7 @@ def test_real_text_transport_uses_frozen_connection_and_records_sanitized_usage(
 def test_execution_rechecks_actor_scope_and_read_isolation(client, episode, role):
     from test_collaboration import register
 
-    from arclight.persistence.models import ProjectMember, User
+    from app.persistence.models import ProjectMember, User
 
     member = register(client, f"{role}@example.com")
     identity = UUID(member["user"]["id"])
@@ -623,7 +623,7 @@ def test_execution_rechecks_actor_scope_and_read_isolation(client, episode, role
 def test_viewer_cannot_pause_or_reconcile_and_cross_project_is_hidden(client, episode):
     from test_collaboration import create_project, register
 
-    from arclight.persistence.models import ProjectMember
+    from app.persistence.models import ProjectMember
 
     selected = route()
     invoke(
@@ -702,8 +702,8 @@ def test_postgres_text_and_media_admit_concurrently_despite_a_historical_budget(
     from test_concurrency import require_postgres
     from test_generation_jobs import payload
 
-    from arclight.application.generation_jobs import create_job
-    from arclight.domain.generation_requests import GenerationCreate
+    from app.application.generation_jobs import create_job
+    from app.domain.generation_requests import GenerationCreate
 
     require_postgres(settings)
     with client.app.state.session_factory.begin() as db:

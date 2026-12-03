@@ -18,15 +18,15 @@ from test_file_gateway import approved, gateway
 from test_media_validation import wave_bytes
 from test_native_media_integration import mp4_bytes
 
-from arclight.api.file_transfers import UploadCreate
-from arclight.api.protection import RequestProtection
-from arclight.core.config import Settings
-from arclight.core.errors import DomainError
-from arclight.domain.agent_model import AgentModelCapabilities
-from arclight.domain.file_policy import POLICIES, check_file_policy
-from arclight.media.execution import command_for
-from arclight.media.validation import probe
-from arclight.storage.objects import ObjectStorage
+from app.api.file_transfers import UploadCreate
+from app.api.protection import RequestProtection
+from app.core.config import Settings
+from app.core.errors import DomainError
+from app.domain.agent_model import AgentModelCapabilities
+from app.domain.file_policy import POLICIES, check_file_policy
+from app.media.execution import command_for
+from app.media.validation import probe
+from app.storage.objects import ObjectStorage
 
 
 @pytest.fixture

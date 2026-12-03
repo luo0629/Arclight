@@ -14,9 +14,9 @@ from test_audio_production import wave_bytes
 from test_file_transfers import transfer_setup
 from test_upload_completion import complete, ticket
 
-from arclight.application.music_assets import music_resource_facts
-from arclight.persistence.models import AssetVersion, FileRegistration, StoredFile, VisualAsset
-from arclight.storage.objects import ObjectStorage
+from app.application.music_assets import music_resource_facts
+from app.persistence.models import AssetVersion, FileRegistration, StoredFile, VisualAsset
+from app.storage.objects import ObjectStorage
 
 __all__ = ["transfer_setup"]
 

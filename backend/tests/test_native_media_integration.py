@@ -20,13 +20,13 @@ from test_generation_jobs import base, capture, capture_ok
 from test_generation_scheduling import execute, schedule
 from test_model_services import account
 
-from arclight.application.generation_artifacts import import_attempt as import_media
-from arclight.application.generation_candidates import import_attempt as import_image
-from arclight.application.media_services import connection_for_job
-from arclight.core.errors import DomainError
-from arclight.domain.service_models import ServiceModelPolicy
-from arclight.persistence.model_gateway import GatewayReceipt
-from arclight.persistence.models import (
+from app.application.generation_artifacts import import_attempt as import_media
+from app.application.generation_candidates import import_attempt as import_image
+from app.application.media_services import connection_for_job
+from app.core.errors import DomainError
+from app.domain.service_models import ServiceModelPolicy
+from app.persistence.model_gateway import GatewayReceipt
+from app.persistence.models import (
     GatewayCall,
     GenerationAttempt,
     GenerationJob,
@@ -35,7 +35,7 @@ from arclight.persistence.models import (
     StoredFile,
     User,
 )
-from arclight.providers.native_media import NativeMediaProvider
+from app.providers.native_media import NativeMediaProvider
 
 
 def configure(
@@ -586,7 +586,7 @@ def test_images_submit_failure_keeps_or_releases_capacity_by_evidence(
 def test_generated_flac_and_mp4_are_fully_decoded_and_truncation_is_rejected():
     import av
 
-    from arclight.media.validation import probe
+    from app.media.validation import probe
 
     stream = io.BytesIO()
     with av.open(stream, "w", format="flac") as output, av.open(io.BytesIO(wav_bytes())) as source:

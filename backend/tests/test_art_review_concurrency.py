@@ -8,16 +8,16 @@ import pytest
 from sqlalchemy import func, select
 from test_art_review_workflow import decision, existing_payload, save, submit
 
-from arclight.application.art_proposal_store import save_proposal
-from arclight.application.art_reviews import decide_art
-from arclight.core.errors import DomainError
-from arclight.domain.art_review import ArtDecision, ArtSave
-from arclight.persistence.art_proposals import (
+from app.application.art_proposal_store import save_proposal
+from app.application.art_reviews import decide_art
+from app.core.errors import DomainError
+from app.domain.art_review import ArtDecision, ArtSave
+from app.persistence.art_proposals import (
     ArtApprovedVersion,
     ArtProposalRecord,
     ArtProposalVersion,
 )
-from arclight.persistence.human_reviews import HumanReviewDecision, HumanReviewResume
+from app.persistence.human_reviews import HumanReviewDecision, HumanReviewResume
 
 
 def parallel(factory, calls):

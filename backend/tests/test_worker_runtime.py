@@ -1,26 +1,26 @@
 from pathlib import Path
 from types import SimpleNamespace
 
-from arclight.core.config import Settings
-from arclight.persistence import session as session_module
-from arclight.workers import tasks
-from arclight.workers.celery_app import celery_app
+from app.core.config import Settings
+from app.persistence import session as session_module
+from app.workers import tasks
+from app.workers.celery_app import celery_app
 
 
-def _pg_settings(url: str = "postgresql+psycopg://u:p@localhost:5432/arclight") -> Settings:
+def _pg_settings(url: str = "postgresql+psycopg://u:p@localhost:5432/verso") -> Settings:
     return Settings(environment="test", database_url=url, checkpoint_url=url)
 
 
 def test_task_routes_isolate_heavy_preview_and_candidate_imports() -> None:
     routes = celery_app.conf.task_routes
     assert celery_app.conf.task_default_queue == "workflow"
-    assert routes["arclight.execute_generation"] == {"queue": "generation.interactive"}
-    assert routes["arclight.execute_preview"] == {"queue": "generation.batch"}
-    assert routes["arclight.execute_render"] == {"queue": "generation.batch"}
-    assert routes["arclight.dispatch_outbox"] == {"queue": "scheduler.control"}
-    assert routes["arclight.coordinate_production"] == {"queue": "scheduler.control"}
-    assert routes["arclight.recover_generation"] == {"queue": "generation.recovery"}
-    assert routes["arclight.import_generation_candidates"] == {"queue": "generation.recovery"}
+    assert routes["verso.execute_generation"] == {"queue": "generation.interactive"}
+    assert routes["verso.execute_preview"] == {"queue": "generation.batch"}
+    assert routes["verso.execute_render"] == {"queue": "generation.batch"}
+    assert routes["verso.dispatch_outbox"] == {"queue": "scheduler.control"}
+    assert routes["verso.coordinate_production"] == {"queue": "scheduler.control"}
+    assert routes["verso.recover_generation"] == {"queue": "generation.recovery"}
+    assert routes["verso.import_generation_candidates"] == {"queue": "generation.recovery"}
 
 
 def test_build_engine_passes_pool_bounds_only_for_non_sqlite(monkeypatch) -> None:

@@ -16,10 +16,10 @@ from test_audio_tts import declaration, finish_audio, tts_case
 from test_audio_tts_boundaries import boundary_state
 from test_native_media_integration import catalog_version, configure
 
-from arclight.application.render_inputs import file_storage
-from arclight.media.audio import inspect_audio
-from arclight.persistence.audio_production import AudioLineBinding
-from arclight.persistence.models import (
+from app.application.render_inputs import file_storage
+from app.media.audio import inspect_audio
+from app.persistence.audio_production import AudioLineBinding
+from app.persistence.models import (
     AssetVersion,
     GenerationJob,
     GenerationMediaArtifact,
@@ -107,7 +107,7 @@ def output_voice(client, settings, case, output_spec):
 
 def assert_rejected_output(client, settings, case, row, data):
     before = boundary_state(client)
-    assert before["reserved"]
+    assert before["counts"][:2] == (1, 1)
     endpoint = case["url"] + f"/{row['job_id']}/result"
     response = client.post(endpoint, json=declaration())
     assert response.status_code == 422, response.text

@@ -51,7 +51,7 @@ async function setup(page: Page, source = false) {
     original = await saved.json();
   }
   await page.addInitScript(
-    (id) => localStorage.setItem("arclight-project", id),
+    (id) => localStorage.setItem("verso-project", id),
     project.id,
   );
   await page.goto("/");

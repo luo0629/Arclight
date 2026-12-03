@@ -12,9 +12,9 @@ from test_art_research import add_image, prepare_art
 from test_assets import create as create_asset
 from test_assets import path as asset_path
 
-from arclight.application.agent_tools import build_agent_tool_registry, grant_agent_tools
-from arclight.domain.agent_tools import AgentToolGrantRequest
-from arclight.domain.art_direction import ArtDirectionTask
+from app.application.agent_tools import build_agent_tool_registry, grant_agent_tools
+from app.domain.agent_tools import AgentToolGrantRequest
+from app.domain.art_direction import ArtDirectionTask
 
 
 def reference_set(client, episode, *, count=2, name="雨夜角色"):

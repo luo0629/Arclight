@@ -14,11 +14,11 @@ from test_music_assets import create_music, import_music, music_source
 from test_render_deliveries import delivery_case, history_url, viewer
 from test_video_candidates import finish_video, formal_video_case, imported_rows, video_bytes
 
-from arclight.application import generation_artifacts
-from arclight.application.production_versions import bind
-from arclight.application.short_drama_budget import MEDIA_SCOPE
-from arclight.application.short_drama_production import set_progress
-from arclight.persistence.models import (
+from app.application import generation_artifacts
+from app.application.production_versions import bind
+from app.application.short_drama_budget import MEDIA_SCOPE
+from app.application.short_drama_production import set_progress
+from app.persistence.models import (
     AssetVersion,
     DependencyManifest,
     GenerationJob,

@@ -34,28 +34,28 @@ from test_producer_replanning import install_replan_model
 from test_screenwriter_creation import run_once
 from test_screenwriter_revision import install_revision as install_writer
 
-from arclight.application import producer_observation as observing
-from arclight.application import producer_planning as planning
-from arclight.application import producer_replanning as replanning
-from arclight.application.agent_runtime.store import submit_agent_decision
-from arclight.application.agent_tools import grant_agent_tools
-from arclight.application.art_workflow import delivered
-from arclight.application.continuity_review_store import require_review_record
-from arclight.application.continuity_workflow import queue_pending_reviews
-from arclight.application.producer_observation import (
+from app.application import producer_observation as observing
+from app.application import producer_planning as planning
+from app.application import producer_replanning as replanning
+from app.application.agent_runtime.store import submit_agent_decision
+from app.application.agent_tools import grant_agent_tools
+from app.application.art_workflow import delivered
+from app.application.continuity_review_store import require_review_record
+from app.application.continuity_workflow import queue_pending_reviews
+from app.application.producer_observation import (
     observe_producer,
     read_observation,
     validate_observation_current,
 )
-from arclight.application.production_events import enqueue_source
-from arclight.application.production_versions import bind
-from arclight.core.errors import DomainError
-from arclight.domain.agent_tools import AgentToolCall, AgentToolGrantRequest
-from arclight.domain.producer_observation import ProducerObservationRequest
-from arclight.domain.versions import digest
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopDecision
-from arclight.persistence.human_reviews import HumanReviewDecision, HumanReviewRequest
-from arclight.persistence.models import (
+from app.application.production_events import enqueue_source
+from app.application.production_versions import bind
+from app.core.errors import DomainError
+from app.domain.agent_tools import AgentToolCall, AgentToolGrantRequest
+from app.domain.producer_observation import ProducerObservationRequest
+from app.domain.versions import digest
+from app.persistence.agent_loops import AgentLoop, AgentLoopDecision
+from app.persistence.human_reviews import HumanReviewDecision, HumanReviewRequest
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     Episode,
@@ -66,7 +66,7 @@ from arclight.persistence.models import (
     WorkflowEvent,
     WorkflowRun,
 )
-from arclight.persistence.production_events import ProductionEventReceipt
+from app.persistence.production_events import ProductionEventReceipt
 
 
 def request_for(reference, **changes):

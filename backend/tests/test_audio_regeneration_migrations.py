@@ -12,11 +12,11 @@ from sqlalchemy import func, inspect, select, text
 from sqlalchemy.exc import DBAPIError
 from test_audio_tts import create_ok, declaration, finish_audio, tts_case
 
-from arclight.application.audio_tts import origin_for, validate_tts_dispatch
-from arclight.persistence.audio_tts import AudioTTSRequest
-from arclight.persistence.audio_voices import AudioVoiceVersion
-from arclight.persistence.generation import GenerationJob
-from arclight.persistence.models import AssetVersion, DependencyManifest
+from app.application.audio_tts import origin_for, validate_tts_dispatch
+from app.persistence.audio_tts import AudioTTSRequest
+from app.persistence.audio_voices import AudioVoiceVersion
+from app.persistence.generation import GenerationJob
+from app.persistence.models import AssetVersion, DependencyManifest
 
 __all__ = ["tts_case"]
 

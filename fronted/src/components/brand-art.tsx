@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export function Brand({ className, ...props }: ComponentProps<"span">) {
   return (
     <span className={cn("brand-wordmark", className)} {...props}>
-      arclight<span className="brand-period">.</span>
+      verso<span className="brand-period">.</span>
     </span>
   );
 }

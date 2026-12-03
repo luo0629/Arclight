@@ -81,7 +81,7 @@ test("TXT-04：真实项目和剧集超过100条、选择保留、新建与设�
     first.name,
   );
   await expect
-    .poll(() => page.evaluate(() => localStorage.getItem("arclight-project")))
+    .poll(() => page.evaluate(() => localStorage.getItem("verso-project")))
     .toBe(first.id);
   await closeDirectory(page);
   await expect(

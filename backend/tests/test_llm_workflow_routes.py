@@ -13,13 +13,13 @@ from test_llm_service import PROTOCOLS, response
 from test_model_services import account
 from test_story_analysis import content, execute, path, start
 
-from arclight.application import model_services, story_analysis
-from arclight.application.service_credentials import rotate_credentials
-from arclight.domain.agent_model import AgentModelCapabilities
-from arclight.domain.model_suppliers import SUPPLIERS
-from arclight.domain.service_models import ServiceModelPolicy
-from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
-from arclight.persistence.models import OutboxEvent, StorySource, WorkflowRun
+from app.application import model_services, story_analysis
+from app.application.service_credentials import rotate_credentials
+from app.domain.agent_model import AgentModelCapabilities
+from app.domain.model_suppliers import SUPPLIERS
+from app.domain.service_models import ServiceModelPolicy
+from app.persistence.model_gateway import GatewayCall, GatewayReceipt
+from app.persistence.models import OutboxEvent, StorySource, WorkflowRun
 
 TEXT_PRESETS = [preset for preset in SUPPLIERS if preset.kind == "text"]
 ROUTES = [

@@ -21,12 +21,12 @@ from test_assets import create as create_asset
 from test_context_trace import evidence
 from test_media_file_sizes import large_png
 
-from arclight.application.agent_tools import build_agent_tool_registry
-from arclight.application.context_images import load_context_images
-from arclight.application.gateway_agent import invoke_agent
-from arclight.core.errors import DomainError
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import StoredFile, WorkflowRun
+from app.application.agent_tools import build_agent_tool_registry
+from app.application.context_images import load_context_images
+from app.application.gateway_agent import invoke_agent
+from app.core.errors import DomainError
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import StoredFile, WorkflowRun
 
 __all__ = ["large_png", "model_service"]
 

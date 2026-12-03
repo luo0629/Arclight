@@ -10,12 +10,12 @@ from test_agent_model import model_service as model_service
 from test_producer_delegation import delegation_call, dispatch, dispatched
 from test_producer_planning import begin_producer, completed_plan
 
-from arclight.application import producer_planning as planning
-from arclight.core.errors import DomainError
-from arclight.domain.versions import digest
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.models import OutboxEvent, VersionBinding, WorkflowRun
+from app.application import producer_planning as planning
+from app.core.errors import DomainError
+from app.domain.versions import digest
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.models import OutboxEvent, VersionBinding, WorkflowRun
 
 
 def changed_outcome(outcome, field):

@@ -26,7 +26,7 @@ async function setup(page: Page) {
   ).json();
   const path = `/api/v1/episodes/${episode.id}`;
   await page.addInitScript(
-    (id) => localStorage.setItem("arclight-project", id),
+    (id) => localStorage.setItem("verso-project", id),
     project.id,
   );
   await page.goto("/");

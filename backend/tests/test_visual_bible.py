@@ -10,8 +10,8 @@ from alembic.config import Config
 from sqlalchemy import func, select
 from test_collaboration import create_project, register
 
-from arclight.application.visual_bible import prompt_style, snapshot
-from arclight.persistence.models import (
+from app.application.visual_bible import prompt_style, snapshot
+from app.persistence.models import (
     AuditEvent,
     Project,
     ProjectMember,

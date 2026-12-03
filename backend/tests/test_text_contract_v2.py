@@ -9,11 +9,11 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy import func, select
 
-from arclight.agents.contracts import AssetReference, ScriptContent
-from arclight.application import runtime
-from arclight.application.runtime import execute_run
-from arclight.persistence.human_reviews import HumanReviewDecision, HumanReviewResume
-from arclight.persistence.models import (
+from app.agents.contracts import AssetReference, ScriptContent
+from app.application import runtime
+from app.application.runtime import execute_run
+from app.persistence.human_reviews import HumanReviewDecision, HumanReviewResume
+from app.persistence.models import (
     AssetVersion,
     OutboxEvent,
     Project,
@@ -23,7 +23,7 @@ from arclight.persistence.models import (
     VisualAsset,
     WorkflowRun,
 )
-from arclight.providers.text import MockTextProvider, OpenAICompatibleTextProvider
+from app.providers.text import MockTextProvider, OpenAICompatibleTextProvider
 
 
 def review_effect_counts(db):

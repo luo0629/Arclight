@@ -12,10 +12,10 @@ from test_continuity_reviewer import reviewer_case as reviewer_case
 from test_continuity_reviewer import run_review
 from test_continuity_rules import rules_storage as rules_storage
 
-from arclight.application.continuity_reviewer import resume_reviewer, validate_reviewer_result
-from arclight.core.errors import DomainError
-from arclight.domain.continuity_reviews import ContinuityReview
-from arclight.persistence.models import AgentToolGrant, AssetVersion, WorkflowRun
+from app.application.continuity_reviewer import resume_reviewer, validate_reviewer_result
+from app.core.errors import DomainError
+from app.domain.continuity_reviews import ContinuityReview
+from app.persistence.models import AgentToolGrant, AssetVersion, WorkflowRun
 
 
 def test_valid_but_unobserved_reference_cannot_be_used_in_the_final_review(

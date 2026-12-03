@@ -15,14 +15,14 @@ from test_collaboration import create_episode, create_project, register
 from test_context_trace import evidence
 from text_service_support import use_test_text_service
 
-from arclight.application.agent_tools import (
+from app.application.agent_tools import (
     AgentToolRegistry,
     build_agent_tool_registry,
     execute_agent_tool,
 )
-from arclight.application.gateway_agent import invoke_agent
-from arclight.core.errors import DomainError
-from arclight.domain.agent_model import (
+from app.application.gateway_agent import invoke_agent
+from app.core.errors import DomainError
+from app.domain.agent_model import (
     AgentAssistantMessage,
     AgentModelCapabilities,
     AgentModelRequest,
@@ -33,18 +33,18 @@ from arclight.domain.agent_model import (
     ContextImage,
     ModelToolCall,
 )
-from arclight.domain.agent_tools import AgentToolFeedback, ReadStoryEntryParameters
-from arclight.domain.model_gateway import (
+from app.domain.agent_tools import AgentToolFeedback, ReadStoryEntryParameters
+from app.domain.model_gateway import (
     GatewayCapabilities,
     GatewayFailure,
     GatewayUsage,
     InvalidResponseStage,
 )
-from arclight.domain.model_suppliers import supplier_by_id
-from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
-from arclight.persistence.models import AgentToolGrant, User, WorkflowRun
-from arclight.providers.agent_model import OpenAICompatibleAgentProvider
-from arclight.providers.text import OpenAICompatibleTextProvider
+from app.domain.model_suppliers import supplier_by_id
+from app.persistence.model_gateway import GatewayCall, GatewayReceipt
+from app.persistence.models import AgentToolGrant, User, WorkflowRun
+from app.providers.agent_model import OpenAICompatibleAgentProvider
+from app.providers.text import OpenAICompatibleTextProvider
 
 
 class FinalResult(BaseModel):

@@ -19,13 +19,13 @@ from test_concurrency import require_postgres
 from test_director_workflow import script
 from test_text_contract_v2 import make_asset
 
-from arclight.application.agent_memory import read_agent_memory
-from arclight.application.agent_tools import build_agent_tool_registry, grant_agent_tools
-from arclight.application.art_proposal_store import asset_content
-from arclight.domain.agent_tools import AgentToolGrantRequest
-from arclight.domain.versions import digest
-from arclight.persistence.art_proposals import ArtApprovedVersion, ArtProposalVersion
-from arclight.persistence.models import (
+from app.application.agent_memory import read_agent_memory
+from app.application.agent_tools import build_agent_tool_registry, grant_agent_tools
+from app.application.art_proposal_store import asset_content
+from app.domain.agent_tools import AgentToolGrantRequest
+from app.domain.versions import digest
+from app.persistence.art_proposals import ArtApprovedVersion, ArtProposalVersion
+from app.persistence.models import (
     AgentToolGrant,
     AgentToolInvocation,
     AssetSelectionLock,

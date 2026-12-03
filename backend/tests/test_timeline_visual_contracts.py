@@ -5,9 +5,9 @@ import pytest
 from pydantic import ValidationError
 from test_timeline_contracts import snapshot
 
-from arclight.domain.timeline_visuals import ClipTransition, ClipVisual, CropRect
-from arclight.domain.timelines import TimelineSnapshot
-from arclight.domain.versions import digest
+from app.domain.timeline_visuals import ClipTransition, ClipVisual, CropRect
+from app.domain.timelines import TimelineSnapshot
+from app.domain.versions import digest
 
 
 def editable_snapshot(durations=(1000, 1000, 1000)):

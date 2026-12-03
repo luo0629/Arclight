@@ -15,19 +15,19 @@ from test_dependency_invalidation import change, produce
 from test_dependency_manifests import capture, source_input
 from test_dependency_validation import frozen_manifest, registry_version
 
-from arclight.application import invalidation
-from arclight.application.dependencies import attach_output, capture_manifest
-from arclight.application.invalidation import invalidate
-from arclight.domain.dependencies import ManifestCreate
-from arclight.main import create_app
-from arclight.persistence.models import (
+from app.application import invalidation
+from app.application.dependencies import attach_output, capture_manifest
+from app.application.invalidation import invalidate
+from app.domain.dependencies import ManifestCreate
+from app.main import create_app
+from app.persistence.models import (
     AssetDependency,
     AssetVersion,
     AuditEvent,
     DependencyInvalidation,
     VisualAsset,
 )
-from arclight.providers.text import MockTextProvider
+from app.providers.text import MockTextProvider
 
 
 def path(pid):

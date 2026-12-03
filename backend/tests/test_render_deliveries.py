@@ -13,8 +13,8 @@ from sqlalchemy import select
 from test_collaboration import create_episode, create_project, register
 from test_file_transfers import transfer_setup
 
-from arclight.persistence.models import AuditEvent, StoredFile
-from arclight.storage.objects import ObjectStorage
+from app.persistence.models import AuditEvent, StoredFile
+from app.storage.objects import ObjectStorage
 
 __all__ = [
     "job_case",

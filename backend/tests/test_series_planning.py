@@ -9,10 +9,10 @@ from test_story_bible import create as create_character
 from test_story_bible import replace as replace_character
 from test_story_outline import confirm, derive, execute, generate, path, save
 
-from arclight.application.agent_memory_sources import capture_memory_sources
-from arclight.application.context_sources import capture_sources, validate_sources
-from arclight.domain.versions import digest
-from arclight.persistence.models import ProjectMember, StoryOutline, WorkflowRun
+from app.application.agent_memory_sources import capture_memory_sources
+from app.application.context_sources import capture_sources, validate_sources
+from app.domain.versions import digest
+from app.persistence.models import ProjectMember, StoryOutline, WorkflowRun
 
 
 def series_content(outline, characters):
@@ -401,7 +401,7 @@ def test_series_plan_cannot_be_silently_downgraded(client, episode, planned_outl
 def test_series_approved_derivation_rechecks_characters_and_keeps_accepted_replay(
     client, episode, planned_outline, change
 ):
-    from arclight.persistence.models import StoryEntry
+    from app.persistence.models import StoryEntry
 
     old, characters, content = planned_outline
     planned = save(client, episode, old, content).json()
@@ -455,11 +455,11 @@ def test_postgres_series_character_revision_is_refreshed_after_project_gate(
     from sqlalchemy import event
     from test_concurrency import require_postgres
 
-    from arclight.application.commands import start_run
-    from arclight.application.story_outline import confirm_outline, save_outline
-    from arclight.core.errors import DomainError
-    from arclight.domain.series_planning import SeriesOutlineContent
-    from arclight.persistence.models import Project, StoryEntry
+    from app.application.commands import start_run
+    from app.application.story_outline import confirm_outline, save_outline
+    from app.core.errors import DomainError
+    from app.domain.series_planning import SeriesOutlineContent
+    from app.persistence.models import Project, StoryEntry
 
     require_postgres(settings)
     old, characters, content = planned_outline

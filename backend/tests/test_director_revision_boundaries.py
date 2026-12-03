@@ -12,11 +12,11 @@ from test_director_revision import checks, install_revision
 from test_screenwriter_creation import run_once
 from test_text_contract_v2 import make_asset
 
-from arclight.agents.contracts import ShotContent
-from arclight.api.schemas import RunCreate, StoryboardRunCreate
-from arclight.application.production_versions import text_definitions
-from arclight.domain.director_revision import DirectorWorkingShot
-from arclight.persistence.models import Review, Script, Storyboard
+from app.agents.contracts import ShotContent
+from app.api.schemas import RunCreate, StoryboardRunCreate
+from app.application.production_versions import text_definitions
+from app.domain.director_revision import DirectorWorkingShot
+from app.persistence.models import Review, Script, Storyboard
 
 
 def missing(result, seed):

@@ -5,9 +5,9 @@ from uuid import UUID
 import pytest
 from pydantic import ValidationError
 
-from arclight.domain.art_concepts import ArtConceptPlan
-from arclight.domain.art_direction import ArtDirectionTask
-from arclight.domain.producer_planning import (
+from app.domain.art_concepts import ArtConceptPlan
+from app.domain.art_direction import ArtDirectionTask
+from app.domain.producer_planning import (
     DELEGATE_TOOL,
     PLAN_VERSION,
     WORKFLOW_VERSION,

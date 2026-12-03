@@ -7,9 +7,9 @@ from uuid import UUID
 import pytest
 from pydantic import ValidationError
 
-from arclight.core.errors import DomainError
-from arclight.domain import story_ledger
-from arclight.domain.story_ledger import (
+from app.core.errors import DomainError
+from app.domain import story_ledger
+from app.domain.story_ledger import (
     MAX_QUERY_BYTES,
     LedgerEntry,
     LedgerQuery,

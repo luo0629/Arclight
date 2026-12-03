@@ -15,21 +15,21 @@ from test_producer_planning import completed_plan, writer_task
 from test_producer_replanning import install_replan_model, observation, replanned
 from test_screenwriter_creation import run_once
 
-from arclight.application import producer_replanning as replanning
-from arclight.application.agent_limits import action_usage
-from arclight.application.agent_tools import grant_agent_tools
-from arclight.application.gateway_accounting import latest_receipt
-from arclight.application.producer_plan_history import read_current_plan
-from arclight.application.producer_planning import producer_registry
-from arclight.core.errors import DomainError
-from arclight.domain.agent_limits import AgentRunLimits
-from arclight.domain.agent_tools import AgentToolGrantRequest
-from arclight.domain.model_gateway import GatewayPolicy
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopDecision
-from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
-from arclight.persistence.models import OutboxEvent, Project, User, WorkflowRun
-from arclight.persistence.versions import VersionBinding
+from app.application import producer_replanning as replanning
+from app.application.agent_limits import action_usage
+from app.application.agent_tools import grant_agent_tools
+from app.application.gateway_accounting import latest_receipt
+from app.application.producer_plan_history import read_current_plan
+from app.application.producer_planning import producer_registry
+from app.core.errors import DomainError
+from app.domain.agent_limits import AgentRunLimits
+from app.domain.agent_tools import AgentToolGrantRequest
+from app.domain.model_gateway import GatewayPolicy
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop, AgentLoopDecision
+from app.persistence.model_gateway import GatewayCall, GatewayReceipt
+from app.persistence.models import OutboxEvent, Project, User, WorkflowRun
+from app.persistence.versions import VersionBinding
 
 
 def patched_replan_model(model_service, patch):

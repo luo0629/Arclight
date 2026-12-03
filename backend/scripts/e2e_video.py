@@ -15,25 +15,25 @@ from sqlalchemy import select
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
-from arclight.application.generation_artifacts import import_attempt
-from arclight.application.generation_delivery import consume_dispatch
-from arclight.application.generation_reconciliation import mark_result_unknown, reconcile
-from arclight.application.media_services import connection_for_job
-from arclight.application.render_dispatch import candidates as render_candidates
-from arclight.application.render_execution import execute_render
-from arclight.core.config import Settings
-from arclight.core.errors import DomainError
-from arclight.persistence.generation import GenerationDispatch
-from arclight.persistence.models import (
+from app.application.generation_artifacts import import_attempt
+from app.application.generation_delivery import consume_dispatch
+from app.application.generation_reconciliation import mark_result_unknown, reconcile
+from app.application.media_services import connection_for_job
+from app.application.render_dispatch import candidates as render_candidates
+from app.application.render_execution import execute_render
+from app.core.config import Settings
+from app.core.errors import DomainError
+from app.persistence.generation import GenerationDispatch
+from app.persistence.models import (
     DependencyManifest,
     GenerationAttempt,
     GenerationJob,
 )
-from arclight.providers.native_media import NativeMediaProvider
+from app.providers.native_media import NativeMediaProvider
 
 MODEL = "doubao-seedance-1-0-pro-250528"
 BASE_URL = "https://native.example/v1"
-LOGGER = logging.getLogger("arclight.e2e_video")
+LOGGER = logging.getLogger("verso.e2e_video")
 
 
 class SyntheticVideoFailure(RuntimeError):
@@ -52,7 +52,7 @@ def isolated_browser_database(factory: sessionmaker[Session], settings: Settings
     bind = factory.kw.get("bind")
     return (
         path.name == "business.db"
-        and path.parent.name.startswith("arclight-e2e-")
+        and path.parent.name.startswith("verso-e2e-")
         and path.parent.parent == Path(tempfile.gettempdir()).resolve()
         and bind is not None
         and bind.url == url

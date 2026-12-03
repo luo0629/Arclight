@@ -6,7 +6,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from arclight.domain.timelines import TRACK_KINDS, TimelineCreate, TimelineSnapshot
+from app.domain.timelines import TRACK_KINDS, TimelineCreate, TimelineSnapshot
 
 
 def snapshot():

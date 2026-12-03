@@ -12,23 +12,23 @@ from test_short_drama_production import configured_episode as configured_episode
 from test_short_drama_production import create_short_drama
 from test_text_contract_v2 import save_script
 
-from arclight.application.gateway_accounting import reconcile
-from arclight.application.producer_execution import execute_producer
-from arclight.application.producer_interaction import (
+from app.application.gateway_accounting import reconcile
+from app.application.producer_execution import execute_producer
+from app.application.producer_interaction import (
     command_receipt,
     command_rows,
     enqueue_short_drama_voice_assignment,
     record_receipt,
 )
-from arclight.application.production_versions import find_binding
-from arclight.application.short_drama_audio import DIALOGUE_PLAN
-from arclight.domain.model_gateway import GatewayUsage
-from arclight.domain.producer_interaction import VOICE_CASTING_ACTION
-from arclight.domain.versions import SHORT_DRAMA_VOICE_CATALOG
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.audio_voices import AudioVoiceVersion
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import Episode, WorkflowRun
+from app.application.production_versions import find_binding
+from app.application.short_drama_audio import DIALOGUE_PLAN
+from app.domain.model_gateway import GatewayUsage
+from app.domain.producer_interaction import VOICE_CASTING_ACTION
+from app.domain.versions import SHORT_DRAMA_VOICE_CATALOG
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.audio_voices import AudioVoiceVersion
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import Episode, WorkflowRun
 
 
 def test_voice_casting_reconciles_original_call_and_rejects_unknown_voice(
@@ -43,7 +43,7 @@ def test_voice_casting_reconciles_original_call_and_rejects_unknown_voice(
         return json_catalog("native-model", "test-voice")
 
     monkeypatch.setattr(
-        "arclight.providers.speech_catalogs.PublicHTTPTransport",
+        "app.providers.speech_catalogs.PublicHTTPTransport",
         lambda _timeout, **_kwargs: httpx.MockTransport(discover),
     )
     script = save_script(client, episode)
@@ -120,7 +120,7 @@ def test_voice_casting_reconciles_original_call_and_rejects_unknown_voice(
         raise AssertionError("Recovery must reuse the original command's frozen catalog")
 
     monkeypatch.setattr(
-        "arclight.application.short_drama_voice_casting.query_voice_catalog", unexpected_query
+        "app.application.short_drama_voice_casting.query_voice_catalog", unexpected_query
     )
     recover = client.post(
         f"/api/v1/runs/{run_id}/producer/commands",
@@ -175,7 +175,7 @@ def test_short_drama_discovers_voice_directory_before_admission(
         return json_catalog(request.url.params["model"], "available-voice")
 
     monkeypatch.setattr(
-        "arclight.providers.speech_catalogs.PublicHTTPTransport",
+        "app.providers.speech_catalogs.PublicHTTPTransport",
         lambda _timeout, **_kwargs: httpx.MockTransport(discover),
     )
     readiness = f"/api/v1/episodes/{episode['id']}/short-drama/preflight"

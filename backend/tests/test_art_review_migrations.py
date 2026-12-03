@@ -11,12 +11,12 @@ from sqlalchemy import delete, inspect, select, text, update
 from sqlalchemy.exc import DBAPIError
 from test_art_review_workflow import decide, save, submit
 
-from arclight.persistence.art_proposals import (
+from app.persistence.art_proposals import (
     ArtApprovedVersion,
     ArtProposalReview,
     ArtProposalVersion,
 )
-from arclight.persistence.models import Project
+from app.persistence.models import Project
 
 
 def test_empty_0050_roundtrip_preserves_existing_project(client, episode, migrated):

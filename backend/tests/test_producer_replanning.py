@@ -18,21 +18,21 @@ from test_producer_planning import completed_plan, writer_task
 from test_screenwriter_creation import approve, run_once
 from test_screenwriter_revision import install_revision as install_writer
 
-from arclight.application import producer_replanning as replanning
-from arclight.application.agent_limits import action_usage
-from arclight.application.agent_runtime.store import submit_agent_decision
-from arclight.application.invalidation import mark_stale
-from arclight.application.producer_observation import observe_producer
-from arclight.application.producer_plan_history import read_plan_record
-from arclight.core.errors import DomainError
-from arclight.domain.agent_limits import AgentRunLimits
-from arclight.domain.producer_observation import ProducerObservationRequest
-from arclight.domain.versions import digest
-from arclight.main import create_app
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopDecision
-from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
-from arclight.persistence.models import (
+from app.application import producer_replanning as replanning
+from app.application.agent_limits import action_usage
+from app.application.agent_runtime.store import submit_agent_decision
+from app.application.invalidation import mark_stale
+from app.application.producer_observation import observe_producer
+from app.application.producer_plan_history import read_plan_record
+from app.core.errors import DomainError
+from app.domain.agent_limits import AgentRunLimits
+from app.domain.producer_observation import ProducerObservationRequest
+from app.domain.versions import digest
+from app.main import create_app
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop, AgentLoopDecision
+from app.persistence.model_gateway import GatewayCall, GatewayReceipt
+from app.persistence.models import (
     AssetVersion,
     OutboxEvent,
     Script,

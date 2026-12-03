@@ -16,14 +16,14 @@ from pydantic import SecretStr
 from test_agent_model import FinalResult, final_response, model_request
 from test_asset_versions import image_bytes
 
-from arclight.core.errors import DomainError
-from arclight.domain.agent_model import AgentModelCapabilities, ContextImage
-from arclight.domain.model_gateway import GatewayFailure
-from arclight.providers import llm_transport, network
-from arclight.providers.agent_model import OpenAICompatibleAgentProvider
-from arclight.providers.llm import LLMService, dispatch_inference
-from arclight.providers.llm_models import invocation_kwargs
-from arclight.providers.text import OpenAICompatibleTextProvider
+from app.core.errors import DomainError
+from app.domain.agent_model import AgentModelCapabilities, ContextImage
+from app.domain.model_gateway import GatewayFailure
+from app.providers import llm_transport, network
+from app.providers.agent_model import OpenAICompatibleAgentProvider
+from app.providers.llm import LLMService, dispatch_inference
+from app.providers.llm_models import invocation_kwargs
+from app.providers.text import OpenAICompatibleTextProvider
 
 PROTOCOLS = ["openai_chat", "gemini", "qwen_chat"]
 KEY = "synthetic-frozen-credential"

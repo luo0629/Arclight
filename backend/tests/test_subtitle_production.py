@@ -11,8 +11,8 @@ from test_audio_production import output_audio, prepare, snapshot
 from test_audio_version_lifecycle import approve_audio
 from test_model_services import account
 
-from arclight.core.errors import DomainError
-from arclight.persistence.models import (
+from app.core.errors import DomainError
+from app.persistence.models import (
     AssetVersion,
     DependencyManifest,
     ProjectMember,
@@ -20,8 +20,8 @@ from arclight.persistence.models import (
     Storyboard,
     VisualAsset,
 )
-from arclight.persistence.subtitles import SubtitleProduction
-from arclight.storage.objects import ObjectStorage
+from app.persistence.subtitles import SubtitleProduction
+from app.storage.objects import ObjectStorage
 
 __all__ = ["render_case", "review_case", "timeline_case", "subtitle_source", "subtitle_case"]
 
@@ -359,7 +359,7 @@ def test_wrong_episode_or_project_cannot_consume_source_timeline(client, subtitl
 def test_transaction_failure_removes_partial_file_and_retry_uses_same_key(
     client, subtitle_source, monkeypatch
 ):
-    from arclight.application import subtitles
+    from app.application import subtitles
 
     case = subtitle_source
     before = counts(client)

@@ -1,11 +1,11 @@
 from datetime import timedelta
 from uuid import UUID, uuid4
 
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.base import utcnow
-from arclight.persistence.models import OutboxEvent, WorkflowRun
-from arclight.workers.tasks import pending_workflow_events
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.base import utcnow
+from app.persistence.models import OutboxEvent, WorkflowRun
+from app.workers.tasks import pending_workflow_events
 
 
 def test_running_short_drama_specialists_republish_only_their_current_delivery(client, episode):

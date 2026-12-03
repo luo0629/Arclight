@@ -18,13 +18,13 @@ from test_generation_delivery import deliver
 from test_model_services import account
 from test_native_media_integration import attempt_for, configure, project, provider_for
 
-from arclight.application.agent_external_waits import queue_ready_external
-from arclight.application.agent_runtime_state import scope_for_run
-from arclight.application.generation_candidates import import_attempt
-from arclight.application.production_versions import text_settings
-from arclight.domain.agent_state import terminate_agent_state
-from arclight.main import create_app
-from arclight.persistence.models import AgentToolGrant, WorkflowRun
+from app.application.agent_external_waits import queue_ready_external
+from app.application.agent_runtime_state import scope_for_run
+from app.application.generation_candidates import import_attempt
+from app.application.production_versions import text_settings
+from app.domain.agent_state import terminate_agent_state
+from app.main import create_app
+from app.persistence.models import AgentToolGrant, WorkflowRun
 
 
 def account_episode(client):

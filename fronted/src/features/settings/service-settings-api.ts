@@ -73,7 +73,7 @@ type SaveInput = ConnectionInput & {
 };
 
 const modelServicesPath = "/me/model-services";
-const serviceSavedEvent = "arclight:model-service-saved";
+const serviceSavedEvent = "verso:model-service-saved";
 
 export function onServiceSaved(listener: (kind: ServiceKind) => void) {
   const notify = (event: Event) =>

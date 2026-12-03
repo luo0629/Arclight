@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import select
 
-from arclight.persistence.models import (
+from app.persistence.models import (
     AssetVersion,
     Project,
     StoryEntry,
@@ -14,7 +14,7 @@ from arclight.persistence.models import (
     StoryLedgerHead,
     StoryLedgerVersion,
 )
-from arclight.providers.text import MockTextProvider
+from app.providers.text import MockTextProvider
 
 
 def ledger_path(episode):
@@ -237,7 +237,7 @@ def test_idempotency_replays_receipts_and_cas_keeps_history(client, ledger_case)
 
     from sqlalchemy import func
 
-    from arclight.persistence.models import AuditEvent
+    from app.persistence.models import AuditEvent
 
     with client.app.state.session_factory() as db:
         identity = UUID(case["created"]["version"]["id"])
@@ -395,7 +395,7 @@ def test_approval_revalidates_sources_and_preserves_unapproved_draft(client, epi
             entry.name = "后来的名字"
             entry.revision += 1
         else:
-            from arclight.persistence.models import Episode
+            from app.persistence.models import Episode
 
             db.get(Episode, UUID(episode["id"])).status = "ARCHIVED"
     response = client.post(
@@ -426,7 +426,7 @@ def test_approved_history_uses_frozen_identity_after_entity_change(client, ledge
         registry = db.get(AssetVersion, UUID(case["script"]["id"]))
         registry.stale = True
         registry.revision += 1
-        from arclight.persistence.models import Episode
+        from app.persistence.models import Episode
 
         db.get(Episode, UUID(case["episode"]["id"])).status = "ARCHIVED"
     after = client.post(path, json=body)
@@ -514,9 +514,9 @@ def test_postgres_concurrent_creates_have_one_cas_winner(client, ledger_case):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
 
-    from arclight.application.story_ledger import create_version
-    from arclight.core.errors import DomainError
-    from arclight.domain.story_ledger import StoryLedgerContent
+    from app.application.story_ledger import create_version
+    from app.core.errors import DomainError
+    from app.domain.story_ledger import StoryLedgerContent
 
     postgres_only(client)
     case = ledger_case
@@ -571,8 +571,8 @@ def test_postgres_approval_waits_for_source_lock_then_revalidates(client, ledger
     from concurrent.futures import ThreadPoolExecutor, TimeoutError
     from threading import Event
 
-    from arclight.application.story_ledger import approve_version
-    from arclight.core.errors import DomainError
+    from app.application.story_ledger import approve_version
+    from app.core.errors import DomainError
 
     postgres_only(client)
     case = ledger_case
@@ -633,8 +633,8 @@ def test_postgres_approval_rechecks_owner_after_project_lock(client, ledger_case
     from concurrent.futures import ThreadPoolExecutor, TimeoutError
     from threading import Event
 
-    from arclight.application.story_ledger import approve_version
-    from arclight.core.errors import DomainError
+    from app.application.story_ledger import approve_version
+    from app.core.errors import DomainError
 
     postgres_only(client)
     case = ledger_case

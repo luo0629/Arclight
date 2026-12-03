@@ -9,14 +9,14 @@ from sqlalchemy.exc import IntegrityError
 from test_asset_versions import image_bytes
 from test_file_transfers import transfer_setup, upload_payload, upload_to_s3
 
-from arclight.persistence.models import (
+from app.persistence.models import (
     AssetVersion,
     FileRegistration,
     StoredFile,
     UploadCompletion,
     UploadIntent,
 )
-from arclight.storage.objects import ObjectStorage
+from app.storage.objects import ObjectStorage
 
 # Imported fixtures are shared intentionally with real S3 transfer tests.
 __all__ = ["transfer_setup"]
@@ -127,8 +127,8 @@ def test_completion_failure_rolls_back_receipt_and_frozen_object(
 ):
     settings, root = transfer_setup
     upload = ticket(client, root)
-    from arclight.api import upload_completion
-    from arclight.core.errors import DomainError
+    from app.api import upload_completion
+    from app.core.errors import DomainError
 
     def fail(*_args):
         raise DomainError("TEST_FAILURE", "failure after freeze", 503)
@@ -176,8 +176,8 @@ def test_registration_failure_keeps_candidate_and_rolls_back_asset(
     settings, root = transfer_setup
     candidate = complete(client, root, ticket(client, root)).json()
     asset = client.post(root + "/assets", json={"asset_type": "SCENE", "name": "rollback"}).json()
-    from arclight.api import upload_completion
-    from arclight.core.errors import DomainError
+    from app.api import upload_completion
+    from app.core.errors import DomainError
 
     def fail(*_args):
         raise DomainError("TEST_FAILURE", "registration audit failure", 503)

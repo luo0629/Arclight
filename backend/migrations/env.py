@@ -1,13 +1,13 @@
 from alembic import context
 from sqlalchemy import JSON, create_engine, pool
 
-from arclight.core.config import get_settings
-from arclight.persistence import (
+from app.core.config import get_settings
+from app.persistence import (
     generation_accounting,  # noqa: F401
     generation_budget,  # noqa: F401
     models,  # noqa: F401
 )
-from arclight.persistence.base import Base
+from app.persistence.base import Base
 
 config = context.config
 url = config.attributes.get("database_url") or get_settings().database_url

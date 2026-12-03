@@ -19,8 +19,8 @@ from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
-TASK = re.compile(r"^Arclight-Task:\s*([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)\s*$", re.MULTILINE)
-FULL = re.compile(r"^Arclight-CI:\s*full\s*$", re.MULTILINE | re.IGNORECASE)
+TASK = re.compile(r"^Verso-Task:\s*([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)\s*$", re.MULTILINE)
+FULL = re.compile(r"^Verso-CI:\s*full\s*$", re.MULTILINE | re.IGNORECASE)
 WEB_TEST = re.compile(r"fronted/tests/[\w/-]+\.(?:spec|test)\.[cm]?[jt]sx?$")
 BACKEND_TEST = re.compile(r"backend/tests/(?:[\w/-]*/)?(?:test_[\w-]+|[\w-]+_test)\.py$")
 BACKEND_SMOKE = "backend/tests/test_api_workflow.py"
@@ -165,7 +165,7 @@ def successful_full(jobs: list[dict]) -> bool:
         *(f"check (postgres, {index}/4)" for index in range(1, 5)),
         "web (1/2)",
         "web (2/2)",
-        "Arclight CI passed",
+        "Verso CI passed",
     }
     successful = {job["name"] for job in jobs if job["conclusion"] == "success"}
     return expected <= successful
@@ -239,7 +239,7 @@ def plan(
         identities = TASK.findall(message)
         if any(not document(path) for path in commit_changes) and len(identities) != 1:
             return Scope(
-                "full", "Missing or ambiguous Arclight-Task trailer", full_base, changes=paths
+                "full", "Missing or ambiguous Verso-Task trailer", full_base, changes=paths
             )
         task_ids.update(identities)
     tasks = tuple(sorted(task_ids))
@@ -324,7 +324,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.verify_report:
         try:
-            selected = json.loads(os.environ.get("ARCLIGHT_CI_SELECTED_TESTS", "[]"))
+            selected = json.loads(os.environ.get("VERSO_CI_SELECTED_TESTS", "[]"))
             if (
                 args.report is None
                 or not isinstance(selected, list)
@@ -338,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     if not args.base:
         parser.error("--base is required when planning CI")
-    forced = args.force_full or os.environ.get("ARCLIGHT_FORCE_FULL", "").lower() == "true"
+    forced = args.force_full or os.environ.get("VERSO_FORCE_FULL", "").lower() == "true"
     try:
         full_base, failed = (None, False) if forced else checkpoint(ROOT, args.head)
         scope = plan(ROOT, args.base, args.head, full_base, force_full=forced, failed_full=failed)

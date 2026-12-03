@@ -26,9 +26,9 @@ def write(root, path, content="initial\n"):
 
 def commit(root, task="UI-01", message="Update presentation", full=False):
     ci_scope.git(root, "add", ".")
-    body = message + (f"\n\nArclight-Task: {task}" if task else "")
+    body = message + (f"\n\nVerso-Task: {task}" if task else "")
     if full:
-        body += "\nArclight-CI: full"
+        body += "\nVerso-CI: full"
     ci_scope.git(root, "commit", "--allow-empty", "-m", body)
     return ci_scope.git(root, "rev-parse", "HEAD")
 
@@ -75,9 +75,9 @@ def test_changed_backend_and_browser_tests_are_always_selected(repo):
 @pytest.mark.parametrize(
     "path",
     [
-        "backend/src/arclight/domain/permissions.py",
-        "backend/src/arclight/application/generation_budget.py",
-        "backend/src/arclight/application/runtime.py",
+        "backend/app/domain/permissions.py",
+        "backend/app/application/generation_budget.py",
+        "backend/app/application/runtime.py",
         "backend/migrations/versions/0070_example.py",
         "backend/tests/conftest.py",
         "backend/tests/test_ci_scope.py",
@@ -132,7 +132,7 @@ def test_scope_keeps_earlier_task_changes_when_push_base_is_newer(repo):
 
 def test_reverted_high_risk_change_still_requires_full(repo):
     checkpoint = ci_scope.git(repo, "rev-parse", "HEAD")
-    path = "backend/src/arclight/application/runtime.py"
+    path = "backend/app/application/runtime.py"
     write(repo, path)
     commit(repo, "PROD-01")
     (repo / path).unlink()
@@ -140,7 +140,7 @@ def test_reverted_high_risk_change_still_requires_full(repo):
     assert ci_scope.plan(repo, checkpoint, head, checkpoint).mode == "full"
 
 
-@pytest.mark.parametrize("task", [None, "invalid trailer", "UI-01\nArclight-Task: UI-02"])
+@pytest.mark.parametrize("task", [None, "invalid trailer", "UI-01\nVerso-Task: UI-02"])
 def test_missing_or_ambiguous_task_identity_cannot_enter_fast_mode(repo, task):
     base = ci_scope.git(repo, "rev-parse", "HEAD")
     write(repo, "fronted/tests/example.spec.ts")
@@ -223,7 +223,7 @@ def test_legacy_checkpoint_requires_all_existing_shards():
         *(f"check (postgres, {index}/4)" for index in range(1, 5)),
         "web (1/2)",
         "web (2/2)",
-        "Arclight CI passed",
+        "Verso CI passed",
     ]
     legacy = [{"name": name, "conclusion": "success"} for name in names]
     assert ci_scope.successful_full(legacy)
@@ -251,7 +251,7 @@ def test_api_failure_falls_back_to_full_and_writes_summary(repo, monkeypatch):
 
 def test_dispatch_does_not_need_checkpoint_api(repo, monkeypatch):
     monkeypatch.setattr(ci_scope, "ROOT", repo)
-    monkeypatch.setenv("ARCLIGHT_FORCE_FULL", "true")
+    monkeypatch.setenv("VERSO_FORCE_FULL", "true")
     monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     monkeypatch.setattr(ci_scope, "checkpoint", lambda *args: pytest.fail("API was unnecessary"))
@@ -384,7 +384,7 @@ def test_fast_browser_report_requires_actual_selected_cases(tmp_path):
 def test_full_matrices_preserve_all_original_shards(repo, monkeypatch):
     output = repo / "outputs"
     monkeypatch.setattr(ci_scope, "ROOT", repo)
-    monkeypatch.setenv("ARCLIGHT_FORCE_FULL", "true")
+    monkeypatch.setenv("VERSO_FORCE_FULL", "true")
     monkeypatch.setenv("GITHUB_OUTPUT", str(output))
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     ci_scope.main(["--base", "HEAD", "--summary", str(repo / "scope.json")])

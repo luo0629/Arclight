@@ -5,8 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 from test_collaboration import register
 
-from arclight.main import create_app
-from arclight.providers.text import MockTextProvider
+from app.main import create_app
+from app.providers.text import MockTextProvider
 
 
 def require_postgres(settings):
@@ -20,7 +20,7 @@ def race(app, path, body=None, headers=None, cookie=None):
     def request(_):
         with TestClient(create_app(app.state.settings), backend="asyncio") as connection:
             if cookie:
-                connection.cookies.set("arclight_refresh", cookie, path="/api/v1/auth")
+                connection.cookies.set("verso_refresh", cookie, path="/api/v1/auth")
             barrier.wait(timeout=15)
             method = connection.put if path.endswith("/layout") else connection.post
             return method(path, json=body, headers=headers)
@@ -32,7 +32,7 @@ def race(app, path, body=None, headers=None, cookie=None):
 def test_postgres_refresh_rotation_allows_only_one_consumer(client, settings):
     require_postgres(settings)
     register(client)
-    cookie = client.cookies.get("arclight_refresh")
+    cookie = client.cookies.get("verso_refresh")
     responses = race(client.app, "/api/v1/auth/refresh", cookie=cookie)
     assert sorted(row.status_code for row in responses) == [200, 401]
 
@@ -60,10 +60,10 @@ def test_postgres_deletion_refreshes_a_waiting_stale_writer(client, settings, ep
     from threading import Event
     from uuid import UUID, uuid4
 
-    from arclight.application.commands import require_project
-    from arclight.core.errors import DomainError
-    from arclight.persistence.base import utcnow
-    from arclight.persistence.models import Project
+    from app.application.commands import require_project
+    from app.core.errors import DomainError
+    from app.persistence.base import utcnow
+    from app.persistence.models import Project
 
     require_postgres(settings)
     project_id = UUID(episode["project_id"])
@@ -176,8 +176,8 @@ def test_postgres_source_import_rechecks_episode_after_waiting_for_write_gate(
 
     from test_story_sources import source_payload, sources_path
 
-    from arclight.api import story_sources
-    from arclight.persistence.models import Episode
+    from app.api import story_sources
+    from app.persistence.models import Episode
 
     require_postgres(settings)
     loaded, attempt = Event(), Event()

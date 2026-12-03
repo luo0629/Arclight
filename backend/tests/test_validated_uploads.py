@@ -7,8 +7,8 @@ from test_file_transfers import transfer_setup, upload_payload, upload_to_s3
 from test_media_validation import compressed_audio, font_bytes, wave_bytes
 from test_upload_completion import DECLARATION
 
-from arclight.persistence.models import StoredFile, UploadCompletion
-from arclight.storage.objects import ObjectStorage
+from app.persistence.models import StoredFile, UploadCompletion
+from app.storage.objects import ObjectStorage
 
 __all__ = ["transfer_setup"]
 

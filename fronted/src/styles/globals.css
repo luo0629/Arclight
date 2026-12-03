@@ -6,7 +6,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Arclight：纸白、奶油与青柠；深色 primary 保证文字链接的对比度。 */
+/* Verso：纸白、奶油与青柠；深色 primary 保证文字链接的对比度。 */
 :root {
   --background: oklch(0.993 0.005 106);
   --foreground: oklch(0.285 0.013 115);

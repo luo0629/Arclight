@@ -8,17 +8,17 @@ from uuid import UUID, uuid4
 from sqlalchemy import Column, LargeBinary, MetaData, Table, Text, func, select
 from sqlalchemy.orm import Session, registry
 
-from arclight.core.config import Settings
-from arclight.core.errors import DomainError
-from arclight.domain.story_import import DecodedSource, decode_source
-from arclight.persistence.models import (
+from app.core.config import Settings
+from app.core.errors import DomainError
+from app.domain.story_import import DecodedSource, decode_source
+from app.persistence.models import (
     AuditEvent,
     Episode,
     StorySourceBinding,
     StorySourceRevision,
     WorkflowRun,
 )
-from arclight.persistence.models import (
+from app.persistence.models import (
     StorySource as CurrentStorySource,
 )
 

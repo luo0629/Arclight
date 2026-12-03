@@ -12,9 +12,9 @@ from test_art_review_workflow import decide, decision, effects
 from test_art_workflow import drive, progress, proposal, start_art
 from test_collaboration import create_episode, create_project, register
 
-from arclight.application.runtime import execute_run
-from arclight.domain.versions import digest
-from arclight.persistence.models import Project, ProjectMember, User, WorkflowRun
+from app.application.runtime import execute_run
+from app.domain.versions import digest
+from app.persistence.models import Project, ProjectMember, User, WorkflowRun
 
 
 @pytest.mark.parametrize("phase", ["queued", "answer", "review_resume"])
@@ -229,7 +229,7 @@ def test_generic_saved_decision_and_resume_keep_original_art_run(
 def test_art_runtime_honors_turn_limit_without_blind_retry(
     client, episode, settings, model_service, monkeypatch
 ):
-    monkeypatch.setattr("arclight.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
+    monkeypatch.setattr("app.application.agent_runtime.runtime.MAX_AGENT_LOOP_TURNS", 1)
     reference_set(client, episode)
     sent, errors, _ = install_direction_model(model_service)
     run_id, _, _ = start_art(client, episode, settings)

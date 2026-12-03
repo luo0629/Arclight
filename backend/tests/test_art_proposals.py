@@ -7,8 +7,8 @@ import pytest
 from pydantic import ValidationError
 from test_workflow_contracts import contract_fixture
 
-from arclight.domain.art_proposals import ArtProposal, proposal_schema_registration
-from arclight.domain.workflow_contracts import WorkflowRunContract
+from app.domain.art_proposals import ArtProposal, proposal_schema_registration
+from app.domain.workflow_contracts import WorkflowRunContract
 
 UNKNOWN_ID = "00000000-0000-0000-0000-000000000001"
 

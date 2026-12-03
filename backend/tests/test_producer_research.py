@@ -13,18 +13,18 @@ from test_dependency_validation import registry_version
 from test_model_gateway import request, route
 from test_production_state import finish_text, read
 
-from arclight.application.agent_tools import (
+from app.application.agent_tools import (
     build_agent_tool_registry,
     execute_agent_tool,
     grant_agent_tools,
 )
-from arclight.application.gateway_accounting import reconcile
-from arclight.application.model_gateway import invoke
-from arclight.domain.agent_tools import AgentToolCall, AgentToolGrantRequest
-from arclight.domain.model_gateway import GatewayPolicy, GatewayUsage
-from arclight.persistence.agent_preferences import AgentPreference
-from arclight.persistence.model_gateway import GatewayCall, GatewayReceipt
-from arclight.persistence.models import (
+from app.application.gateway_accounting import reconcile
+from app.application.model_gateway import invoke
+from app.domain.agent_tools import AgentToolCall, AgentToolGrantRequest
+from app.domain.model_gateway import GatewayPolicy, GatewayUsage
+from app.persistence.agent_preferences import AgentPreference
+from app.persistence.model_gateway import GatewayCall, GatewayReceipt
+from app.persistence.models import (
     AgentToolGrant,
     AgentToolInvocation,
     AssetDependency,

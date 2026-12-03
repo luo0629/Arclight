@@ -12,10 +12,10 @@ from test_assets import create
 from test_collaboration import create_project
 from test_dependency_manifests import capture, source_input
 
-from arclight.application.dependencies import attach_output, capture_manifest
-from arclight.core.errors import DomainError
-from arclight.domain.dependencies import ManifestCreate, validate_dependency_type
-from arclight.persistence.models import (
+from app.application.dependencies import attach_output, capture_manifest
+from app.core.errors import DomainError
+from app.domain.dependencies import ManifestCreate, validate_dependency_type
+from app.persistence.models import (
     AssetDependency,
     AssetVersion,
     AuditEvent,

@@ -19,34 +19,34 @@ from test_generation_candidates import ingest
 from test_generation_delivery import deliver
 from test_generation_jobs import capture, payload
 
-from arclight.application.agent_external_waits import queue_ready_external
-from arclight.application.agent_tools import execute_agent_tool
-from arclight.application.art_concept_jobs import concept_jobs, concept_origin
-from arclight.application.art_direction import art_direction_registry
-from arclight.application.art_research_assets import read_reference
-from arclight.application.asset_objects import object_path
-from arclight.application.generation_attempts import finish_attempt, start_attempt
-from arclight.application.generation_candidates import require_candidate_review
-from arclight.core.errors import DomainError
-from arclight.domain.agent_tools import AgentToolCall
-from arclight.domain.context import ContextLimits
-from arclight.domain.generation import GenerationStatus
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.agent_loops import AgentLoop
-from arclight.persistence.art_proposals import ArtApprovedVersion
-from arclight.persistence.base import utcnow
-from arclight.persistence.generation import GenerationAttempt, GenerationJob
-from arclight.persistence.generation_candidates import GenerationCandidate
-from arclight.persistence.generation_scheduling import GenerationSchedule
-from arclight.persistence.models import (
+from app.application.agent_external_waits import queue_ready_external
+from app.application.agent_tools import execute_agent_tool
+from app.application.art_concept_jobs import concept_jobs, concept_origin
+from app.application.art_direction import art_direction_registry
+from app.application.art_research_assets import read_reference
+from app.application.asset_objects import object_path
+from app.application.generation_attempts import finish_attempt, start_attempt
+from app.application.generation_candidates import require_candidate_review
+from app.core.errors import DomainError
+from app.domain.agent_tools import AgentToolCall
+from app.domain.context import ContextLimits
+from app.domain.generation import GenerationStatus
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.agent_loops import AgentLoop
+from app.persistence.art_proposals import ArtApprovedVersion
+from app.persistence.base import utcnow
+from app.persistence.generation import GenerationAttempt, GenerationJob
+from app.persistence.generation_candidates import GenerationCandidate
+from app.persistence.generation_scheduling import GenerationSchedule
+from app.persistence.models import (
     AgentToolGrant,
     AssetVersion,
     OutboxEvent,
     VisualAsset,
     WorkflowRun,
 )
-from arclight.providers.media_outputs import MediaOutput, MockMediaOutputProvider
-from arclight.providers.media_submission import MockMediaSubmissionProvider, SubmissionUncertain
+from app.providers.media_outputs import MediaOutput, MockMediaOutputProvider
+from app.providers.media_submission import MockMediaSubmissionProvider, SubmissionUncertain
 
 
 def waiting(client, episode, settings, model_service, *, rounds=2, **options):
@@ -459,8 +459,8 @@ def test_external_wait_and_media_dispatch_recheck_original_authority_without_new
 def test_changed_capability_is_rejected_before_first_generation_request(
     client, episode, settings, model_service, monkeypatch
 ):
-    from arclight.application import art_concepts
-    from arclight.providers.media_capabilities import MOCK_CAPABILITIES
+    from app.application import art_concepts
+    from app.providers.media_capabilities import MOCK_CAPABILITIES
 
     run_id, _ = start_concepts(client, episode, settings)
     sent, errors, _ = install_concept_model(model_service)

@@ -13,12 +13,12 @@ import av
 import pytest
 from PIL import Image
 
-from arclight.application.rendering import render_phase
-from arclight.core.errors import DomainError
-from arclight.domain.story_import import decode_source
-from arclight.media import execution
-from arclight.media.execution import MediaExecutionError, execute_media
-from arclight.media.validation import probe
+from app.application.rendering import render_phase
+from app.core.errors import DomainError
+from app.domain.story_import import decode_source
+from app.media import execution
+from app.media.execution import MediaExecutionError, execute_media
+from app.media.validation import probe
 
 
 @pytest.fixture
@@ -98,8 +98,8 @@ def test_parser_receives_only_fixed_arguments_clean_environment_and_pipes(
     recorded_children, monkeypatch, caplog
 ):
     capture, children, directories, invocations = recorded_children
-    monkeypatch.setenv("ARCLIGHT_LLM_API_KEY", "PRIVATE_KEY_MARKER")
-    monkeypatch.setenv("ARCLIGHT_DATABASE_URL", "PRIVATE_DATABASE_MARKER")
+    monkeypatch.setenv("VERSO_LLM_API_KEY", "PRIVATE_KEY_MARKER")
+    monkeypatch.setenv("VERSO_DATABASE_URL", "PRIVATE_DATABASE_MARKER")
     caplog.set_level(logging.INFO, logger=execution.__name__)
     capture(
         "import json,os,sys; sys.stdin.buffer.read(); "
@@ -121,7 +121,7 @@ def test_parser_receives_only_fixed_arguments_clean_environment_and_pipes(
         "-I",
         "-B",
         "-m",
-        "arclight.media.worker",
+        "app.media.worker",
         "probe",
         "text/plain",
     ]
@@ -246,7 +246,7 @@ def test_native_error_is_redacted_and_only_fixed_diagnostic_tokens_survive(
     assert "PRIVATE" not in caplog.text and "/private/path" not in caplog.text
     capture(
         "import sys; sys.stdin.buffer.read(); "
-        "sys.stderr.write('ARCLIGHT_MEDIA:MEMORY_LIMIT\\n'); sys.exit(1)"
+        "sys.stderr.write('VERSO_MEDIA:MEMORY_LIMIT\\n'); sys.exit(1)"
     )
     with pytest.raises(MediaExecutionError, match="MEMORY_LIMIT"):
         execute_media("probe", "text/plain", b"data")
@@ -277,7 +277,7 @@ def test_admission_is_bounded_and_releases_after_busy():
     ],
 )
 def test_story_child_failure_preserves_public_error_contract(monkeypatch, reason, code, status):
-    from arclight.domain import story_import
+    from app.domain import story_import
 
     def failed(*_args, **_kwargs):
         raise MediaExecutionError(reason)
@@ -289,7 +289,7 @@ def test_story_child_failure_preserves_public_error_contract(monkeypatch, reason
 
 
 def test_story_invalid_child_output_is_a_stable_safe_failure(monkeypatch):
-    from arclight.domain import story_import
+    from app.domain import story_import
 
     monkeypatch.setattr(story_import, "execute_media", lambda *_args: b"\xff")
     with pytest.raises(DomainError) as exc:
@@ -319,7 +319,7 @@ def test_actual_ffmpeg_roundtrip_preserves_preview_and_refuses_non_mp4_and_exter
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows development Job Object enforcement")
 def test_windows_job_refuses_a_second_process():
     script = (
-        "import subprocess,sys; from arclight.media.limits import restrict_process; "
+        "import subprocess,sys; from app.media.limits import restrict_process; "
         "restrict_process()\n"
         "try: subprocess.Popen([sys.executable,'-I','-c','pass'])\n"
         "except OSError: print('PROCESS_DENIED')\n"

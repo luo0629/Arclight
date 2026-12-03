@@ -25,7 +25,7 @@ def write(root, name, content=""):
 @pytest.fixture
 def repo(tmp_path):
     write(tmp_path, ".gitignore", "backend/test-results/\n")
-    write(tmp_path, "backend/src/example.py", "VALUE = 1\n")
+    write(tmp_path, "backend/app/example.py", "VALUE = 1\n")
     write(tmp_path, "backend/tests/test_existing.py", "def test_existing(): pass\n")
     write(tmp_path, "fronted/tests/existing.spec.ts", "// existing\n")
     for args in (
@@ -132,7 +132,7 @@ def test_reviewed_deleted_test_clears_impact_review_gate_without_counting_as_exe
         "backend/tests/test_existing.py",
         "backend/tests/test_never_existed.py",
         "backend/tests/*.py",
-        "backend/src/example.py",
+        "backend/app/example.py",
         "../backend/tests/test_existing.py",
     ],
 )
@@ -166,7 +166,7 @@ def test_invalid_base_is_rejected_before_diff(repo, base):
 
 
 def test_empty_scope_and_unmapped_code_change_cannot_pass(repo, monkeypatch):
-    write(repo, "backend/src/example.py", "VALUE = 2\n")
+    write(repo, "backend/app/example.py", "VALUE = 2\n")
     monkeypatch.setattr(preflight, "run_command", lambda *a: pytest.fail("Must not execute"))
     assert preflight.main(["--base", "HEAD", "--run"], root=repo) == 2
     result = summary(repo)
@@ -186,7 +186,7 @@ def test_plan_is_not_execution_evidence(repo, monkeypatch):
 
 
 def test_missing_required_service_stops_before_commands(repo, monkeypatch):
-    monkeypatch.delenv("ARCLIGHT_TEST_DATABASE_URL", raising=False)
+    monkeypatch.delenv("VERSO_TEST_DATABASE_URL", raising=False)
     monkeypatch.setattr(preflight, "run_command", lambda *a: pytest.fail("Missing dependency"))
     assert (
         preflight.main(
@@ -205,15 +205,15 @@ def test_missing_required_service_stops_before_commands(repo, monkeypatch):
         )
         == 2
     )
-    assert "ARCLIGHT_TEST_DATABASE_URL" in " ".join(summary(repo)["issues"])
+    assert "VERSO_TEST_DATABASE_URL" in " ".join(summary(repo)["issues"])
 
 
 @pytest.mark.parametrize(
     "variable,value,risk",
     [
-        ("ARCLIGHT_TEST_DATABASE_URL", "postgresql+psycopg://u:p@localhost/business", "migration"),
-        ("ARCLIGHT_TEST_REDIS_URL", "redis://production.example/15", "broker"),
-        ("ARCLIGHT_TEST_REDIS_URL", "redis://localhost/0", "broker"),
+        ("VERSO_TEST_DATABASE_URL", "postgresql+psycopg://u:p@localhost/business", "migration"),
+        ("VERSO_TEST_REDIS_URL", "redis://production.example/15", "broker"),
+        ("VERSO_TEST_REDIS_URL", "redis://localhost/0", "broker"),
     ],
 )
 def test_unsafe_database_targets_are_rejected_without_exposing_address(
@@ -229,12 +229,12 @@ def test_unsafe_database_targets_are_rejected_without_exposing_address(
 
 def test_environment_removes_business_and_live_switches(repo, monkeypatch):
     for name in (
-        "ARCLIGHT_DATABASE_URL",
-        "ARCLIGHT_TEST_S3_ENDPOINT",
-        "ARCLIGHT_AUDIO_LIVE",
-        "ARCLIGHT_LLM_API_KEY",
-        "ARCLIGHT_E2E_BASE_URL",
-        "ARCLIGHT_E2E_S3_ENDPOINT",
+        "VERSO_DATABASE_URL",
+        "VERSO_TEST_S3_ENDPOINT",
+        "VERSO_AUDIO_LIVE",
+        "VERSO_LLM_API_KEY",
+        "VERSO_E2E_BASE_URL",
+        "VERSO_E2E_S3_ENDPOINT",
     ):
         monkeypatch.setenv(name, "sensitive-value")
     monkeypatch.setenv("PYTEST_ADDOPTS", "--collect-only -k hidden")
@@ -242,7 +242,7 @@ def test_environment_removes_business_and_live_switches(repo, monkeypatch):
     environment, issues = preflight.test_environment(preflight.make_plan(repo, args()))
     assert not issues
     assert environment["PYTEST_ADDOPTS"] == ""
-    assert environment["ARCLIGHT_PROVIDER"] == "mock"
+    assert environment["VERSO_PROVIDER"] == "mock"
     assert "sensitive-value" not in environment.values()
     assert "PLAYWRIGHT_JSON_OUTPUT_FILE" not in environment
 
@@ -394,7 +394,7 @@ def test_browser_skips_are_incomplete_and_last_run_file_is_not_evidence(repo):
 
 def test_source_drift_downgrades_success_to_incomplete(repo, monkeypatch):
     def execute(plan, folder, environment):
-        write(repo, "backend/src/example.py", "VALUE = 3\n")
+        write(repo, "backend/app/example.py", "VALUE = 3\n")
         return "passed", [], [], {"passed": 1, "skipped": {}}
 
     monkeypatch.setattr(preflight, "execute", execute)
@@ -410,9 +410,9 @@ def test_source_drift_downgrades_success_to_incomplete(repo, monkeypatch):
 def test_execution_uses_whole_files_isolated_env_and_fresh_reports(repo, monkeypatch):
     calls = []
     monkeypatch.setenv(
-        "ARCLIGHT_TEST_DATABASE_URL", "postgresql+psycopg://test:test@localhost/arclight_test"
+        "VERSO_TEST_DATABASE_URL", "postgresql+psycopg://test:test@localhost/verso_test"
     )
-    monkeypatch.setenv("ARCLIGHT_E2E_BASE_URL", "https://must-not-be-used.invalid")
+    monkeypatch.setenv("VERSO_E2E_BASE_URL", "https://must-not-be-used.invalid")
     monkeypatch.setenv("PYTEST_ADDOPTS", "--collect-only")
 
     def run(command, cwd, environment, log):
@@ -448,15 +448,15 @@ def test_execution_uses_whole_files_isolated_env_and_fresh_reports(repo, monkeyp
     assert result["status"] == "passed"
     pytest_calls = [(argv, env) for argv, _, env in calls if "pytest" in argv]
     assert len(pytest_calls) == 2
-    assert pytest_calls[0][1]["ARCLIGHT_TEST_DATABASE_URL"] == ""
-    assert pytest_calls[1][1]["ARCLIGHT_TEST_DATABASE_URL"].endswith("/arclight_test")
+    assert pytest_calls[0][1]["VERSO_TEST_DATABASE_URL"] == ""
+    assert pytest_calls[1][1]["VERSO_TEST_DATABASE_URL"].endswith("/verso_test")
     assert all(env["PYTEST_ADDOPTS"] == "" for _, env in pytest_calls)
     assert all(
         "--dist=loadfile" in argv and "tests/test_existing.py" in argv for argv, _ in pytest_calls
     )
     web = next((argv, env) for argv, _, env in calls if "test:e2e" in argv)
-    assert web[1]["CI"] == "1" and web[1]["ARCLIGHT_E2E_PRODUCTION"] == "1"
-    assert "ARCLIGHT_E2E_BASE_URL" not in web[1]
+    assert web[1]["CI"] == "1" and web[1]["VERSO_E2E_PRODUCTION"] == "1"
+    assert "VERSO_E2E_BASE_URL" not in web[1]
     assert "--reporter=line,json" in web[0]
     assert "--forbid-only" in web[0]
     assert all(argv[argv.index("-o") + 1] == "addopts=" for argv, _ in pytest_calls)
@@ -566,7 +566,7 @@ def passed_preflight(repo, monkeypatch):
             == 0
         )
         receipt = json.loads(
-            preflight.git_path(repo, "arclight-preflight.json").read_text(encoding="utf-8")
+            preflight.git_path(repo, "verso-preflight.json").read_text(encoding="utf-8")
         )
         return Path(receipt["summary"])
 
@@ -589,7 +589,7 @@ def test_push_guard_rejects_plan_and_cli_without_evidence(repo, monkeypatch, cap
 
 def test_push_guard_accepts_tested_files_after_commit(repo, passed_preflight):
     base = preflight.git(repo, "rev-parse", "HEAD")
-    write(repo, "backend/src/example.py", "VALUE = 2\n")
+    write(repo, "backend/app/example.py", "VALUE = 2\n")
     passed_preflight()
     head = commit(repo)
     preflight.verify_push(repo, f"refs/heads/main {head} refs/heads/main {base}\n")
@@ -598,7 +598,7 @@ def test_push_guard_accepts_tested_files_after_commit(repo, passed_preflight):
 @pytest.mark.parametrize("committed", [False, True])
 def test_push_guard_rejects_source_changes_after_execution(repo, passed_preflight, committed):
     passed_preflight()
-    write(repo, "backend/src/example.py", "VALUE = 3\n")
+    write(repo, "backend/app/example.py", "VALUE = 3\n")
     if committed:
         commit(repo)
     with pytest.raises(ValueError, match="Source changed|Commit the tested"):
@@ -634,7 +634,7 @@ def test_push_guard_rejects_modified_execution_evidence(repo, passed_preflight, 
 
 def test_push_guard_requires_postgres_report_for_concurrency(repo, passed_preflight, monkeypatch):
     monkeypatch.setenv(
-        "ARCLIGHT_TEST_DATABASE_URL", "postgresql+psycopg://test:test@localhost/arclight_test"
+        "VERSO_TEST_DATABASE_URL", "postgresql+psycopg://test:test@localhost/verso_test"
     )
     path = passed_preflight("--risk", "concurrency")
     (path.parent / "pytest-postgres.xml").unlink()
@@ -681,7 +681,7 @@ def test_push_guard_rechecks_browser_results_and_report_presence(repo, passed_pr
 
 def test_push_guard_rejects_using_current_commit_as_a_post_push_baseline(repo, passed_preflight):
     remote = preflight.git(repo, "rev-parse", "HEAD")
-    write(repo, "backend/src/example.py", "VALUE = 2\n")
+    write(repo, "backend/app/example.py", "VALUE = 2\n")
     head = commit(repo)
     passed_preflight(base=head)
     with pytest.raises(ValueError, match="base must precede the remote"):
@@ -737,7 +737,7 @@ def test_real_git_push_blocks_plan_then_accepts_matching_executed_reports(repo, 
     subprocess.run(["git", "init", "--bare", str(remote)], check=True, capture_output=True)
     preflight.git(repo, "remote", "add", "guard-test", str(remote))
     preflight.git(repo, "push", "guard-test", "HEAD:refs/heads/main")
-    write(repo, "backend/src/example.py", "VALUE = 2\n")
+    write(repo, "backend/app/example.py", "VALUE = 2\n")
     head = commit(repo)
     preflight.main(["--base", base, "--backend-test", "tests/test_existing.py"], root=repo)
     preflight.install_hook(repo)
@@ -772,13 +772,13 @@ def test_database_selection_avoids_implicit_dual_runs(repo, database, risk, conf
     if risk:
         flags.extend(("--risk", risk))
     plan = preflight.make_plan(repo, args(*flags))
-    environment = {"ARCLIGHT_TEST_DATABASE_URL": "configured"} if configured else {}
+    environment = {"VERSO_TEST_DATABASE_URL": "configured"} if configured else {}
     assert preflight.selected_databases(plan, environment) == expected
 
 
 def test_auto_concurrency_executes_postgres_once(repo, passed_preflight, monkeypatch):
     monkeypatch.setenv(
-        "ARCLIGHT_TEST_DATABASE_URL", "postgresql+psycopg://test:test@localhost/arclight_test"
+        "VERSO_TEST_DATABASE_URL", "postgresql+psycopg://test:test@localhost/verso_test"
     )
     path = passed_preflight("--risk", "concurrency")
     result = json.loads(path.read_text(encoding="utf-8"))
@@ -790,7 +790,7 @@ def test_auto_concurrency_executes_postgres_once(repo, passed_preflight, monkeyp
 def test_missing_optional_database_defers_real_validation_to_ci(
     repo, passed_preflight, monkeypatch
 ):
-    monkeypatch.delenv("ARCLIGHT_TEST_DATABASE_URL", raising=False)
+    monkeypatch.delenv("VERSO_TEST_DATABASE_URL", raising=False)
     path = passed_preflight("--risk", "concurrency")
     result = json.loads(path.read_text(encoding="utf-8"))
     assert result["status"] == "passed" and result["ci_required"] is True
@@ -847,7 +847,7 @@ def test_environment_skip_is_recorded_and_cannot_be_silently_dropped(
         return 0
 
     monkeypatch.setattr(preflight, "run_command", run)
-    monkeypatch.delenv("ARCLIGHT_TEST_S3_ENDPOINT", raising=False)
+    monkeypatch.delenv("VERSO_TEST_S3_ENDPOINT", raising=False)
     path = passed_preflight("--risk", "storage")
     result = json.loads(path.read_text(encoding="utf-8"))
     assert result["evidence"]["passed"] == 0
@@ -877,7 +877,7 @@ def test_environment_skip_is_recorded_and_cannot_be_silently_dropped(
         ("PostgreSQL-specific", ("postgres",), {}, False),
         ("SQLite-specific", ("sqlite", "postgres"), {}, False),
         ("SQLite REPLACE bypass regression", ("postgres",), {}, True),
-        ("Missing unknown ARCLIGHT_TEST_SERVICE", ("sqlite",), {}, False),
+        ("Missing unknown VERSO_TEST_SERVICE", ("sqlite",), {}, False),
     ],
 )
 def test_environment_skip_requires_a_recorded_gap(reason, databases, services, expected):
@@ -885,7 +885,7 @@ def test_environment_skip_requires_a_recorded_gap(reason, databases, services, e
 
 
 def test_push_guard_requires_recorded_service_availability(repo, passed_preflight, monkeypatch):
-    monkeypatch.delenv("ARCLIGHT_TEST_S3_ENDPOINT", raising=False)
+    monkeypatch.delenv("VERSO_TEST_S3_ENDPOINT", raising=False)
 
     def run(command, cwd, environment, log):
         log.write_text("controlled service gap\n", encoding="utf-8")
@@ -910,7 +910,7 @@ def test_push_guard_requires_recorded_service_availability(repo, passed_prefligh
 
 def test_dual_database_bug_skip_blocks_execution_and_push(repo, monkeypatch):
     monkeypatch.setenv(
-        "ARCLIGHT_TEST_DATABASE_URL", "postgresql+psycopg://test:test@localhost/arclight_test"
+        "VERSO_TEST_DATABASE_URL", "postgresql+psycopg://test:test@localhost/verso_test"
     )
 
     def run(command, cwd, environment, log):
@@ -919,7 +919,7 @@ def test_dual_database_bug_skip_blocks_execution_and_push(repo, monkeypatch):
             report = next(arg.split("=", 1)[1] for arg in command if arg.startswith("--junitxml="))
             skip = (
                 '<skipped message="Known PostgreSQL bug; disabled"/>'
-                if environment.get("ARCLIGHT_TEST_DATABASE_URL")
+                if environment.get("VERSO_TEST_DATABASE_URL")
                 else ""
             )
             junit(
@@ -947,7 +947,7 @@ def test_dual_database_bug_skip_blocks_execution_and_push(repo, monkeypatch):
         )
         == 2
     )
-    receipt = json.loads(preflight.git_path(repo, "arclight-preflight.json").read_text())
+    receipt = json.loads(preflight.git_path(repo, "verso-preflight.json").read_text())
     path = Path(receipt["summary"])
     data = json.loads(path.read_text())
     assert data["evidence"]["skipped"]

@@ -12,12 +12,12 @@ from test_director_planning import prepare
 from test_text_contract_v2 import make_asset, save_script
 from test_visual_bible import edit
 
-from arclight.application.agent_tools import build_agent_tool_registry, execute_agent_tool
-from arclight.application.context_evidence import read_trace
-from arclight.domain.agent_tools import AgentToolCall
-from arclight.domain.director_planning import InvestigateProductionParameters
-from arclight.persistence.models import AssetVersion, DependencyManifest, VisualAsset, WorkflowRun
-from arclight.providers.media_capabilities import MOCK_CAPABILITIES
+from app.application.agent_tools import build_agent_tool_registry, execute_agent_tool
+from app.application.context_evidence import read_trace
+from app.domain.agent_tools import AgentToolCall
+from app.domain.director_planning import InvestigateProductionParameters
+from app.persistence.models import AssetVersion, DependencyManifest, VisualAsset, WorkflowRun
+from app.providers.media_capabilities import MOCK_CAPABILITIES
 
 
 def query(client, settings, run_id, value, *, refresh=False, key=None):
@@ -79,7 +79,7 @@ def test_visual_constraints_and_capabilities_freeze_and_explicit_refresh_preserv
         update={"version": "mock:changed", "supports_seed": False}
     )
     monkeypatch.setattr(
-        "arclight.application.director_research.resolve_capabilities", lambda *args: changed
+        "app.application.director_research.resolve_capabilities", lambda *args: changed
     )
     reused = query(client, settings, run_id, capability_query)
     fresh = query(client, settings, run_id, capability_query, refresh=True)

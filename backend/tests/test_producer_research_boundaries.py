@@ -17,8 +17,8 @@ from test_producer_research import (
 )
 from test_production_state import finish_text, read
 
-from arclight.domain.agent_tools import AgentToolCall
-from arclight.persistence.models import (
+from app.domain.agent_tools import AgentToolCall
+from app.persistence.models import (
     AssetDependency,
     AssetVersion,
     DependencyManifest,

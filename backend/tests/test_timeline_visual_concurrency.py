@@ -13,9 +13,9 @@ from test_timeline_saves import save_url, saved_case, saved_timeline
 from test_timeline_visuals import configured_body
 from test_timelines import timeline_case
 
-from arclight.main import create_app
-from arclight.persistence.models import AuditEvent
-from arclight.persistence.timelines import Timeline, TimelineClipVisual, TimelineRevision
+from app.main import create_app
+from app.persistence.models import AuditEvent
+from app.persistence.timelines import Timeline, TimelineClipVisual, TimelineRevision
 
 __all__ = ["postgres_case", "review_case", "saved_case", "timeline_case"]
 

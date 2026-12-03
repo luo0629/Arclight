@@ -15,11 +15,11 @@ from test_continuity_selection import admission_fixture, approve, retarget, targ
 from test_dependency_invalidation import apply
 from test_generation_candidates import candidates, generate, ingest
 
-from arclight.application.asset_objects import object_path
-from arclight.application.continuity_reviews import shot_sha256
-from arclight.application.production_state import production_facts
-from arclight.domain.versions import digest
-from arclight.persistence.models import (
+from app.application.asset_objects import object_path
+from app.application.continuity_reviews import shot_sha256
+from app.application.production_state import production_facts
+from app.domain.versions import digest
+from app.persistence.models import (
     AssetDependency,
     AssetVersion,
     AuditEvent,
@@ -30,7 +30,7 @@ from arclight.persistence.models import (
     Shot,
     VisualAsset,
 )
-from arclight.persistence.timelines import Timeline, TimelineClip, TimelineTrack
+from app.persistence.timelines import Timeline, TimelineClip, TimelineTrack
 
 __all__ = ["review_case"]
 

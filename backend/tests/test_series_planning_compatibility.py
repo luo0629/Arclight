@@ -5,8 +5,8 @@ import json
 
 import pytest
 
-from arclight.agents.story_outline import StoryOutlineContent
-from arclight.domain.screenwriter_planning import ScreenwriterPlan
+from app.agents.story_outline import StoryOutlineContent
+from app.domain.screenwriter_planning import ScreenwriterPlan
 
 
 @pytest.mark.parametrize(

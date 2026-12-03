@@ -14,9 +14,9 @@ from render_admission_helpers import (
 from render_manifest_helpers import render_case, review_case, timeline_case
 from test_collaboration import register
 
-from arclight.application.render_admission import admit_render
-from arclight.persistence.human_reviews import HumanReviewResume
-from arclight.persistence.models import Episode, Project, ProjectMember, User
+from app.application.render_admission import admit_render
+from app.persistence.human_reviews import HumanReviewResume
+from app.persistence.models import Episode, Project, ProjectMember, User
 
 __all__ = ["render_case", "review_case", "timeline_case"]
 

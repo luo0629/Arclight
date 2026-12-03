@@ -12,14 +12,14 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 libseccomp2 \
     && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml uv.lock ./
-COPY src ./src
+COPY app ./app
 COPY migrations ./migrations
 COPY alembic.ini ./
 COPY --from=pi /pi_runtime/node_modules ./pi_runtime/node_modules
 COPY pi_runtime/runner.mjs ./pi_runtime/
-RUN uv sync --frozen --no-dev && useradd --create-home arclight \
-    && install -d -o arclight -g arclight /app/asset-objects \
-    && install -d -m 0700 -o arclight -g arclight /app/.local/service-secrets
-USER arclight
+RUN uv sync --frozen --no-dev && useradd --create-home verso \
+    && install -d -o verso -g verso /app/asset-objects \
+    && install -d -m 0700 -o verso -g verso /app/.local/service-secrets
+USER verso
 EXPOSE 8000
-CMD ["/app/.venv/bin/uvicorn", "arclight.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["/app/.venv/bin/uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

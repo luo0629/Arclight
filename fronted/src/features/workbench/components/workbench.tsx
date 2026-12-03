@@ -48,7 +48,7 @@ export default function Workbench({ children }: { children: ReactNode }) {
   const [servicesOpen, setServicesOpen] = useState(false);
   const [pinnedProject, setPinnedProject] = useState<Project | null>(null);
   useEffect(() => {
-    if (projectId) localStorage.setItem("arclight-project", projectId);
+    if (projectId) localStorage.setItem("verso-project", projectId);
   }, [projectId]);
   const projectPickerRef = useRef<HTMLButtonElement>(null);
   const restorePickerFocus = useRef(false);
@@ -98,7 +98,7 @@ export default function Workbench({ children }: { children: ReactNode }) {
     setPinnedProject(projects.find((row) => row.id === id) ?? null);
     currentProjectId.current = id;
     router.push(projectPath(id), { scroll: false });
-    localStorage.setItem("arclight-project", id);
+    localStorage.setItem("verso-project", id);
   }
   function deleted() {
     const id = currentProjectId.current;
@@ -107,7 +107,7 @@ export default function Workbench({ children }: { children: ReactNode }) {
     currentProjectId.current = "";
     router.replace("/");
     setPinnedProject(null);
-    localStorage.removeItem("arclight-project");
+    localStorage.removeItem("verso-project");
     setProjectNotice("项目已移入回收站，30 天内可恢复。");
     void reload().catch((error) =>
       setError("删除已成功；项目目录刷新失败：" + message(error)),
@@ -232,7 +232,7 @@ export default function Workbench({ children }: { children: ReactNode }) {
           <Link
             className="brand flex items-center gap-3 font-semibold tracking-tight no-underline [&_small]:block [&_small]:text-[10px] [&_small]:font-normal [&_small]:tracking-[.2em] [&_small]:text-muted-foreground"
             href="/"
-            aria-label="Arclight 首页"
+            aria-label="Verso 首页"
           >
             <Brand />
           </Link>

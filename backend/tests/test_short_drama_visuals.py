@@ -24,23 +24,23 @@ from test_short_drama_delivery import authorized_run
 from test_text_contract_v2 import save_script
 from test_video_temporal_workflow import CATEGORIES, split_clip
 
-from arclight.application.continuity_workflow import queue_pending_reviews
-from arclight.application.generation_artifacts import import_attempt as import_video
-from arclight.application.generation_candidates import import_attempt as import_image
-from arclight.application.generation_reconciliation import mark_result_unknown
-from arclight.application.media_services import account_selection, selection_for_job
-from arclight.application.runtime import execute_run
-from arclight.application.short_drama_production import set_progress
-from arclight.application.short_drama_visuals import (
+from app.application.continuity_workflow import queue_pending_reviews
+from app.application.generation_artifacts import import_attempt as import_video
+from app.application.generation_candidates import import_attempt as import_image
+from app.application.generation_reconciliation import mark_result_unknown
+from app.application.media_services import account_selection, selection_for_job
+from app.application.runtime import execute_run
+from app.application.short_drama_production import set_progress
+from app.application.short_drama_visuals import (
     advance_short_drama_visuals,
     preflight_visuals,
     visual_reconciliation,
 )
-from arclight.core.errors import DomainError
-from arclight.domain.agent_limits import AgentRunLimits
-from arclight.domain.versions import SHORT_DRAMA_VISUAL_SERVICE
-from arclight.persistence.agent_limits import AgentRunLimit
-from arclight.persistence.models import (
+from app.core.errors import DomainError
+from app.domain.agent_limits import AgentRunLimits
+from app.domain.versions import SHORT_DRAMA_VISUAL_SERVICE
+from app.persistence.agent_limits import AgentRunLimit
+from app.persistence.models import (
     AssetVersion,
     DependencyManifest,
     GenerationCandidate,
@@ -401,10 +401,10 @@ def test_draft_first_frame_remains_scoped_and_video_uses_shared_temporal_review(
 
 
 def test_image_output_adapts_to_declared_fixed_sizes():
-    from arclight.application.short_drama_visuals import image_output
-    from arclight.domain.media_capabilities import Dimensions, MediaCapabilities
-    from arclight.domain.render_manifests import OutputGeometry
-    from arclight.providers.media_capabilities import OPENAI_IMAGE_CAPABILITIES
+    from app.application.short_drama_visuals import image_output
+    from app.domain.media_capabilities import Dimensions, MediaCapabilities
+    from app.domain.render_manifests import OutputGeometry
+    from app.providers.media_capabilities import OPENAI_IMAGE_CAPABILITIES
 
     portrait = OutputGeometry(width=1080, height=1920, fps=24)
     landscape = OutputGeometry(width=1920, height=1080, fps=24)

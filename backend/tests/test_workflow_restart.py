@@ -10,15 +10,15 @@ from test_model_gateway import request as gateway_request
 from test_model_gateway import route
 from test_model_services import account, profile
 
-from arclight.application.agent_runtime_state import scope_for_run
-from arclight.application.model_gateway import invoke
-from arclight.application.model_services import run_settings
-from arclight.application.runtime import execute_run
-from arclight.core.errors import DomainError
-from arclight.domain.agent_state import terminate_agent_state
-from arclight.domain.model_gateway import GatewayFailure, GatewayPolicy, GatewayUsage
-from arclight.persistence.models import WorkflowRun
-from arclight.providers.text import MockTextProvider
+from app.application.agent_runtime_state import scope_for_run
+from app.application.model_gateway import invoke
+from app.application.model_services import run_settings
+from app.application.runtime import execute_run
+from app.core.errors import DomainError
+from app.domain.agent_state import terminate_agent_state
+from app.domain.model_gateway import GatewayFailure, GatewayPolicy, GatewayUsage
+from app.persistence.models import WorkflowRun
+from app.providers.text import MockTextProvider
 
 
 @pytest.mark.parametrize("entry", ["script-runs", "story-analysis-runs", "story-outline-runs"])
@@ -105,7 +105,7 @@ def test_restart_preserves_inputs_freezes_current_key_and_original_retry_stays_o
         return MockTextProvider()
 
     for module in ("runtime", "story_analysis", "story_outline"):
-        monkeypatch.setattr(f"arclight.application.{module}.build_provider", provider)
+        monkeypatch.setattr(f"app.application.{module}.build_provider", provider)
     execute_run(client.app.state.session_factory, settings, identity, 0)
     assert captured and all(config.llm_model == "new-model" for config in captured)
     assert all(config.llm_api_key.get_secret_value() == "current-key" for config in captured)
@@ -123,7 +123,6 @@ def test_restart_rechecks_permission_and_rejects_unresolved_original_calls(
     )
     source_id = UUID(started.json()["run_id"])
     selected = route(
-        maximum_cost=None,
         capabilities=route().capabilities.model_copy(update={"parameters": frozenset()}),
     )
     call = gateway_request(episode, selected, workflow_id=source_id, task="script", parameters={})

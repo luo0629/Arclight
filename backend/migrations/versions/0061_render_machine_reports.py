@@ -57,7 +57,7 @@ def machine_condition():
         else f"{json_text(report, 'schema_version')}='1'",
         json_type(report, "details", "object"),
         f"{json_text(report, 'details.schema_version')}='render-report/1'",
-        f"{json_text(report, 'details.checker')}='arclight-delivery-v1'",
+        f"{json_text(report, 'details.checker')}='verso-delivery-v1'",
         f"{json_text(report, 'details.render_status')}='passed'",
         f"{json_text(report, 'details.profile')}='FORMAL'",
         f"{json_type(report, 'details.font', 'null')} "

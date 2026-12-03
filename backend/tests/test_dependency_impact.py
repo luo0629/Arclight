@@ -12,13 +12,13 @@ from test_collaboration import create_project, register
 from test_dependency_invalidation import change, produce
 from test_dependency_validation import registry_version
 
-from arclight.persistence.models import (
+from app.persistence.models import (
     AssetVersion,
     AuditEvent,
     DependencyInvalidation,
     VisualAsset,
 )
-from arclight.providers.text import MockTextProvider
+from app.providers.text import MockTextProvider
 
 
 def path(pid):

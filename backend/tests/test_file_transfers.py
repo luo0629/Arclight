@@ -13,23 +13,23 @@ from storage_helpers import clear_test_bucket
 from test_asset_versions import draft, image_bytes
 from test_collaboration import create_project, register
 
-from arclight.core.security import decode_token
-from arclight.persistence.models import AuditEvent, AuthSession, Project, UploadIntent, User
-from arclight.storage.objects import ObjectStorage, initialize
+from app.core.security import decode_token
+from app.persistence.models import AuditEvent, AuthSession, Project, UploadIntent, User
+from app.storage.objects import ObjectStorage, initialize
 
 
 @pytest.fixture
 def transfer_setup(client, episode, gateway_server):
-    endpoint = os.getenv("ARCLIGHT_TEST_S3_ENDPOINT")
+    endpoint = os.getenv("VERSO_TEST_S3_ENDPOINT")
     if not endpoint:
         pytest.skip("Requires isolated S3 test service")
     settings = client.app.state.settings
     settings.object_storage_backend = "s3"
     settings.s3_endpoint_url = endpoint
     settings.s3_public_endpoint_url = endpoint
-    settings.s3_access_key = type(settings.s3_access_key)("arclight-test")
-    settings.s3_secret_key = type(settings.s3_secret_key)("arclight-test-secret")
-    settings.s3_bucket = "arclight-test-" + uuid4().hex
+    settings.s3_access_key = type(settings.s3_access_key)("verso-test")
+    settings.s3_secret_key = type(settings.s3_secret_key)("verso-test-secret")
+    settings.s3_bucket = "verso-test-" + uuid4().hex
     initialize(settings)
     gateway_server(settings)
     root = f"/api/v1/projects/{episode['project_id']}"

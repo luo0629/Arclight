@@ -7,8 +7,8 @@ from alembic import command
 from pydantic import ValidationError
 from sqlalchemy import select
 
-from arclight.application.agent_runtime_state import scope_for_run
-from arclight.application.agent_tools import (
+from app.application.agent_runtime_state import scope_for_run
+from app.application.agent_tools import (
     AgentToolContext,
     AgentToolDefinition,
     AgentToolRegistry,
@@ -16,15 +16,15 @@ from arclight.application.agent_tools import (
     execute_agent_tool,
     grant_agent_tools,
 )
-from arclight.core.errors import DomainError
-from arclight.domain.agent_state import initial_agent_state, transition_agent_step
-from arclight.domain.agent_tools import (
+from app.core.errors import DomainError
+from app.domain.agent_state import initial_agent_state, transition_agent_step
+from app.domain.agent_tools import (
     AgentToolCall,
     AgentToolContract,
     AgentToolFeedback,
     AgentToolGrantRequest,
 )
-from arclight.persistence.models import (
+from app.persistence.models import (
     AgentToolGrant,
     AgentToolInvocation,
     Episode,

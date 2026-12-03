@@ -11,9 +11,9 @@ import av
 import pytest
 from PIL import Image, ImageDraw
 
-from arclight.media.execution import MediaExecutionError, execute_media
-from arclight.media.mp4 import open_mp4
-from arclight.media.validation import probe
+from app.media.execution import MediaExecutionError, execute_media
+from app.media.mp4 import open_mp4
+from app.media.validation import probe
 
 
 def pose_video(*, width=128, height=128, rate=10, seconds=2) -> bytes:

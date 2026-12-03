@@ -9,10 +9,10 @@ import pytest
 from PIL import Image
 from pydantic import ValidationError
 
-from arclight.domain.render_manifests import RenderOutputProfile
-from arclight.domain.timeline_visuals import ClipVisual
-from arclight.media.execution import MediaExecutionError, command_for, execute_media
-from arclight.media.render_plan import RenderClip, RenderPlan
+from app.domain.render_manifests import RenderOutputProfile
+from app.domain.timeline_visuals import ClipVisual
+from app.media.execution import MediaExecutionError, command_for, execute_media
+from app.media.render_plan import RenderClip, RenderPlan
 
 
 def image_bytes(image):

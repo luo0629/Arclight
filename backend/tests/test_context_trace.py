@@ -26,15 +26,15 @@ from test_story_outline import confirm, derive, generate
 from test_story_source_revisions import revise, save_text
 from test_text_contract_v2 import make_asset, save_script
 
-from arclight.application import context_sources
-from arclight.application.context_sources import public_startup
-from arclight.domain.context import ContextLimits
-from arclight.domain.versions import digest
-from arclight.persistence.models import DependencyManifest, StoredFile, StoryEntry
-from arclight.providers.context import ContextTextProvider
-from arclight.providers.text import MockTextProvider, OpenAICompatibleTextProvider
-from arclight.storage.objects import ObjectStorage, initialize
-from arclight.workflows.checkpoints import open_checkpointer
+from app.application import context_sources
+from app.application.context_sources import public_startup
+from app.domain.context import ContextLimits
+from app.domain.versions import digest
+from app.persistence.models import DependencyManifest, StoredFile, StoryEntry
+from app.providers.context import ContextTextProvider
+from app.providers.text import MockTextProvider, OpenAICompatibleTextProvider
+from app.storage.objects import ObjectStorage, initialize
+from app.workflows.checkpoints import open_checkpointer
 
 
 def path(run_id, stage="script"):
@@ -233,14 +233,14 @@ def test_images_are_actual_authorized_objects_and_corruption_or_loss_is_refused(
     client, episode, settings, backend
 ):
     if backend == "s3":
-        endpoint = os.getenv("ARCLIGHT_TEST_S3_ENDPOINT")
+        endpoint = os.getenv("VERSO_TEST_S3_ENDPOINT")
         if not endpoint:
             pytest.skip("Requires isolated S3 test service")
         settings.object_storage_backend = "s3"
         settings.s3_endpoint_url = endpoint
-        settings.s3_access_key = type(settings.s3_access_key)("arclight-test")
-        settings.s3_secret_key = type(settings.s3_secret_key)("arclight-test-secret")
-        settings.s3_bucket = "arclight-test-ctx-" + uuid4().hex
+        settings.s3_access_key = type(settings.s3_access_key)("verso-test")
+        settings.s3_secret_key = type(settings.s3_secret_key)("verso-test-secret")
+        settings.s3_bucket = "verso-test-ctx-" + uuid4().hex
         initialize(settings)
     try:
         asset = create_asset(client, episode["project_id"], "SCENE")
@@ -560,7 +560,7 @@ def test_untrusted_sources_cannot_persist_credentials_or_inline_images_in_eviden
 def test_model_inline_image_output_never_reaches_artifacts_or_checkpoint(
     client, episode, settings, monkeypatch
 ):
-    from arclight.persistence.models import Script
+    from app.persistence.models import Script
 
     original = MockTextProvider.script
 

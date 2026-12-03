@@ -18,10 +18,10 @@ from test_collaboration import create_project, register
 from test_dependency_manifests import capture, derived, path, source_input
 from test_dependency_validation import frozen_manifest, registry_version
 
-from arclight.application.dependencies import attach_output
-from arclight.application.invalidation import impacts, invalidate
-from arclight.persistence.models import AssetVersion, DependencyInvalidation, VisualAsset
-from arclight.providers.text import MockTextProvider
+from app.application.dependencies import attach_output
+from app.application.invalidation import impacts, invalidate
+from app.persistence.models import AssetVersion, DependencyInvalidation, VisualAsset
+from app.providers.text import MockTextProvider
 
 
 def produce(db, pid, kind, source, edge="CONTENT_DEPENDENCY", selectors=None):

@@ -14,15 +14,15 @@ from test_story_bible import archive, create, replace
 from test_story_bible import path as entries_path
 from test_text_contract_v2 import make_asset
 
-from arclight.agents.story_analysis import StoryAnalysisContent
-from arclight.persistence.models import (
+from app.agents.story_analysis import StoryAnalysisContent
+from app.persistence.models import (
     CharacterConfirmation,
     Script,
     StoryEntry,
     VisualAsset,
     WorkflowRun,
 )
-from arclight.providers.text import MockTextProvider
+from app.providers.text import MockTextProvider
 
 
 def script(client, episode, names=None, **values):
@@ -321,12 +321,12 @@ def test_alias_migration_refuses_loss_of_aliases(client, episode, migrated):
 
 
 def test_confirmation_failure_rolls_back_identity_and_audit(client, episode, monkeypatch):
-    from arclight.persistence.models import AuditEvent
+    from app.persistence.models import AuditEvent
 
     source = script(client, episode)
     url = path(episode, source)
     pending = body(client, url)
-    monkeypatch.setattr("arclight.application.story_context.MAX_STORY_ENTRIES", 0)
+    monkeypatch.setattr("app.application.story_context.MAX_STORY_ENTRIES", 0)
     assert client.post(url, json=pending).status_code == 422
     assert client.get(entries_path(episode)).json() == []
     with client.app.state.session_factory() as db:
@@ -339,7 +339,7 @@ def test_confirmation_failure_rolls_back_identity_and_audit(client, episode, mon
             )
             == 0
         )
-    monkeypatch.setattr("arclight.application.story_context.MAX_STORY_ENTRIES", 100)
+    monkeypatch.setattr("app.application.story_context.MAX_STORY_ENTRIES", 100)
     assert client.post(url, json=pending).status_code == 200
 
 
@@ -369,7 +369,7 @@ def test_postgres_different_sources_cannot_create_duplicate_identity(client, epi
 
     from fastapi.testclient import TestClient
 
-    from arclight.main import create_app
+    from app.main import create_app
 
     require_postgres(settings)
     sources = [script(client, episode), script(client, episode)]

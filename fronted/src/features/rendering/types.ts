@@ -291,7 +291,7 @@ export type RenderWarning = {
 };
 export type MachineReport = {
   schema_version: "render-report/1";
-  checker: "arclight-delivery-v1";
+  checker: "verso-delivery-v1";
   render_status: "passed";
   job_id: string;
   attempt_id: string;

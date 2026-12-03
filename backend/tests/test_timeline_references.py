@@ -9,9 +9,9 @@ from test_collaboration import create_project
 from test_continuity_reviews import review_case  # noqa: F401
 from test_dependency_validation import registry_version
 
-from arclight.domain.timelines import TRACK_KINDS
-from arclight.persistence.models import AssetVersion, Script, Storyboard
-from arclight.persistence.timelines import Timeline, TimelineClip, TimelineTrack
+from app.domain.timelines import TRACK_KINDS
+from app.persistence.models import AssetVersion, Script, Storyboard
+from app.persistence.timelines import Timeline, TimelineClip, TimelineTrack
 
 __all__ = ["review_case"]
 

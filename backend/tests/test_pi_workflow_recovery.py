@@ -5,12 +5,12 @@ from sqlalchemy import select
 from test_agent_model import model_service as model_service
 from test_screenwriter_creation import install, run_once, start
 
-from arclight.application.agent_runtime.pi_bridge import PiAgent, PiRuntimeError
-from arclight.application.runtime import execute_run
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction
-from arclight.persistence.base import utcnow
-from arclight.persistence.models import OutboxEvent, WorkflowRecoveryCounter, WorkflowRun
-from arclight.workers.tasks import (
+from app.application.agent_runtime.pi_bridge import PiAgent, PiRuntimeError
+from app.application.runtime import execute_run
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction
+from app.persistence.base import utcnow
+from app.persistence.models import OutboxEvent, WorkflowRecoveryCounter, WorkflowRun
+from app.workers.tasks import (
     MAX_WORKFLOW_RECOVERY_FAILURES,
     _record_recovery_failure,
     pending_workflow_events,

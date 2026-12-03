@@ -13,13 +13,13 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
-from arclight.agents.story_analysis import StoryAnalysisContent
-from arclight.core.errors import DomainError
-from arclight.domain.model_gateway import GatewayFailure
-from arclight.domain.model_suppliers import SUPPLIERS
-from arclight.providers import network
-from arclight.providers.llm import dispatch_inference
-from arclight.providers.text import OpenAICompatibleTextProvider
+from app.agents.story_analysis import StoryAnalysisContent
+from app.core.errors import DomainError
+from app.domain.model_gateway import GatewayFailure
+from app.domain.model_suppliers import SUPPLIERS
+from app.providers import network
+from app.providers.llm import dispatch_inference
+from app.providers.text import OpenAICompatibleTextProvider
 
 
 @pytest.mark.parametrize(

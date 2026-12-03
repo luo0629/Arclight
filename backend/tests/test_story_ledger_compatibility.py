@@ -8,7 +8,7 @@ from test_story_ledger import approve_ledger, save_ledger
 from test_story_ledger import ledger_case as ledger_case
 from test_story_source_revisions import save_text
 
-from arclight.application.story_context import build_story_context
+from app.application.story_context import build_story_context
 
 
 def query_version(client, case, version_id):

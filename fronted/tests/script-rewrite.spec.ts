@@ -50,7 +50,7 @@ async function setup(page: Page) {
   expect(response.status()).toBe(201);
   const source = await response.json();
   await page.addInitScript(
-    (id) => localStorage.setItem("arclight-project", id),
+    (id) => localStorage.setItem("verso-project", id),
     project.id,
   );
   await page.goto("/");
@@ -312,7 +312,7 @@ test("lost POST receipt retries the same key without duplicate versions and reta
   ).toHaveLength(1);
   const stored = await page.evaluate(
     (id) =>
-      JSON.parse(localStorage.getItem(`arclight:drafts:v1:${id}`) ?? "{}"),
+      JSON.parse(localStorage.getItem(`verso:drafts:v1:${id}`) ?? "{}"),
     env.owner.user.id,
   );
   expect(

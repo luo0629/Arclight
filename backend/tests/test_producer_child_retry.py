@@ -13,10 +13,10 @@ from test_producer_planning import completed_plan
 from test_screenwriter_creation import run_once
 from test_screenwriter_revision import critique_operations, install_revision
 
-from arclight.application.agent_limits import action_usage
-from arclight.domain.agent_limits import AgentRunLimits
-from arclight.persistence.agent_limits import AgentAction, AgentRunLimit
-from arclight.persistence.models import OutboxEvent, Script, User, WorkflowRun
+from app.application.agent_limits import action_usage
+from app.domain.agent_limits import AgentRunLimits
+from app.persistence.agent_limits import AgentAction, AgentRunLimit
+from app.persistence.models import OutboxEvent, Script, User, WorkflowRun
 
 
 @dataclass

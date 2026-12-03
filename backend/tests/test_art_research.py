@@ -17,19 +17,19 @@ from test_contexts import visual_setup
 from test_director_planning import prepare
 from test_visual_bible import edit
 
-from arclight.application.agent_tools import (
+from app.application.agent_tools import (
     build_agent_tool_registry,
     execute_agent_tool,
     grant_agent_tools,
 )
-from arclight.application.context_evidence import read_trace
-from arclight.domain.agent_model import AgentModelCapabilities
-from arclight.domain.agent_tools import AgentToolCall, AgentToolGrantRequest
-from arclight.domain.art_research import InvestigateArtParameters
-from arclight.domain.versions import digest
-from arclight.persistence.art_proposals import ArtApprovedVersion, ArtProposalVersion
-from arclight.persistence.models import AssetVersion, DependencyManifest, WorkflowRun
-from arclight.providers.media_capabilities import MOCK_CAPABILITIES, resolve_capabilities
+from app.application.context_evidence import read_trace
+from app.domain.agent_model import AgentModelCapabilities
+from app.domain.agent_tools import AgentToolCall, AgentToolGrantRequest
+from app.domain.art_research import InvestigateArtParameters
+from app.domain.versions import digest
+from app.persistence.art_proposals import ArtApprovedVersion, ArtProposalVersion
+from app.persistence.models import AssetVersion, DependencyManifest, WorkflowRun
+from app.providers.media_capabilities import MOCK_CAPABILITIES, resolve_capabilities
 
 UNKNOWN = "00000000-0000-4000-8000-000000000001"
 
@@ -323,7 +323,7 @@ def test_undeclared_model_and_media_capability_changes_are_explicit_frozen_obser
         update={"version": "mock:art2", "max_reference_images": 0}
     )
     monkeypatch.setattr(
-        "arclight.application.art_research.resolve_capabilities",
+        "app.application.art_research.resolve_capabilities",
         lambda provider, model: (
             changed if provider == "mock" else resolve_capabilities(provider, model)
         ),

@@ -13,12 +13,12 @@ from test_agent_model import model_service as model_service
 from test_agent_runtime import final, setup_loop, tool_feedback
 from test_agent_tools import create_entry
 
-from arclight.application.agent_external_waits import queue_ready_external
-from arclight.application.agent_runtime.pi_bridge import PiAgent, PiRuntimeError
-from arclight.application.agent_tools import AgentToolRegistry
-from arclight.main import create_app
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopAction, AgentLoopQuestion
-from arclight.persistence.models import AgentToolInvocation, OutboxEvent, WorkflowRun
+from app.application.agent_external_waits import queue_ready_external
+from app.application.agent_runtime.pi_bridge import PiAgent, PiRuntimeError
+from app.application.agent_tools import AgentToolRegistry
+from app.main import create_app
+from app.persistence.agent_loops import AgentLoop, AgentLoopAction, AgentLoopQuestion
+from app.persistence.models import AgentToolInvocation, OutboxEvent, WorkflowRun
 
 
 @pytest.mark.parametrize("crash_on_ready", [False, True], ids=["resume", "pi-crash"])

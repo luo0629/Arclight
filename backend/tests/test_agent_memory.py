@@ -23,14 +23,14 @@ from test_story_bible import create as story_entry
 from test_story_source_revisions import save_text
 from test_text_contract_v2 import make_asset
 
-from arclight.application import agent_memory_sources
-from arclight.application.agent_memory_sources import capture_memory_sources, memory_references
-from arclight.application.context_sources import asset_sources
-from arclight.domain.context import ContextLimits
-from arclight.domain.versions import digest
-from arclight.main import create_app
-from arclight.persistence.agent_preferences import AgentPreference
-from arclight.persistence.models import AssetVersion, ProjectMember, StoryEntry, WorkflowRun
+from app.application import agent_memory_sources
+from app.application.agent_memory_sources import capture_memory_sources, memory_references
+from app.application.context_sources import asset_sources
+from app.domain.context import ContextLimits
+from app.domain.versions import digest
+from app.main import create_app
+from app.persistence.agent_preferences import AgentPreference
+from app.persistence.models import AssetVersion, ProjectMember, StoryEntry, WorkflowRun
 
 
 def memory_response(client, run_id, stage="script"):

@@ -9,9 +9,9 @@ from test_concurrency import require_postgres
 from test_producer_planning import completed_plan
 from test_producer_replanning import install_replan_model, observation, replanned
 
-from arclight.application import producer_progress
-from arclight.application.model_gateway import lock_gate
-from arclight.persistence.models import WorkflowRun
+from app.application import producer_progress
+from app.application.model_gateway import lock_gate
+from app.persistence.models import WorkflowRun
 
 
 def test_postgres_progress_waits_for_gate_without_holding_root(

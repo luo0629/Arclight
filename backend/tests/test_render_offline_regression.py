@@ -27,16 +27,16 @@ from sqlalchemy import func, select
 from test_media_execution import recorded_children
 from test_timeline_saves import save_url, saved_timeline
 
-from arclight.application import render_execution
-from arclight.media import execution
-from arclight.persistence.models import (
+from app.application import render_execution
+from app.media import execution
+from app.persistence.models import (
     RenderArtifact,
     RenderAttempt,
     RenderExecution,
     RenderInspection,
 )
-from arclight.storage.cleanup import snapshot as object_snapshot
-from arclight.storage.objects import ObjectStorage
+from app.storage.cleanup import snapshot as object_snapshot
+from app.storage.objects import ObjectStorage
 
 __all__ = [
     "job_case",
@@ -284,8 +284,8 @@ def test_actual_encoder_child_failure_is_reaped_unpublished_and_retryable(
         "sys.stderr.write('PRIVATE_RENDER_TOKEN'*8192); "
         "sys.stderr.flush(); time.sleep(30)",
         "cpu_limit": "import sys; sys.stdin.buffer.read(); "
-        "from arclight.media.limits import restrict_process; restrict_process(cpu_seconds=1); "
-        "from arclight.media.isolation import seal_process; seal_process()\n"
+        "from app.media.limits import restrict_process; restrict_process(cpu_seconds=1); "
+        "from app.media.isolation import seal_process; seal_process()\n"
         "while True: pass",
     }
     real_execute = render_execution.execute_media

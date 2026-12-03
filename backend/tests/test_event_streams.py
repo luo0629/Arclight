@@ -8,12 +8,12 @@ from fastapi.security import HTTPAuthorizationCredentials
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from arclight.api import event_streams as transport
-from arclight.application.event_streams import PAGE_SIZE, Cursor, read_events
-from arclight.core.errors import DomainError
-from arclight.core.security import decode_token
-from arclight.main import create_app
-from arclight.persistence.models import (
+from app.api import event_streams as transport
+from app.application.event_streams import PAGE_SIZE, Cursor, read_events
+from app.core.errors import DomainError
+from app.core.security import decode_token
+from app.main import create_app
+from app.persistence.models import (
     AuditEvent,
     AuthSession,
     Project,
@@ -206,7 +206,7 @@ def test_invalid_scope_or_position_requires_explicit_reset_without_exposing_payl
                     project = Project(owner_id="service-owner", name="另一个项目")
                     db.add(project)
                     db.flush()
-                    from arclight.persistence.models import Episode
+                    from app.persistence.models import Episode
 
                     episode = Episode(
                         project_id=project.id,
@@ -389,7 +389,7 @@ def test_open_stream_stops_after_current_session_or_project_access_is_revoked(
                 if change == "logout":
                     db.get(AuthSession, UUID(claims["sid"])).revoked = True
                 elif change == "disabled":
-                    from arclight.persistence.models import User
+                    from app.persistence.models import User
 
                     db.get(User, user_id).disabled = True
                 elif change == "membership":

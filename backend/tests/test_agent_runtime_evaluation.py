@@ -14,14 +14,14 @@ from test_agent_model import model_service as model_service
 from test_agent_runtime import rows_for, setup_loop, tool_feedback
 from test_agent_tools import create_entry, grant
 
-from arclight.application.agent_runtime import run_agent_loop
-from arclight.application.agent_tools import AgentToolDefinition
-from arclight.application.gateway_accounting import latest_receipt, reconcile
-from arclight.core.errors import DomainError
-from arclight.domain.agent_tools import AgentToolContract
-from arclight.domain.model_gateway import GatewayUsage
-from arclight.evaluation.benchmark_v1 import build_benchmark_v1
-from arclight.evaluation.contracts import (
+from app.application.agent_runtime import run_agent_loop
+from app.application.agent_tools import AgentToolDefinition
+from app.application.gateway_accounting import latest_receipt, reconcile
+from app.core.errors import DomainError
+from app.domain.agent_tools import AgentToolContract
+from app.domain.model_gateway import GatewayUsage
+from app.evaluation.benchmark_v1 import build_benchmark_v1
+from app.evaluation.contracts import (
     AgentRole,
     CaseStatus,
     EvaluationObservation,
@@ -30,9 +30,9 @@ from arclight.evaluation.contracts import (
     FailureCode,
     UsageObservation,
 )
-from arclight.evaluation.runner import EvaluationRunner
-from arclight.persistence.model_gateway import GatewayCall
-from arclight.persistence.models import AgentToolInvocation, StoryEntry, WorkflowRun
+from app.evaluation.runner import EvaluationRunner
+from app.persistence.model_gateway import GatewayCall
+from app.persistence.models import AgentToolInvocation, StoryEntry, WorkflowRun
 
 
 class CitationParameters(AgentToolContract):

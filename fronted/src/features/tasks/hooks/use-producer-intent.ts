@@ -28,7 +28,7 @@ export type ProducerIntent = {
 };
 
 function storageKey(scope: string) {
-  return `arclight:producer-intent:${scope}`;
+  return `verso:producer-intent:${scope}`;
 }
 
 function readIntent(

@@ -67,7 +67,7 @@ export default function Login({
         <a
           href="#main-content"
           className="product-brand"
-          aria-label="Arclight 首页"
+          aria-label="Verso 首页"
         >
           <Brand />
         </a>
@@ -146,7 +146,7 @@ export default function Login({
           </div>
           <div className="hero-copy">
             <p className="hero-intro">
-              <span /> 和 Arclight 一起，把想象写成故事
+              <span /> 和 Verso 一起，把想象写成故事
             </p>
             <h1 id="hero-title">
               让一个小灵感，

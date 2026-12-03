@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 from render_manifest_helpers import render_case, review_case, timeline_case
 from test_audio_production import output_audio, prepare, snapshot
 
-from arclight.persistence.models import AssetVersion, Script, Storyboard
+from app.persistence.models import AssetVersion, Script, Storyboard
 
 __all__ = ["render_case", "review_case", "timeline_case"]
 

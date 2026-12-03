@@ -271,14 +271,14 @@ def advance_concepts(factory, settings):
     """Use the existing browser worker thread and original media services."""
     from sqlalchemy import select
 
-    from arclight.application.agent_external_waits import queue_ready_external
-    from arclight.application.art_concept_jobs import concept_origin
-    from arclight.application.generation_candidates import import_attempt
-    from arclight.application.generation_delivery import consume_dispatch
-    from arclight.persistence.generation import GenerationAttempt, GenerationDispatch, GenerationJob
-    from arclight.persistence.models import WorkflowRun
-    from arclight.providers.media_outputs import MockMediaOutputProvider
-    from arclight.providers.media_submission import MockMediaSubmissionProvider, SubmissionUncertain
+    from app.application.agent_external_waits import queue_ready_external
+    from app.application.art_concept_jobs import concept_origin
+    from app.application.generation_candidates import import_attempt
+    from app.application.generation_delivery import consume_dispatch
+    from app.persistence.generation import GenerationAttempt, GenerationDispatch, GenerationJob
+    from app.persistence.models import WorkflowRun
+    from app.providers.media_outputs import MockMediaOutputProvider
+    from app.providers.media_submission import MockMediaSubmissionProvider, SubmissionUncertain
 
     class UncertainProvider(MockMediaSubmissionProvider):
         def submit(self, request):

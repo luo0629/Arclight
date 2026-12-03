@@ -16,9 +16,9 @@ from test_generation_jobs import capture_ok, payload
 from test_generation_queues import messages, permits
 from test_generation_scheduling import configure, fresh
 
-from arclight.application.generation_leases import utc
-from arclight.persistence.generation import GenerationAttempt, GenerationJob, GenerationLease
-from arclight.persistence.generation_queues import GenerationPermit
+from app.application.generation_leases import utc
+from app.persistence.generation import GenerationAttempt, GenerationJob, GenerationLease
+from app.persistence.generation_queues import GenerationPermit
 
 
 def wait_for(predicate, timeout=25):
@@ -33,9 +33,9 @@ def wait_for(predicate, timeout=25):
 
 @pytest.fixture
 def broker_workers(settings, monkeypatch, tmp_path):
-    url = os.getenv("ARCLIGHT_TEST_REDIS_URL")
+    url = os.getenv("VERSO_TEST_REDIS_URL")
     if not url:
-        pytest.skip("Real Redis requires ARCLIGHT_TEST_REDIS_URL on dedicated database 15")
+        pytest.skip("Real Redis requires VERSO_TEST_REDIS_URL on dedicated database 15")
     parsed = urlsplit(url)
     if parsed.hostname not in {"localhost", "127.0.0.1"} or parsed.path != "/15":
         raise ValueError("Broker tests require loopback Redis with the dedicated /15 test database")
@@ -43,29 +43,27 @@ def broker_workers(settings, monkeypatch, tmp_path):
     redis.ping()
     redis.flushdb()
     celery = Celery("gen16-tests", broker=url)
-    from arclight.workers import tasks
+    from app.workers import tasks
 
     monkeypatch.setattr(tasks.celery_app.conf, "broker_url", url)
     workers = []
     logs = []
     environment = {
-        name: value for name, value in os.environ.items() if not name.startswith("ARCLIGHT_")
+        name: value for name, value in os.environ.items() if not name.startswith("VERSO_")
     }
     environment.update(
-        ARCLIGHT_ENVIRONMENT="test",
-        ARCLIGHT_DATABASE_URL=settings.database_url,
-        ARCLIGHT_CHECKPOINT_URL=settings.checkpoint_url,
-        ARCLIGHT_REDIS_URL=url,
-        ARCLIGHT_PROVIDER="mock",
-        ARCLIGHT_OBJECT_STORAGE_BACKEND="local",
-        ARCLIGHT_ASSET_STORAGE_PATH=str(settings.asset_storage_path),
-        ARCLIGHT_TEST_WORKER_CONTROL=str(tmp_path),
+        VERSO_ENVIRONMENT="test",
+        VERSO_DATABASE_URL=settings.database_url,
+        VERSO_CHECKPOINT_URL=settings.checkpoint_url,
+        VERSO_REDIS_URL=url,
+        VERSO_PROVIDER="mock",
+        VERSO_OBJECT_STORAGE_BACKEND="local",
+        VERSO_ASSET_STORAGE_PATH=str(settings.asset_storage_path),
+        VERSO_TEST_WORKER_CONTROL=str(tmp_path),
         PYTHONIOENCODING="utf-8",
-        PYTHONPATH=os.pathsep.join(
-            [str(Path(__file__).parent), str(Path(__file__).parents[1] / "src")]
-        ),
-        ARCLIGHT_MEDIA_LEASE_SECONDS="10",
-        ARCLIGHT_MEDIA_HEARTBEAT_SECONDS="2",
+        PYTHONPATH=os.pathsep.join([str(Path(__file__).parent), str(Path(__file__).parents[1])]),
+        VERSO_MEDIA_LEASE_SECONDS="10",
+        VERSO_MEDIA_HEARTBEAT_SECONDS="2",
     )
 
     def start(queue):
@@ -126,8 +124,8 @@ def test_real_broker_routes_to_independent_workers_and_survives_lost_messages(
     configure(client, provider_concurrency=4, project_concurrency=4)
     batch = capture_ok(client, episode["project_id"], payload(scheduling_mode="BATCH"))
     interactive = capture_ok(client, episode["project_id"])
-    from arclight.application.generation_events import publish_dispatches
-    from arclight.workers.tasks import publish_generation
+    from app.application.generation_events import publish_dispatches
+    from app.workers.tasks import publish_generation
 
     factory = client.app.state.session_factory
     publish_dispatches(
@@ -150,7 +148,7 @@ def test_real_broker_routes_to_independent_workers_and_survives_lost_messages(
     permit = permits(client, interactive)[0]
     for _ in range(3):
         celery.send_task(
-            "arclight.execute_generation",
+            "verso.execute_generation",
             args=[interactive["id"], permit["dispatch_id"], permit["id"], permit["epoch"]],
             queue="generation.interactive",
         )
@@ -173,7 +171,7 @@ def test_real_worker_death_preserves_original_attempt_and_recovery_queue(
     worker = start("generation.batch")
     batch_message = next(row for row in received if str(row[0]) == batch["id"])
     celery.send_task(
-        "arclight.execute_generation",
+        "verso.execute_generation",
         args=[str(value) for value in batch_message[:3]] + [batch_message[3]],
         queue="generation.batch",
     )
@@ -182,7 +180,7 @@ def test_real_worker_death_preserves_original_attempt_and_recovery_queue(
     start("generation.interactive")
     interactive_message = next(row for row in received if str(row[0]) == interactive["id"])
     celery.send_task(
-        "arclight.execute_generation",
+        "verso.execute_generation",
         args=[str(value) for value in interactive_message[:3]] + [interactive_message[3]],
         queue="generation.interactive",
     )
@@ -192,7 +190,7 @@ def test_real_worker_death_preserves_original_attempt_and_recovery_queue(
     factory = client.app.state.session_factory
     from datetime import timedelta
 
-    from arclight.application.generation_leases import clock
+    from app.application.generation_leases import clock
 
     with factory.begin() as db:
         lease = db.scalar(
@@ -203,7 +201,7 @@ def test_real_worker_death_preserves_original_attempt_and_recovery_queue(
         lease.heartbeat_at = stamp - timedelta(seconds=2)
         lease.expires_at = stamp - timedelta(seconds=1)
     start("generation.recovery")
-    celery.send_task("arclight.recover_generation", args=[batch["id"]], queue="generation.recovery")
+    celery.send_task("verso.recover_generation", args=[batch["id"]], queue="generation.recovery")
     wait_for(
         lambda: fresh(client, batch)["status"] in {"RESULT_UNKNOWN", "MANUAL_REVIEW", "SUCCEEDED"}
     )

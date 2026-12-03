@@ -17,10 +17,10 @@ from test_script_rewrite import body as rewrite_body
 from test_script_rewrite import source as rewrite_source
 from test_script_rewrite import start as start_rewrite
 
-from arclight.application.agent_workflows import WorkflowExecutionDeferred
-from arclight.application.runtime import execute_run
-from arclight.persistence.agent_loops import AgentLoop, AgentLoopDecision
-from arclight.persistence.models import OutboxEvent, Project, Script, User, WorkflowRun
+from app.application.agent_workflows import WorkflowExecutionDeferred
+from app.application.runtime import execute_run
+from app.persistence.agent_loops import AgentLoop, AgentLoopDecision
+from app.persistence.models import OutboxEvent, Project, Script, User, WorkflowRun
 
 
 @pytest.mark.parametrize(
@@ -192,8 +192,8 @@ def test_postgres_concurrent_escalation_answers_enqueue_once(
     client, episode, settings, model_service, monkeypatch
 ):
     require_postgres(settings)
-    from arclight.application.screenwriter_progress import queue_answer
-    from arclight.domain.agent_runtime import AgentHumanDecision
+    from app.application.screenwriter_progress import queue_answer
+    from app.domain.agent_runtime import AgentHumanDecision
 
     install_revision(model_service, monkeypatch, settings, patches=4)
     run_id = start(client, episode, revision_rounds=3)
