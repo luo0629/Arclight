@@ -268,10 +268,17 @@ def environment_skip(reason: str, databases: tuple[str, ...], services: dict[str
     service_reasons = {
         "requires isolated s3 test service": "storage",
         "requires dedicated s3": "storage",
+        "s3 conditional-delete integration": "storage",
+        "s3 versioning capability check": "storage",
+        "actual s3 upload lifecycle": "storage",
+        "physical s3 version race": "storage",
+        "legacy s3 null version": "storage",
+        "versioned s3 history": "storage",
         "real redis requires verso_test_redis_url on dedicated database 15": "broker",
         "independent ffprobe cli unavailable locally; required in final ci": "media",
         "linux kernel cpu limit": "linux",
         "linux landlock/seccomp deployment": "linux",
+        "posix process group cleanup": "linux",
     }
     if service := service_reasons.get(lowered):
         return services.get(service) is False
